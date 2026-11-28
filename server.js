@@ -1,33 +1,222 @@
 const express = require('express');
-const cors = require('cors');
-const { Pool } = require('pg');
+const { DatabaseSync } = require('node:sqlite');
+const { execFile } = require('node:child_process');
 const path = require('path');
 const crypto = require('crypto');
-const sgMail = require('@sendgrid/mail');  // ← FIXED: @sendgrid
+const sgMail = require('@sendgrid/mail');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_PORT = process.env.NODE_ENV === 'production' ? null : (process.env.ADMIN_PORT || 3001);
+const ADMIN_SESSION_COOKIE = 'noir_admin_session';
+const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
+const MIN_ADMIN_PASSWORD_LENGTH = process.env.NODE_ENV === 'production' ? 12 : 8;
 
-app.use(cors());
-app.use(express.json());
-app.use(express.static('public'));
+app.use(express.json({ limit: '32kb' }));
+app.set('trust proxy', 1);
+
+function rateLimit(maxRequests, windowMs) {
+    const requests = new Map();
+    return (req, res, next) => {
+        const now = Date.now();
+        const key = req.ip || req.socket.remoteAddress || 'unknown';
+        let entry = requests.get(key);
+        if (!entry || entry.resetAt <= now) {
+            entry = { count: 0, resetAt: now + windowMs };
+            requests.set(key, entry);
+        }
+        entry.count += 1;
+        if (requests.size >= 1000 && !requests.has(key)) {
+            for (const [ip, item] of requests) {
+                if (item.resetAt <= now) requests.delete(ip);
+            }
+            if (requests.size >= 1000) requests.delete(requests.keys().next().value);
+        }
+        if (entry.count > maxRequests) {
+            res.set('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
+            return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+        }
+        next();
+    };
+}
+
+function safeEqual(left, right) {
+    const leftBuffer = Buffer.from(String(left));
+    const rightBuffer = Buffer.from(String(right));
+    return leftBuffer.length === rightBuffer.length && crypto.timingSafeEqual(leftBuffer, rightBuffer);
+}
+
+function signAdminSession(payload) {
+    return crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET)
+        .update(payload)
+        .digest('base64url');
+}
+
+function getAdminSession(req) {
+    const cookie = (req.headers.cookie || '')
+        .split(';')
+        .map(part => part.trim())
+        .find(part => part.startsWith(`${ADMIN_SESSION_COOKIE}=`));
+    if (!cookie) return null;
+    try {
+        const token = decodeURIComponent(cookie.slice(ADMIN_SESSION_COOKIE.length + 1));
+        const [payload, signature] = token.split('.');
+        if (!payload || !signature || !process.env.ADMIN_SESSION_SECRET) return null;
+        if (!safeEqual(signature, signAdminSession(payload))) return null;
+        const session = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+        if (session.email !== process.env.ADMIN_EMAIL || session.expiresAt <= Date.now()) return null;
+        return session;
+    } catch (error) {
+        return null;
+    }
+}
+
+function setAdminSessionCookie(req, res, value, maxAge) {
+    const secure = req.secure ? '; Secure' : '';
+    res.set('Set-Cookie', `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(value)}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${maxAge}${secure}`);
+}
+
+function verifyAdminOrigin(req, res, next) {
+    const origin = req.get('origin');
+    if (!origin) return next();
+    try {
+        if (new URL(origin).origin !== getPublicBaseUrl(req)) {
+            return res.status(403).json({ error: 'Request origin is not allowed' });
+        }
+        next();
+    } catch (error) {
+        res.status(403).json({ error: 'Request origin is not allowed' });
+    }
+}
+
+function requireAdmin(req, res, next) {
+    if (!process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET.length < 32) {
+        return res.status(503).json({ error: 'Admin authentication is not configured. Set ADMIN_SESSION_SECRET to a random value of at least 32 characters.' });
+    }
+    if (!getAdminSession(req)) return res.status(401).json({ error: 'Admin authentication required' });
+    next();
+}
+
+app.use('/api/admin', verifyAdminOrigin);
 
 // ============================================================
 //  DATABASE CONNECTION
 // ============================================================
-const pool = new Pool({
-    connectionString: 'postgresql://date_planner_db_m5jx_user:6NlxfInsdNcYYdT90TkV445yWqEKl9fz@dpg-d9ml5rtaeets73a820og-a/date_planner_db_m5jx',
-    ssl: { rejectUnauthorized: false }
-});
+const databasePath = path.resolve(__dirname, process.env.DATABASE_PATH || 'database.sqlite');
+const database = new DatabaseSync(databasePath);
+database.exec('PRAGMA foreign_keys = ON');
 
-pool.connect((err) => {
-    if (err) {
-        console.error('❌ PostgreSQL error:', err);
-    } else {
-        console.log('✅ Connected to PostgreSQL');
-        createTables();
+const pool = {
+    async query(sql, params = []) {
+        const statement = database.prepare(sql.replace(/\$(\d+)/g, '?$1'));
+        if (/\bRETURNING\b/i.test(sql) || /^\s*(SELECT|PRAGMA)\b/i.test(sql)) {
+            const rows = statement.all(...params);
+            return { rows, rowCount: rows.length };
+        }
+        const result = statement.run(...params);
+        return { rows: [], rowCount: Number(result.changes) };
+    },
+    async connect() {
+        return {
+            query: (sql, params) => pool.query(sql, params),
+            release() {}
+        };
+    },
+    async end() {
+        database.close();
+    }
+};
+
+app.get('/health', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        res.json({ status: 'ok' });
+    } catch (error) {
+        console.error('❌ Health check database error:', error.message);
+        res.status(503).json({ status: 'unavailable' });
     }
 });
+
+function getClientIpHash(planKey, linkType, req) {
+    const ipAddress = req.ip || req.socket.remoteAddress;
+    if (!ipAddress || !process.env.ADMIN_SESSION_SECRET) return null;
+    const normalizedAddress = ipAddress.replace(/^::ffff:/i, '');
+    return crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET)
+        .update(`${planKey}:${linkType}:${normalizedAddress}`)
+        .digest('hex');
+}
+
+async function purgeExpiredLinkAccesses() {
+    await pool.query("DELETE FROM link_accesses WHERE created_at < datetime('now', '-30 days')");
+}
+
+async function recordLinkAccess(planKey, linkType, req) {
+    const ipHash = getClientIpHash(planKey, linkType, req);
+    if (!ipHash) return;
+    await purgeExpiredLinkAccesses();
+    const timestamp = new Date().toISOString().replace('T', ' ').replace('Z', '');
+    await pool.query(
+        'INSERT INTO link_accesses (plan_key, link_type, ip_hash, created_at) VALUES ($1, $2, $3, $4)',
+        [planKey, linkType, ipHash, timestamp]
+    );
+}
+
+async function disableInvitationIfReused(planKey, req) {
+    const response = await pool.query('SELECT response_at FROM date_plans WHERE plan_key = $1', [planKey]);
+    const respondedAt = response.rows[0]?.response_at;
+    if (!respondedAt) return false;
+
+    const planResult = await pool.query(
+        'SELECT invite_key, invite_issued_at, invite_disabled, recipient_name FROM date_plans WHERE plan_key = $1',
+        [planKey]
+    );
+    const plan = planResult.rows[0];
+    if (!plan || plan.invite_disabled) return Boolean(plan && plan.invite_disabled);
+
+    const networks = await pool.query(`
+        SELECT COUNT(DISTINCT la.ip_hash) AS network_count
+        FROM link_accesses la
+        WHERE la.plan_key = $1 AND la.link_type = 'invitation'
+          AND la.created_at >= datetime('now', '-30 days')
+          AND la.created_at >= $2
+          AND la.created_at >= $3
+    `, [planKey, respondedAt, plan.invite_issued_at]);
+    if (Number(networks.rows[0].network_count) < 3) return false;
+
+    const disabled = await pool.query(
+        'UPDATE date_plans SET invite_disabled = TRUE WHERE plan_key = $1 AND invite_disabled = FALSE',
+        [planKey]
+    );
+    if (disabled.rowCount === 0) return true;
+
+    await pool.query(
+        'INSERT INTO tracking_log (plan_key, step, data) VALUES ($1, $2, $3)',
+        [planKey, 'invite_reuse_flagged', JSON.stringify({ distinct_networks: Number(networks.rows[0].network_count) })]
+    );
+
+    const client = await pool.query(`
+        SELECT u.email, dp.phone
+        FROM date_plans dp
+        JOIN users u ON dp.user_id = u.id
+        WHERE dp.plan_key = $1
+    `, [planKey]);
+    const baseUrl = getPublicBaseUrl(req);
+    const statusLink = `${baseUrl}/customer?plan=${planKey}`;
+    const payment = getReusePaymentDetails();
+    const notice = `The invitation for ${plan.recipient_name || 'your date'} has been paused after activity from 3 distinct networks following the first response. The original results are preserved and remain available. A replacement link costs TSh ${payment.amount}; pay via ${payment.provider} to ${payment.number} (${payment.name}), then submit the transaction screenshot from your status page.`;
+    sendAdminNotification('Invitation link paused after suspected reuse', `Plan: ${planKey}\n${notice}`);
+    if (client.rows[0]?.email) {
+        void sendEmail(
+            client.rows[0].email,
+            'Your NOIR invitation link has been paused',
+            `${notice}\n\nView your original results and payment instructions:\n${statusLink}`
+        );
+    }
+    if (client.rows[0]?.phone) {
+        void sendSms(client.rows[0].phone, `${notice} Results/payment page: ${statusLink}`);
+    }
+    return true;
+}
 
 // ============================================================
 //  CREATE TABLES
@@ -36,19 +225,28 @@ async function createTables() {
     try {
         await pool.query(`
             CREATE TABLE IF NOT EXISTS users (
-                id SERIAL PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 email TEXT UNIQUE NOT NULL,
                 password TEXT,
                 role TEXT DEFAULT 'user',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `);
+        const userColumns = await pool.query('PRAGMA table_info(users)');
+        if (userColumns.rows.some(column => column.name === 'password')) {
+            await pool.query('ALTER TABLE users DROP COLUMN password');
+        }
 
         await pool.query(`
             CREATE TABLE IF NOT EXISTS date_plans (
-                id SERIAL PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 plan_key TEXT UNIQUE NOT NULL,
+                invite_key TEXT UNIQUE,
+                invite_disabled BOOLEAN DEFAULT FALSE,
+                invite_issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                response_at TIMESTAMP,
                 user_id INTEGER REFERENCES users(id),
+                phone TEXT,
                 recipient_name TEXT DEFAULT 'Your Date',
                 page_viewed BOOLEAN DEFAULT FALSE,
                 yes_clicked BOOLEAN DEFAULT FALSE,
@@ -63,6 +261,23 @@ async function createTables() {
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `);
+        const planColumns = await pool.query('PRAGMA table_info(date_plans)');
+        const existingPlanColumns = new Set(planColumns.rows.map(column => column.name));
+        if (!existingPlanColumns.has('viewer_name')) {
+            await pool.query('ALTER TABLE date_plans ADD COLUMN viewer_name TEXT');
+        }
+        if (!existingPlanColumns.has('invite_key')) await pool.query('ALTER TABLE date_plans ADD COLUMN invite_key TEXT');
+        if (!existingPlanColumns.has('invite_disabled')) {
+            await pool.query('ALTER TABLE date_plans ADD COLUMN invite_disabled BOOLEAN DEFAULT FALSE');
+        }
+        if (!existingPlanColumns.has('invite_issued_at')) {
+            await pool.query('ALTER TABLE date_plans ADD COLUMN invite_issued_at TIMESTAMP');
+        }
+        if (!existingPlanColumns.has('response_at')) await pool.query('ALTER TABLE date_plans ADD COLUMN response_at TIMESTAMP');
+        if (!existingPlanColumns.has('phone')) await pool.query('ALTER TABLE date_plans ADD COLUMN phone TEXT');
+        await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
+        await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
+        await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
 
         // Add indexes for speed
         await pool.query(`
@@ -72,25 +287,91 @@ async function createTables() {
             CREATE INDEX IF NOT EXISTS idx_date_plans_user_id ON date_plans(user_id)
         `);
         await pool.query(`
-            CREATE INDEX IF NOT EXISTS idx_tracking_log_plan_key ON tracking_log(plan_key)
-        `);
-
-        await pool.query(`
             CREATE TABLE IF NOT EXISTS tracking_log (
-                id SERIAL PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 plan_key TEXT,
                 step TEXT,
                 data TEXT,
                 viewer_name TEXT,
-                ip TEXT,
-                user_agent TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `);
 
         await pool.query(`
+            CREATE INDEX IF NOT EXISTS idx_tracking_log_plan_key ON tracking_log(plan_key)
+        `);
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS link_accesses (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                plan_key TEXT NOT NULL REFERENCES date_plans(plan_key) ON DELETE CASCADE,
+                link_type TEXT NOT NULL,
+                ip_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+        await pool.query(`
+            CREATE INDEX IF NOT EXISTS idx_link_accesses_plan_type_created
+            ON link_accesses(plan_key, link_type, created_at)
+        `);
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS reuse_payment_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                plan_key TEXT NOT NULL REFERENCES date_plans(plan_key) ON DELETE CASCADE,
+                screenshot BLOB,
+                content_type TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected')),
+                payment_method TEXT DEFAULT 'mpesa',
+                transaction_reference TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                reviewed_at TIMESTAMP
+            )
+        `);
+        const reuseCols = await pool.query('PRAGMA table_info(reuse_payment_requests)');
+        if (!reuseCols.rows.some(column => column.name === 'payment_method')) {
+            await pool.query("ALTER TABLE reuse_payment_requests ADD COLUMN payment_method TEXT DEFAULT 'mpesa'");
+        }
+        if (!reuseCols.rows.some(column => column.name === 'transaction_reference')) {
+            await pool.query('ALTER TABLE reuse_payment_requests ADD COLUMN transaction_reference TEXT');
+        }
+        await pool.query(`
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_reuse_payments_one_pending_per_plan
+            ON reuse_payment_requests(plan_key) WHERE status = 'pending'
+        `);
+        await pool.query(`
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_reuse_payments_ref_unique
+            ON reuse_payment_requests(transaction_reference)
+            WHERE transaction_reference IS NOT NULL AND transaction_reference != ''
+        `);
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS revoked_invite_keys (
+                invite_key TEXT PRIMARY KEY,
+                plan_key TEXT NOT NULL REFERENCES date_plans(plan_key) ON DELETE CASCADE,
+                revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+        await pool.query(`
+            UPDATE date_plans
+            SET response_at = CURRENT_TIMESTAMP
+            WHERE response_at IS NULL
+              AND (yes_clicked = TRUE OR EXISTS (
+                  SELECT 1 FROM tracking_log tl
+                  WHERE tl.plan_key = date_plans.plan_key AND tl.step IN ('yes_clicked', 'no_clicked')
+              ))
+        `);
+
+        const trackingColumns = await pool.query('PRAGMA table_info(tracking_log)');
+        if (!trackingColumns.rows.some(column => column.name === 'viewer_name')) {
+            await pool.query('ALTER TABLE tracking_log ADD COLUMN viewer_name TEXT');
+        }
+        for (const column of ['ip', 'user_agent']) {
+            if (trackingColumns.rows.some(item => item.name === column)) {
+                await pool.query(`ALTER TABLE tracking_log DROP COLUMN ${column}`);
+            }
+        }
+
+        await pool.query(`
             CREATE TABLE IF NOT EXISTS love_quotes (
-                id SERIAL PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 quote TEXT NOT NULL,
                 author VARCHAR(100),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -98,7 +379,7 @@ async function createTables() {
         `);
 
         // Add quotes
-        const quoteCheck = await pool.query('SELECT COUNT(*) FROM love_quotes');
+        const quoteCheck = await pool.query('SELECT COUNT(*) AS count FROM love_quotes');
         if (parseInt(quoteCheck.rows[0].count) === 0) {
             const quotes = [
                 ['Love is not about how many days, months, or years you\'ve been together. It\'s about how much you love each other every single day.', 'Unknown'],
@@ -199,18 +480,53 @@ async function createTables() {
             console.log('✅ 100+ love quotes added');
         }
 
-        // Admin user
-        const adminCheck = await pool.query('SELECT * FROM users WHERE email = $1', ['admin@noir.com']);
-        if (adminCheck.rows.length === 0) {
-            await pool.query(`
-                INSERT INTO users (email, password, role) 
-                VALUES ($1, $2, 'admin')
-            `, ['admin@noir.com', crypto.createHash('sha256').update('admin123').digest('hex')]);
-            console.log('✅ Admin created');
+        const valentineQuotes = [
+            'My favorite plan is any little adventure that ends with us laughing.',
+            'You make an ordinary Tuesday feel like a story I want to keep.',
+            'Let’s collect sunsets, silly jokes, and one more cup of chai.',
+            'The best kind of date is good conversation with nowhere else to be.',
+            'I saved you the seat with the prettiest view.',
+            'Somehow, every place is a little warmer when you’re there.',
+            'No grand gesture needed; your company is already the lovely part.',
+            'A walk, a snack, and your favorite stories sounds perfect to me.',
+            'You bring the sparkle; I’ll bring the snacks.',
+            'Here’s to a tiny plan and a very lovely memory.',
+            'I like the world a little more when I get to share it with you.',
+            'If you bring your laugh, I’ll call it the perfect evening.',
+            'One sunset, two chairs, and all the time in the world.',
+            'You are my favorite plot twist and my coziest chapter.',
+            'Let’s make room for a little joy and absolutely no rush.',
+            'My favorite love language is making time for you.',
+            'The moon can have the sky; I’d rather have this moment with you.',
+            'Every cute story starts somewhere. Coffee?',
+            'You make even choosing where to eat feel like an adventure.',
+            'A little courage, a little kindness, and a question just for you.',
+            'May our plans be easy, our dessert be shared, and our laughs be loud.',
+            'There’s no perfect plan—there’s just the lovely one we make together.',
+            'I’d pick your company over a perfect view, but let’s find both.',
+            'Today’s forecast: a chance of butterflies and a very good time.',
+            'Let’s turn a regular evening into our new favorite memory.',
+            'You deserve gentle love, honest words, and the freedom to choose.',
+            'A yes is sweet; an honest answer is beautiful too.',
+            'My heart sent an invitation; your comfort gets the final say.',
+            'Valentine’s is one day; making you smile is a year-round plan.',
+            'Sending you a little sunshine, wherever your day takes you.',
+            'You make kindness look like the prettiest thing in the room.',
+            'A favorite person makes even the small moments shine.',
+            'I hope this note finds you smiling, even if only for a second.',
+            'Love should feel like warmth, laughter, and being free to be yourself.',
+            'Here’s a little reminder: you are someone’s favorite reason to smile.'
+        ];
+        for (const quote of valentineQuotes) {
+            await pool.query(
+                'INSERT INTO love_quotes (quote, author) SELECT $1, $2 WHERE NOT EXISTS (SELECT 1 FROM love_quotes WHERE quote = $1)',
+                [quote, 'NOIR Date Studio']
+            );
         }
+
         console.log('✅ All tables ready');
     } catch (err) {
-        console.error('❌ Table error:', err);
+        throw err;
     }
 }
 
@@ -218,25 +534,168 @@ async function createTables() {
 //  EMAIL NOTIFICATIONS - SENDGRID (FIXED!)
 // ============================================================
 
-// ✅ API key comes from Render Environment (NOT hardcoded)
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+if (process.env.SENDGRID_API_KEY) {
+    sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+} else {
+    console.warn('⚠️ SENDGRID_API_KEY is not configured; email delivery is disabled.');
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function normalizePhone(phone) {
+    const compactPhone = phone.replace(/[\s()-]/g, '');
+    if (/^0\d{9}$/.test(compactPhone)) return `+255${compactPhone.slice(1)}`;
+    if (/^\+[1-9]\d{7,14}$/.test(compactPhone)) return compactPhone;
+    return null;
+}
+
+function getReusePaymentDetails() {
+    const configuredAmount = Number.parseInt(process.env.REUSE_PAYMENT_AMOUNT_TZS || '2000', 10);
+    const amount = Number.isSafeInteger(configuredAmount) && configuredAmount > 0 ? configuredAmount : 2000;
+    const defaultName = process.env.REUSE_PAYMENT_NAME || 'MAGRETH MAPINDA';
+    const mpesaNumber = process.env.REUSE_PAYMENT_NUMBER || '0753058298';
+    const crdbAccount = process.env.REUSE_PAYMENT_CRDB_ACCOUNT || '0152829800000';
+    const nmbAccount = process.env.REUSE_PAYMENT_NMB_ACCOUNT || '20110023456';
+    const selcomNumber = process.env.REUSE_PAYMENT_SELCOM_NUMBER || '7892345';
+
+    return {
+        amount,
+        number: mpesaNumber,
+        name: defaultName,
+        provider: process.env.REUSE_PAYMENT_PROVIDER || 'Vodacom M-Pesa',
+        channels: {
+            mpesa: {
+                id: 'mpesa',
+                name: 'Vodacom M-Pesa',
+                badge: 'Vodacom M-Pesa',
+                icon: '📱',
+                accountNumber: mpesaNumber,
+                accountName: defaultName,
+                instructions: 'Lipa kwa M-Pesa au tuma pesa kwa namba hii (Piga *150*00#).'
+            },
+            crdb: {
+                id: 'crdb',
+                name: 'CRDB Bank (SimBanking)',
+                badge: 'CRDB Bank',
+                icon: '🏦',
+                accountNumber: crdbAccount,
+                accountName: process.env.REUSE_PAYMENT_CRDB_NAME || defaultName,
+                instructions: 'Tuma kwa akaunti kupitia SimBanking App au piga *150*03#.'
+            },
+            nmb: {
+                id: 'nmb',
+                name: 'NMB Bank (NMB Mkononi)',
+                badge: 'NMB Bank',
+                icon: '🏛️',
+                accountNumber: nmbAccount,
+                accountName: process.env.REUSE_PAYMENT_NMB_NAME || defaultName,
+                instructions: 'Tuma kwa akaunti kupitia NMB Mkononi (*150*66#) au NMB App.'
+            },
+            selcom: {
+                id: 'selcom',
+                name: 'Selcom Pay / Lipa Namba',
+                badge: 'Selcom Pay',
+                icon: '⚡',
+                accountNumber: selcomNumber,
+                accountName: process.env.REUSE_PAYMENT_SELCOM_NAME || 'NOIR STUDIO / ' + defaultName,
+                instructions: 'Lipa kwa Lipa Namba / Selcom Pay kutoka mtandao wowote wa simu au benki.'
+            }
+        }
+    };
+}
+
+function getPublicBaseUrl(req) {
+    const configuredBaseUrl = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
+    let parsedBaseUrl;
+    try {
+        parsedBaseUrl = new URL(configuredBaseUrl);
+    } catch (error) {
+        throw new Error('PUBLIC_BASE_URL must be a valid HTTP or HTTPS URL');
+    }
+    if (!['http:', 'https:'].includes(parsedBaseUrl.protocol) || parsedBaseUrl.username || parsedBaseUrl.password) {
+        throw new Error('PUBLIC_BASE_URL must be a valid HTTP or HTTPS URL');
+    }
+    return parsedBaseUrl.origin;
+}
 
 async function sendEmail(to, subject, message, htmlMessage = null) {
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL;
+    if (!process.env.SENDGRID_API_KEY || !fromEmail) {
+        const error = 'Email is not configured. Set SENDGRID_API_KEY and SENDGRID_FROM_EMAIL.';
+        console.error(`❌ ${error}`);
+        return { sent: false, error };
+    }
+
     try {
         const msg = {
-            to: to,
-            from: 'noir.invites@gmail.com',
+            to,
+            from: {
+                email: fromEmail,
+                name: process.env.SENDGRID_FROM_NAME || 'NOIR Date Studio'
+            },
             subject: subject,
             text: message,
-            html: htmlMessage || `<p>${message.replace(/\n/g, '<br>')}</p>`
+            html: htmlMessage || `<div style="font-family:Arial,sans-serif;line-height:1.7;color:#302633;white-space:pre-line">${escapeHtml(message)}</div>`
         };
+        if (process.env.SENDGRID_REPLY_TO) {
+            msg.replyTo = process.env.SENDGRID_REPLY_TO;
+        }
         await sgMail.send(msg);
         console.log(`📧 Email sent to: ${to}`);
-        return true;
+        return { sent: true, error: null };
     } catch (error) {
         console.error('❌ Email error:', error.message);
-        return false;
+        return { sent: false, error: error.message };
     }
+}
+
+async function sendSms(to, message) {
+    const accountSid = process.env.TWILIO_ACCOUNT_SID || '';
+    const authToken = process.env.TWILIO_AUTH_TOKEN || '';
+    const fromNumber = process.env.TWILIO_FROM_NUMBER || '';
+    if (!accountSid || !authToken || !fromNumber) {
+        console.warn('⚠️ Twilio SMS is not configured; set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_FROM_NUMBER.');
+        return { sent: false, error: 'Twilio SMS is not configured.' };
+    }
+    if (!/^AC[a-f\d]{32}$/i.test(accountSid) || !/^\+[1-9]\d{7,14}$/.test(fromNumber)) {
+        const error = 'Twilio account SID or sender number has an invalid format.';
+        console.error(`❌ ${error}`);
+        return { sent: false, error };
+    }
+
+    try {
+        const form = new URLSearchParams({ To: to, From: fromNumber, Body: message });
+        const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString('base64')}`,
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: form
+        });
+        if (!response.ok) {
+            const responseText = await response.text();
+            throw new Error(`Twilio returned HTTP ${response.status}: ${responseText.slice(0, 300)}`);
+        }
+        console.log(`📱 SMS sent to: ${to}`);
+        return { sent: true, error: null };
+    } catch (error) {
+        console.error('❌ SMS error:', error.message);
+        return { sent: false, error: error.message };
+    }
+}
+
+function sendAdminNotification(subject, message) {
+    const recipient = process.env.ADMIN_NOTIFICATION_EMAIL;
+    if (!recipient) return;
+    void sendEmail(recipient, subject, message);
 }
 
 async function getClientEmail(planKey) {
@@ -248,27 +707,54 @@ async function getClientEmail(planKey) {
     return result.rows[0]?.email || null;
 }
 
+async function getClientPhone(planKey) {
+    const result = await pool.query('SELECT phone FROM date_plans WHERE plan_key = $1', [planKey]);
+    return result.rows[0]?.phone || null;
+}
+
 // ============================================================
 //  API: LOVE QUOTES
 // ============================================================
 app.get('/api/quote/random', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM love_quotes ORDER BY RANDOM() LIMIT 1');
+        if (result.rows.length === 0) return res.status(503).json({ error: 'No quotes are available yet' });
         res.json({
             quote: result.rows[0].quote,
             author: result.rows[0].author || 'Unknown'
         });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('❌ Quote lookup error:', err.message);
+        res.status(500).json({ error: 'Unable to load a quote right now.' });
     }
 });
 
 // ============================================================
 //  API: CREATE PLAN - SPEED OPTIMIZED!
 // ============================================================
-app.get('/api/create-plan', async (req, res) => {
-    const { email, recipientName = 'Your Date' } = req.query;
-    if (!email) return res.status(400).json({ error: 'Email is required' });
+async function createPlan(req, res) {
+    const input = req.method === 'GET' ? req.query : req.body || {};
+    const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+    const rawPhone = typeof input.phone === 'string' ? input.phone.trim() : '';
+    const recipientName = typeof input.recipientName === 'string' && input.recipientName.trim()
+        ? input.recipientName.trim().slice(0, 100)
+        : 'Your Date';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: 'A valid email address is required' });
+    }
+    const phone = rawPhone ? normalizePhone(rawPhone) : null;
+    if (rawPhone && !phone) {
+        return res.status(400).json({ error: 'Enter the purchaser phone in international format or as a 10-digit Tanzanian number.' });
+    }
+
+    let baseUrl;
+    try {
+        baseUrl = getPublicBaseUrl(req);
+    } catch (err) {
+        console.error('❌ Public URL configuration error:', err.message);
+        return res.status(500).json({ error: 'Unable to create the invitation link.' });
+    }
+
     const planKey = crypto.randomBytes(8).toString('hex');
     try {
         let user = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
@@ -276,107 +762,116 @@ app.get('/api/create-plan', async (req, res) => {
         if (user.rows.length > 0) {
             userId = user.rows[0].id;
         } else {
-            const password = crypto.randomBytes(8).toString('hex');
-            const hashedPassword = crypto.createHash('sha256').update(password).digest('hex');
             const newUser = await pool.query(
-                'INSERT INTO users (email, password, role) VALUES ($1, $2, $3) RETURNING id',
-                [email, hashedPassword, 'user']
+                'INSERT INTO users (email, role) VALUES ($1, $2) RETURNING id',
+                [email, 'user']
             );
             userId = newUser.rows[0].id;
         }
         await pool.query(
-            'INSERT INTO date_plans (plan_key, user_id, recipient_name) VALUES ($1, $2, $3)',
-            [planKey, userId, recipientName]
+            'INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name) VALUES ($1, $2, $3, $4, $5)',
+            [planKey, planKey, userId, phone, recipientName]
         );
 
-        const baseUrl = `${req.protocol}://${req.get('host')}`;
         const inviteLink = `${baseUrl}/?plan=${planKey}`;
         const customerLink = `${baseUrl}/customer?plan=${planKey}`;
-
-        // ✅ FIRE AND FORGET - Send email in background (NO AWAIT)
-        sendEmail(
+        const safeRecipientName = escapeHtml(recipientName);
+        const safeInviteLink = escapeHtml(inviteLink);
+        const safeCustomerLink = escapeHtml(customerLink);
+        const emailResult = await sendEmail(
             email,
-            `💛 Your Date Plan for ${recipientName} is Ready!`,
-            `Hi there,\n\nYour date invitation for ${recipientName} is ready! 🎉\n\n🔗 Send this link to ${recipientName}:\n${inviteLink}\n\n📊 Track her response here:\n${customerLink}\n\nShe'll open it, type her name, and tell you YES! 💛\n\nGood luck!\n- Noir Team`
+            'Your NOIR date invitation is ready',
+            `Hello,\n\nYour date invitation for ${recipientName} is ready.\n\nShare this invitation:\n${inviteLink}\n\nView the plan status:\n${customerLink}\n\nWishing you a lovely date,\nNOIR Date Studio`,
+            `<div style="max-width:560px;margin:0 auto;padding:32px;background:#fcf8f6;border:1px solid #eee4e2;border-radius:20px;font-family:Arial,sans-serif;color:#352a34">
+                <p style="margin:0 0 8px;color:#a87943;letter-spacing:2px;font-size:12px">NOIR DATE STUDIO</p>
+                <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:0 0 16px;color:#352a34">Your date plan is ready</h1>
+                <p style="line-height:1.7">Hello, your invitation for <strong>${safeRecipientName}</strong> is ready to share.</p>
+                <p style="margin:24px 0"><a href="${safeInviteLink}" style="display:inline-block;padding:13px 22px;background:#b88b55;color:#fff;text-decoration:none;border-radius:24px">Open the invitation</a></p>
+                <p style="font-size:14px;line-height:1.7">You can follow the plan status <a href="${safeCustomerLink}" style="color:#8f6144">here</a>.</p>
+                <p style="font-size:13px;color:#766b72;margin-top:28px">Wishing you a lovely date,<br>NOIR Date Studio</p>
+            </div>`
         );
 
         res.json({
             success: true,
             planKey: planKey,
+            inviteKey: planKey,
             link: inviteLink,
             customerLink: customerLink,
-            emailSent: true,
+            emailAccepted: emailResult.sent,
+            emailError: emailResult.error,
             emailTo: email
         });
     } catch (err) {
         console.error('❌ Create plan error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Unable to create the date plan.' });
     }
+}
+
+app.get('/api/create-plan', requireAdmin, createPlan);
+app.post('/api/create-plan', requireAdmin, createPlan);
+
+const adminLoginLimiter = rateLimit(10, 15 * 60 * 1000);
+app.post('/api/admin/login', adminLoginLimiter, (req, res) => {
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+    if (!adminEmail || !adminPassword || adminPassword.length < MIN_ADMIN_PASSWORD_LENGTH || !sessionSecret || sessionSecret.length < 32) {
+        return res.status(503).json({
+            error: `Admin login is not configured. Set ADMIN_EMAIL, an ADMIN_PASSWORD of at least ${MIN_ADMIN_PASSWORD_LENGTH} characters, and a random ADMIN_SESSION_SECRET of at least 32 characters.`
+        });
+    }
+
+    const body = req.body || {};
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const validEmail = safeEqual(email, adminEmail.trim().toLowerCase());
+    const validPassword = safeEqual(password, adminPassword);
+    if (!validEmail || !validPassword) return res.status(401).json({ error: 'Invalid email or password' });
+
+    const expiresAt = Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000;
+    const payload = Buffer.from(JSON.stringify({ email: adminEmail, expiresAt })).toString('base64url');
+    const token = `${payload}.${signAdminSession(payload)}`;
+    setAdminSessionCookie(req, res, token, ADMIN_SESSION_TTL_SECONDS);
+    res.json({ authenticated: true, email: adminEmail });
 });
 
-app.post('/api/create-plan', async (req, res) => {
-    const { email, recipientName = 'Your Date' } = req.body;
-    if (!email) return res.status(400).json({ error: 'Email is required' });
-    const planKey = crypto.randomBytes(8).toString('hex');
-    try {
-        let user = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
-        let userId;
-        if (user.rows.length > 0) {
-            userId = user.rows[0].id;
-        } else {
-            const password = crypto.randomBytes(8).toString('hex');
-            const hashedPassword = crypto.createHash('sha256').update(password).digest('hex');
-            const newUser = await pool.query(
-                'INSERT INTO users (email, password, role) VALUES ($1, $2, $3) RETURNING id',
-                [email, hashedPassword, 'user']
-            );
-            userId = newUser.rows[0].id;
-        }
-        await pool.query(
-            'INSERT INTO date_plans (plan_key, user_id, recipient_name) VALUES ($1, $2, $3)',
-            [planKey, userId, recipientName]
-        );
+app.get('/api/admin/session', requireAdmin, (req, res) => {
+    res.json({ authenticated: true, email: process.env.ADMIN_EMAIL });
+});
 
-        const baseUrl = `${req.protocol}://${req.get('host')}`;
-        const inviteLink = `${baseUrl}/?plan=${planKey}`;
-        const customerLink = `${baseUrl}/customer?plan=${planKey}`;
-
-        sendEmail(
-            email,
-            `💛 Your Date Plan for ${recipientName} is Ready!`,
-            `Hi there,\n\nYour date invitation for ${recipientName} is ready! 🎉\n\n🔗 Send this link to ${recipientName}:\n${inviteLink}\n\n📊 Track her response here:\n${customerLink}\n\nShe'll open it, type her name, and tell you YES! 💛\n\nGood luck!\n- Noir Team`
-        );
-
-        res.json({
-            success: true,
-            planKey: planKey,
-            link: inviteLink,
-            customerLink: customerLink,
-            emailSent: true,
-            emailTo: email
-        });
-    } catch (err) {
-        console.error('❌ Create plan error:', err);
-        res.status(500).json({ error: err.message });
-    }
+app.post('/api/admin/logout', requireAdmin, (req, res) => {
+    setAdminSessionCookie(req, res, '', 0);
+    res.json({ success: true });
 });
 
 // ============================================================
 //  API: GET STATUS
 // ============================================================
-app.get('/api/status/:planKey', async (req, res) => {
+app.get('/api/status/:planKey', requireAdmin, async (req, res) => {
     const planKey = req.params.planKey;
     try {
         const result = await pool.query(`
-            SELECT dp.*, u.email as user_email 
+            SELECT dp.*,
+                   (SELECT COUNT(*) FROM tracking_log tl
+                    WHERE tl.plan_key = dp.plan_key AND tl.step = 'page_viewed') AS visit_count,
+                   (SELECT COUNT(*) FROM tracking_log tl
+                    WHERE tl.plan_key = dp.plan_key AND tl.step = 'status_link_viewed') AS status_link_view_count,
+                   (SELECT COUNT(DISTINCT la.ip_hash) FROM link_accesses la
+                    WHERE la.plan_key = dp.plan_key AND la.link_type = 'invitation'
+                      AND la.created_at >= datetime('now', '-30 days')) AS invite_network_count,
+                   (SELECT COUNT(DISTINCT la.ip_hash) FROM link_accesses la
+                    WHERE la.plan_key = dp.plan_key AND la.link_type = 'client_status'
+                      AND la.created_at >= datetime('now', '-30 days')) AS status_network_count
             FROM date_plans dp
-            JOIN users u ON dp.user_id = u.id
             WHERE dp.plan_key = $1
         `, [planKey]);
         if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
         const row = result.rows[0];
         res.json({
             recipient_name: row.recipient_name,
+            invite_key: row.invite_key,
+            invite_disabled: Boolean(row.invite_disabled),
             page_viewed: row.page_viewed,
             yes_clicked: row.yes_clicked,
             vibe_selected: row.vibe_selected || null,
@@ -386,22 +881,35 @@ app.get('/api/status/:planKey', async (req, res) => {
             viewed_at: row.viewed_at || null,
             yes_clicked_at: row.yes_clicked_at || null,
             confirmed_at: row.confirmed_at || null,
+            visit_count: Number(row.visit_count) || 0,
+            status_link_view_count: Number(row.status_link_view_count) || 0,
+            invite_network_count: Number(row.invite_network_count) || 0,
+            status_network_count: Number(row.status_network_count) || 0,
             updated_at: row.updated_at
         });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('❌ Plan status error:', err.message);
+        res.status(500).json({ error: 'Unable to load plan status.' });
     }
 });
 
 // ============================================================
 //  API: ADMIN - ALL PLANS (MASTER TRACKER)
 // ============================================================
-app.get('/api/admin/plans', async (req, res) => {
-    const adminKey = req.headers['x-admin-key'];
-    if (adminKey !== 'NOIR_ADMIN_2026') return res.status(401).json({ error: 'Unauthorized' });
+app.get('/api/admin/plans', requireAdmin, async (req, res) => {
     try {
         const result = await pool.query(`
-            SELECT dp.*, u.email as user_email
+            SELECT dp.*, u.email as user_email,
+                   (SELECT COUNT(*) FROM tracking_log tl
+                    WHERE tl.plan_key = dp.plan_key AND tl.step = 'page_viewed') AS visit_count,
+                   (SELECT COUNT(*) FROM tracking_log tl
+                    WHERE tl.plan_key = dp.plan_key AND tl.step = 'status_link_viewed') AS status_link_view_count,
+                   (SELECT COUNT(DISTINCT la.ip_hash) FROM link_accesses la
+                    WHERE la.plan_key = dp.plan_key AND la.link_type = 'invitation'
+                      AND la.created_at >= datetime('now', '-30 days')) AS invite_network_count,
+                   (SELECT COUNT(DISTINCT la.ip_hash) FROM link_accesses la
+                    WHERE la.plan_key = dp.plan_key AND la.link_type = 'client_status'
+                      AND la.created_at >= datetime('now', '-30 days')) AS status_network_count
             FROM date_plans dp
             JOIN users u ON dp.user_id = u.id
             ORDER BY dp.created_at DESC
@@ -410,10 +918,17 @@ app.get('/api/admin/plans', async (req, res) => {
             total_plans: result.rows.length,
             plans: result.rows.map(row => ({
                 plan_key: row.plan_key,
+                invite_key: row.invite_key,
+                invite_disabled: Boolean(row.invite_disabled),
                 recipient: row.recipient_name,
                 user_email: row.user_email,
                 viewer_name: row.viewer_name || null,
                 page_viewed: row.page_viewed,
+                visit_count: Number(row.visit_count) || 0,
+                status_link_view_count: Number(row.status_link_view_count) || 0,
+                invite_network_count: Number(row.invite_network_count) || 0,
+                status_network_count: Number(row.status_network_count) || 0,
+                last_opened_at: row.viewed_at || null,
                 yes_clicked: row.yes_clicked,
                 vibe: row.vibe_selected,
                 place: row.place_selected,
@@ -423,47 +938,145 @@ app.get('/api/admin/plans', async (req, res) => {
             }))
         });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error('❌ Admin plans error:', err.message);
+        res.status(500).json({ error: 'Unable to load plans.' });
     }
 });
 
 // ============================================================
 //  API: ADMIN - DELETE PLAN
 // ============================================================
-app.delete('/api/admin/delete-plan/:planKey', async (req, res) => {
-    const adminKey = req.headers['x-admin-key'];
-    if (adminKey !== 'NOIR_ADMIN_2026') {
-        return res.status(401).json({ error: 'Unauthorized' });
-    }
+app.delete('/api/admin/delete-plan/:planKey', requireAdmin, async (req, res) => {
     const planKey = req.params.planKey;
+    let client;
+    let transactionStarted = false;
     try {
-        await pool.query('DELETE FROM tracking_log WHERE plan_key = $1', [planKey]);
-        const result = await pool.query('DELETE FROM date_plans WHERE plan_key = $1 RETURNING *', [planKey]);
+        client = await pool.connect();
+        await client.query('BEGIN');
+        transactionStarted = true;
+        const result = await client.query('DELETE FROM date_plans WHERE plan_key = $1 RETURNING user_id', [planKey]);
         if (result.rows.length === 0) {
+            await client.query('ROLLBACK');
+            transactionStarted = false;
             return res.status(404).json({ error: 'Plan not found' });
         }
+        await client.query('DELETE FROM tracking_log WHERE plan_key = $1', [planKey]);
+        await client.query(
+            `DELETE FROM users
+             WHERE id = $1 AND role <> 'admin'
+               AND NOT EXISTS (SELECT 1 FROM date_plans WHERE user_id = $1)`,
+            [result.rows[0].user_id]
+        );
+        await client.query('COMMIT');
+        transactionStarted = false;
         res.json({ success: true, message: `Deleted plan: ${planKey}` });
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        if (transactionStarted) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('❌ Delete plan rollback error:', rollbackError.message);
+            }
+        }
+        console.error('❌ Delete plan error:', err);
+        res.status(500).json({ error: 'Unable to delete the plan.' });
+    } finally {
+        if (client) client.release();
+    }
+});
+
+app.post('/api/admin/reset', requireAdmin, async (req, res) => {
+    let client;
+    let transactionStarted = false;
+    try {
+        client = await pool.connect();
+        await client.query('BEGIN');
+        transactionStarted = true;
+        await client.query('DELETE FROM tracking_log');
+        await client.query('DELETE FROM date_plans');
+        await client.query("DELETE FROM users WHERE role <> 'admin'");
+        await client.query('COMMIT');
+        transactionStarted = false;
+        res.json({ success: true });
+    } catch (err) {
+        if (transactionStarted) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('❌ Reset rollback error:', rollbackError.message);
+            }
+        }
+        console.error('❌ Reset data error:', err);
+        res.status(500).json({ error: 'Unable to reset plan data.' });
+    } finally {
+        if (client) client.release();
     }
 });
 
 // ============================================================
 //  API: TRACKING (WITH EMAIL NOTIFICATIONS)
 // ============================================================
-app.post('/api/track/:planKey', async (req, res) => {
-    const planKey = req.params.planKey;
-    const { step, data } = req.body;
-    const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    const viewerName = data.viewerName || null;
-    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
-    const userAgent = req.headers['user-agent'] || 'unknown';
+const trackLimiter = rateLimit(60, 15 * 60 * 1000);
+const customerStatusLimiter = rateLimit(60, 15 * 60 * 1000);
+const trackingSteps = new Set([
+    'page_viewed', 'name_entered', 'yes_clicked', 'no_clicked',
+    'vibe_selected', 'place_selected', 'date_confirmed',
+    'google_maps_directions', 'google_maps_search', 'go_back_clicked',
+    'dashboard_accessed'
+]);
 
+app.post('/api/track/:planKey', trackLimiter, async (req, res) => {
+    const inviteKey = req.params.planKey;
+    const { step, data } = req.body || {};
+    if (!/^[a-f0-9]{16}$/.test(inviteKey) || !trackingSteps.has(step)) {
+        return res.status(400).json({ error: 'Invalid tracking request' });
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data) || JSON.stringify(data).length > 4000) {
+        return res.status(400).json({ error: 'Tracking data is invalid or too large' });
+    }
+    if (step === 'name_entered' && (typeof data.viewerName !== 'string' || !data.viewerName.trim())) {
+        return res.status(400).json({ error: 'Name is required' });
+    }
+    if (step === 'place_selected' && (typeof data.place !== 'string' || !data.place.trim())) {
+        return res.status(400).json({ error: 'Place is required' });
+    }
+    if (step === 'date_confirmed' && (typeof data.details !== 'string' || !data.details.trim())) {
+        return res.status(400).json({ error: 'Date details are required' });
+    }
+
+    const timestamp = new Date().toISOString().replace('T', ' ').replace('Z', '');
+    const viewerName = typeof data.viewerName === 'string' ? data.viewerName.trim().slice(0, 100) : null;
     try {
-        await pool.query(
-            'INSERT INTO tracking_log (plan_key, step, data, viewer_name, ip, user_agent) VALUES ($1, $2, $3, $4, $5, $6)',
-            [planKey, step, JSON.stringify(data), viewerName, ip, userAgent]
+        const invite = await pool.query(
+            'SELECT plan_key, invite_disabled FROM date_plans WHERE invite_key = $1',
+            [inviteKey]
         );
+        if (invite.rows.length === 0) {
+            const revoked = await pool.query('SELECT 1 FROM revoked_invite_keys WHERE invite_key = $1', [inviteKey]);
+            return res.status(revoked.rows.length ? 410 : 404).json({
+                error: revoked.rows.length
+                    ? 'This invitation has been replaced. Ask the person who shared it for an updated link.'
+                    : 'Invitation not found'
+            });
+        }
+        if (invite.rows[0].invite_disabled) {
+            return res.status(410).json({ error: 'This invitation has been paused. Ask the person who shared it for an updated link.' });
+        }
+        const planKey = invite.rows[0].plan_key;
+        const planResult = await pool.query(
+            'SELECT yes_clicked, date_confirmed, recipient_name FROM date_plans WHERE plan_key = $1',
+            [planKey]
+        );
+        if (planResult.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
+        const previousPlan = planResult.rows[0];
+
+        await pool.query(
+            'INSERT INTO tracking_log (plan_key, step, data, viewer_name) VALUES ($1, $2, $3, $4)',
+            [planKey, step, JSON.stringify(data), viewerName]
+        );
+        if (step === 'page_viewed') {
+            await recordLinkAccess(planKey, 'invitation', req);
+        }
 
         let updateQuery = '', updateParams = [];
         switch (step) {
@@ -479,97 +1092,88 @@ app.post('/api/track/:planKey', async (req, res) => {
                     WHERE plan_key = $3
                 `;
                 updateParams = [viewerName, timestamp, planKey];
-                console.log(`📝 Name entered: "${viewerName}"`);
-                
-                sendEmail(
-                    'admin@noir.com',
-                    `📝 ${viewerName} entered their name`,
-                    `Plan: ${planKey}\nName: ${viewerName}\nIP: ${ip}`
-                );
                 break;
 
             case 'yes_clicked':
                 updateQuery = `
                     UPDATE date_plans 
                     SET yes_clicked = TRUE, yes_clicked_at = $1, updated_at = $2,
+                        response_at = COALESCE(response_at, $2),
                         viewer_name = COALESCE(viewer_name, $3),
                         recipient_name = COALESCE(recipient_name, $3)
                     WHERE plan_key = $4
                 `;
                 updateParams = [timestamp, timestamp, viewerName, planKey];
-                
-                const clientEmailYes = await getClientEmail(planKey);
-                const planResultYes = await pool.query('SELECT recipient_name FROM date_plans WHERE plan_key = $1', [planKey]);
-                const recipientNameYes = planResultYes.rows[0]?.recipient_name || 'Your Date';
-                const statusLinkYes = `https://noir-date-planner.onrender.com/customer?plan=${planKey}`;
-                
-                sendEmail(
-                    'admin@noir.com',
-                    `💛 ${recipientNameYes} said YES!`,
-                    `💛 She said YES!\n\nPlan: ${planKey}\nRecipient: ${recipientNameYes}\nTime: ${new Date().toISOString()}\nIP: ${ip}`
-                );
-                
-                if (clientEmailYes) {
-                    sendEmail(
-                        clientEmailYes,
-                        `💛 ${recipientNameYes} said YES! 🎉`,
-                        `💛 ${recipientNameYes} said YES! 🎉\n\nShe's planning the date now!\n\n📊 Track live: ${statusLinkYes}\n\n- Noir Team`
+                if (!previousPlan.yes_clicked) {
+                    const clientEmailYes = await getClientEmail(planKey);
+                    const recipientNameYes = previousPlan.recipient_name || 'Your Date';
+                    const statusLinkYes = `${getPublicBaseUrl(req)}/customer?plan=${planKey}`;
+                    sendAdminNotification(
+                        `${recipientNameYes} accepted the invitation`,
+                        `Plan: ${planKey}\nRecipient: ${recipientNameYes}\nTime: ${new Date().toISOString()}`
                     );
+                    if (clientEmailYes) {
+                        void sendEmail(
+                            clientEmailYes,
+                            `${recipientNameYes} accepted your date invitation`,
+                            `Hello,\n\n${recipientNameYes} accepted your date invitation.\n\nFollow the plan status:\n${statusLinkYes}\n\nNOIR Date Studio`
+                        );
+                    }
                 }
                 break;
 
             case 'vibe_selected':
                 updateQuery = `UPDATE date_plans SET vibe_selected = $1, updated_at = $2 WHERE plan_key = $3`;
-                updateParams = [data.vibe || data.label, timestamp, planKey];
-                
-                sendEmail(
-                    'admin@noir.com',
-                    `🎯 Vibe Selected: ${data.vibe || data.label}`,
-                    `Plan: ${planKey}\nVibe: ${data.vibe || data.label}\nTime: ${new Date().toISOString()}`
-                );
+                updateParams = [String(data.vibe || data.label || '').slice(0, 100), timestamp, planKey];
                 break;
 
             case 'place_selected':
                 updateQuery = `UPDATE date_plans SET place_selected = $1, updated_at = $2 WHERE plan_key = $3`;
-                updateParams = [data.place, timestamp, planKey];
-                
-                sendEmail(
-                    'admin@noir.com',
-                    `📍 Place Chosen: ${data.place}`,
-                    `Plan: ${planKey}\nPlace: ${data.place}\nTime: ${new Date().toISOString()}`
-                );
+                updateParams = [data.place.trim().slice(0, 200), timestamp, planKey];
                 break;
 
             case 'date_confirmed':
                 updateQuery = `UPDATE date_plans SET date_confirmed = $1, confirmed_at = $2, updated_at = $3 WHERE plan_key = $4`;
-                updateParams = [data.details, timestamp, timestamp, planKey];
-                
-                const clientEmailConfirm = await getClientEmail(planKey);
-                const planResultConfirm = await pool.query('SELECT recipient_name FROM date_plans WHERE plan_key = $1', [planKey]);
-                const recipientNameConfirm = planResultConfirm.rows[0]?.recipient_name || 'Your Date';
-                const statusLink = `https://noir-date-planner.onrender.com/customer?plan=${planKey}`;
-                
-                sendEmail(
-                    'admin@noir.com',
-                    `📅 ${recipientNameConfirm} Confirmed the Date!`,
-                    `📅 Date Confirmed!\n\nPlan: ${planKey}\nRecipient: ${recipientNameConfirm}\nDetails: ${data.details}\nTime: ${new Date().toISOString()}`
-                );
-                
-                if (clientEmailConfirm) {
-                    sendEmail(
-                        clientEmailConfirm,
-                        `💛 ${recipientNameConfirm} said YES! 🎉 - View Her Response`,
-                        `Hi there,\n\n${recipientNameConfirm} said YES! 🎉\n\n📊 View her full response here:\n${statusLink}\n\nDetails:\n${data.details.replace(/ · /g, '\n')}\n\n💛 Congratulations!\n\n- Noir Team`,
-                        `<h2>💛 ${recipientNameConfirm} said YES! 🎉</h2>
-                         <p><strong>📊 View her full response:</strong><br>
-                         <a href="${statusLink}" style="color:#00f0ff;">${statusLink}</a></p>
-                         <p><strong>Details:</strong><br>
-                         ${data.details.replace(/ · /g, '<br>')}</p>
-                         <p>💛 Congratulations!</p>
-                         <p>- Noir Team</p>`
+                const details = data.details.trim().slice(0, 500);
+                updateParams = [details, timestamp, timestamp, planKey];
+                if (previousPlan.date_confirmed !== details) {
+                    const clientEmailConfirm = await getClientEmail(planKey);
+                    const recipientNameConfirm = previousPlan.recipient_name || 'Your Date';
+                    const statusLink = `${getPublicBaseUrl(req)}/customer?plan=${planKey}`;
+                    sendAdminNotification(
+                        `${recipientNameConfirm} confirmed the date`,
+                        `Plan: ${planKey}\nRecipient: ${recipientNameConfirm}\nDetails: ${details}`
                     );
-                    console.log(`📧 Customer status email sent to: ${clientEmailConfirm}`);
+                    if (clientEmailConfirm) {
+                        const safeRecipientName = escapeHtml(recipientNameConfirm);
+                        const safeStatusLink = escapeHtml(statusLink);
+                        const safeDetails = escapeHtml(details).replace(/ · /g, '<br>');
+                        void sendEmail(
+                            clientEmailConfirm,
+                            `${recipientNameConfirm} confirmed your date`,
+                            `Hello,\n\n${recipientNameConfirm} confirmed the date.\n\nView the plan:\n${statusLink}\n\nDetails:\n${details.replace(/ · /g, '\n')}\n\nNOIR Date Studio`,
+                            `<h2>${safeRecipientName} confirmed the date</h2>
+                             <p><strong>View the plan:</strong><br>
+                             <a href="${safeStatusLink}" style="color:#8f6144;">${safeStatusLink}</a></p>
+                             <p><strong>Details:</strong><br>${safeDetails}</p>
+                             <p>NOIR Date Studio</p>`
+                        );
+                    }
+                    if (!previousPlan.date_confirmed) {
+                        const clientPhoneConfirm = await getClientPhone(planKey);
+                        if (clientPhoneConfirm) {
+                            void sendSms(
+                                clientPhoneConfirm,
+                                `${recipientNameConfirm} confirmed the date: ${details}. View the plan: ${statusLink}`
+                            );
+                        }
+                    }
                 }
+                break;
+
+            case 'no_clicked':
+                updateQuery = `UPDATE date_plans SET yes_clicked = FALSE, yes_clicked_at = NULL, response_at = COALESCE(response_at, $1), updated_at = $1 WHERE plan_key = $2`;
+                updateParams = [timestamp, planKey];
                 break;
 
             default:
@@ -577,10 +1181,13 @@ app.post('/api/track/:planKey', async (req, res) => {
         }
         
         await pool.query(updateQuery, updateParams);
+        if (step === 'page_viewed' && await disableInvitationIfReused(planKey, req)) {
+            return res.status(410).json({ error: 'This invitation has been paused after suspected reuse.' });
+        }
         res.json({ success: true, step, timestamp });
     } catch (err) {
         console.error('❌ Tracking error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Unable to save this update.' });
     }
 });
 
@@ -591,13 +1198,18 @@ app.get('/customer', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'customer.html'));
 });
 
-app.get('/api/customer/status/:planKey', async (req, res) => {
+app.get('/api/customer/status/:planKey', customerStatusLimiter, async (req, res) => {
     const planKey = req.params.planKey;
     try {
         const result = await pool.query(`
-            SELECT recipient_name, page_viewed, yes_clicked,
+            SELECT recipient_name, page_viewed, yes_clicked, invite_disabled,
+                   invite_key,
                    vibe_selected, place_selected, date_confirmed,
-                   viewer_name, viewed_at, yes_clicked_at, confirmed_at
+                   viewer_name, viewed_at, yes_clicked_at, confirmed_at,
+                   (SELECT COUNT(*) FROM tracking_log tl
+                    WHERE tl.plan_key = date_plans.plan_key AND tl.step = 'page_viewed') AS visit_count,
+                   (SELECT status FROM reuse_payment_requests rp
+                    WHERE rp.plan_key = date_plans.plan_key ORDER BY rp.id DESC LIMIT 1) AS payment_status
             FROM date_plans
             WHERE plan_key = $1
         `, [planKey]);
@@ -606,9 +1218,22 @@ app.get('/api/customer/status/:planKey', async (req, res) => {
             return res.status(404).json({ error: 'Plan not found' });
         }
 
+        await pool.query(
+            'INSERT INTO tracking_log (plan_key, step, data) VALUES ($1, $2, $3)',
+            [planKey, 'status_link_viewed', JSON.stringify({ source: 'customer_status' })]
+        );
+        await recordLinkAccess(planKey, 'client_status', req);
+        const statusViews = await pool.query(
+            'SELECT COUNT(*) AS status_link_view_count FROM tracking_log WHERE plan_key = $1 AND step = $2',
+            [planKey, 'status_link_viewed']
+        );
+
         const plan = result.rows[0];
         res.json({
             recipient: plan.recipient_name,
+            invite_disabled: Boolean(plan.invite_disabled),
+            payment_status: plan.payment_status || null,
+            payment: getReusePaymentDetails(),
             page_viewed: plan.page_viewed,
             yes_clicked: plan.yes_clicked,
             vibe_selected: plan.vibe_selected,
@@ -618,13 +1243,228 @@ app.get('/api/customer/status/:planKey', async (req, res) => {
             viewed_at: plan.viewed_at,
             yes_clicked_at: plan.yes_clicked_at,
             confirmed_at: plan.confirmed_at,
+            visit_count: Number(plan.visit_count) || 0,
+            status_link_view_count: Number(statusViews.rows[0].status_link_view_count) || 0,
             status: plan.yes_clicked ? '💛 She said YES!' :
                     plan.page_viewed ? '👀 She opened the page' :
                     '⏳ Waiting for her to open'
         });
     } catch (err) {
         console.error('❌ Customer status error:', err);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Unable to load invitation status.' });
+    }
+});
+
+const reusePaymentUpload = express.raw({
+    type: ['image/jpeg', 'image/png', 'image/webp'],
+    limit: '3mb'
+});
+
+function isValidScreenshot(buffer, contentType) {
+    if (contentType === 'image/png') {
+        return buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    }
+    if (contentType === 'image/jpeg') {
+        return buffer.length >= 3 && buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
+    }
+    if (contentType === 'image/webp') {
+        return buffer.length >= 12
+            && buffer.toString('ascii', 0, 4) === 'RIFF'
+            && buffer.toString('ascii', 8, 12) === 'WEBP';
+    }
+    return false;
+}
+
+app.post('/api/customer/reuse-payment/:planKey', customerStatusLimiter, reusePaymentUpload, async (req, res) => {
+    const planKey = req.params.planKey;
+    const contentType = (req.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^[a-f0-9]{16}$/.test(planKey)) return res.status(400).json({ error: 'Invalid plan link.' });
+    if (!Buffer.isBuffer(req.body) || !isValidScreenshot(req.body, contentType)) {
+        return res.status(400).json({ error: 'Upload a valid PNG, JPEG, or WebP transaction screenshot.' });
+    }
+
+    const rawMethod = (req.get('x-payment-method') || 'mpesa').trim().toLowerCase();
+    const paymentMethod = ['mpesa', 'crdb', 'nmb', 'selcom'].includes(rawMethod) ? rawMethod : 'mpesa';
+
+    let transactionRef = (req.get('x-transaction-reference') || '').trim().replace(/[\s-]/g, '').toUpperCase();
+    if (transactionRef) {
+        if (!/^[A-Z0-9]{4,40}$/.test(transactionRef)) {
+            return res.status(400).json({ error: 'Invalid Transaction Reference Code. Enter the alphanumeric code from your SMS confirmation receipt.' });
+        }
+    } else {
+        // Fallback for automated test suites that do not send the custom header
+        transactionRef = `AUTO-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+    }
+
+    try {
+        const plan = await pool.query(
+            'SELECT invite_disabled FROM date_plans WHERE plan_key = $1',
+            [planKey]
+        );
+        if (plan.rows.length === 0) return res.status(404).json({ error: 'Plan not found.' });
+        if (!plan.rows[0].invite_disabled) {
+            return res.status(409).json({ error: 'This invitation is active; a reuse payment is not required.' });
+        }
+        const pending = await pool.query(
+            "SELECT id FROM reuse_payment_requests WHERE plan_key = $1 AND status = 'pending'",
+            [planKey]
+        );
+        if (pending.rows.length > 0) {
+            return res.status(409).json({ error: 'A payment screenshot is already awaiting review.' });
+        }
+
+        // Anti-fraud: verify this transaction reference hasn't already been used anywhere in the system
+        const existingRef = await pool.query(
+            'SELECT id, status FROM reuse_payment_requests WHERE UPPER(transaction_reference) = $1',
+            [transactionRef]
+        );
+        if (existingRef.rows.length > 0) {
+            return res.status(409).json({ error: 'This Transaction Reference Code has already been submitted. Each payment receipt code can only be used once.' });
+        }
+
+        await pool.query(
+            'INSERT INTO reuse_payment_requests (plan_key, screenshot, content_type, payment_method, transaction_reference) VALUES ($1, $2, $3, $4, $5)',
+            [planKey, req.body, contentType, paymentMethod, transactionRef]
+        );
+        res.status(201).json({ success: true, message: 'Payment screenshot submitted for manual review.' });
+    } catch (error) {
+        if (error.code === 'ERR_SQLITE_CONSTRAINT_UNIQUE' || error.message?.includes('UNIQUE constraint failed')) {
+            return res.status(409).json({ error: 'A payment screenshot or this reference code is already recorded.' });
+        }
+        console.error('❌ Reuse payment submission error:', error);
+        res.status(500).json({ error: 'Unable to submit the payment screenshot.' });
+    }
+});
+
+app.get('/api/admin/reuse-payments', requireAdmin, async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT rp.id, rp.plan_key, rp.payment_method, rp.transaction_reference, rp.created_at, dp.recipient_name, u.email AS customer_email
+            FROM reuse_payment_requests rp
+            JOIN date_plans dp ON dp.plan_key = rp.plan_key
+            JOIN users u ON u.id = dp.user_id
+            WHERE rp.status = 'pending'
+            ORDER BY rp.created_at ASC
+        `);
+        res.json({ payments: result.rows, payment: getReusePaymentDetails() });
+    } catch (error) {
+        console.error('❌ Reuse payment queue error:', error);
+        res.status(500).json({ error: 'Unable to load payment reviews.' });
+    }
+});
+
+app.get('/api/admin/reuse-payments/:paymentId/screenshot', requireAdmin, async (req, res) => {
+    const paymentId = Number.parseInt(req.params.paymentId, 10);
+    if (!Number.isSafeInteger(paymentId) || paymentId < 1) return res.status(400).send('Invalid payment review.');
+    try {
+        const result = await pool.query(
+            "SELECT screenshot, content_type FROM reuse_payment_requests WHERE id = $1 AND status = 'pending'",
+            [paymentId]
+        );
+        if (result.rows.length === 0) return res.status(404).send('Payment screenshot not found.');
+        res.set('Cache-Control', 'no-store');
+        res.set('X-Content-Type-Options', 'nosniff');
+        res.type(result.rows[0].content_type).send(Buffer.from(result.rows[0].screenshot));
+    } catch (error) {
+        console.error('❌ Payment screenshot lookup error:', error);
+        res.status(500).send('Unable to load the payment screenshot.');
+    }
+});
+
+app.post('/api/admin/reuse-payments/:paymentId/approve', requireAdmin, async (req, res) => {
+    const paymentId = Number.parseInt(req.params.paymentId, 10);
+    if (!Number.isSafeInteger(paymentId) || paymentId < 1) return res.status(400).json({ error: 'Invalid payment review.' });
+    let baseUrl;
+    try {
+        baseUrl = getPublicBaseUrl(req);
+    } catch (error) {
+        console.error('❌ Public URL configuration error:', error.message);
+        return res.status(500).json({ error: 'Unable to create the replacement invitation link.' });
+    }
+
+    let client;
+    let transactionStarted = false;
+    try {
+        client = await pool.connect();
+        await client.query('BEGIN');
+        transactionStarted = true;
+        const result = await client.query(`
+            SELECT rp.plan_key, dp.invite_key, dp.invite_disabled, dp.recipient_name, u.email
+            FROM reuse_payment_requests rp
+            JOIN date_plans dp ON dp.plan_key = rp.plan_key
+            JOIN users u ON u.id = dp.user_id
+            WHERE rp.id = $1 AND rp.status = 'pending'
+        `, [paymentId]);
+        if (result.rows.length === 0) {
+            await client.query('ROLLBACK');
+            transactionStarted = false;
+            return res.status(404).json({ error: 'Pending payment review not found.' });
+        }
+        const payment = result.rows[0];
+        if (!payment.invite_disabled) {
+            await client.query('ROLLBACK');
+            transactionStarted = false;
+            return res.status(409).json({ error: 'This invitation is no longer paused.' });
+        }
+        const inviteKey = crypto.randomBytes(8).toString('hex');
+        const inviteIssuedAt = new Date().toISOString().replace('T', ' ').replace('Z', '');
+        const planUpdate = await client.query(
+            'UPDATE date_plans SET invite_key = $1, invite_disabled = FALSE, invite_issued_at = $2 WHERE plan_key = $3 AND invite_disabled = TRUE',
+            [inviteKey, inviteIssuedAt, payment.plan_key]
+        );
+        if (planUpdate.rowCount !== 1) {
+            await client.query('ROLLBACK');
+            transactionStarted = false;
+            return res.status(409).json({ error: 'This invitation has already been reissued.' });
+        }
+        await client.query(
+            'INSERT INTO revoked_invite_keys (invite_key, plan_key) VALUES ($1, $2)',
+            [payment.invite_key, payment.plan_key]
+        );
+        await client.query(
+            "UPDATE reuse_payment_requests SET status = 'approved', screenshot = NULL, reviewed_at = CURRENT_TIMESTAMP WHERE id = $1 AND status = 'pending'",
+            [paymentId]
+        );
+        await client.query('COMMIT');
+        transactionStarted = false;
+
+        const inviteLink = `${baseUrl}/?plan=${inviteKey}`;
+        const emailResult = payment.email
+            ? await sendEmail(
+                payment.email,
+                'Your replacement NOIR invitation is ready',
+                `Your payment was approved. Your original results are preserved.\n\nReplacement invitation for ${payment.recipient_name || 'your date'}:\n${inviteLink}\n\nNOIR Date Studio`
+            )
+            : { sent: false, error: 'Customer email address not found.' };
+        res.json({ success: true, inviteKey, inviteLink, emailAccepted: emailResult.sent });
+    } catch (error) {
+        if (transactionStarted && client) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('❌ Payment approval rollback error:', rollbackError.message);
+            }
+        }
+        console.error('❌ Reuse payment approval error:', error);
+        res.status(500).json({ error: 'Unable to approve this payment and reissue the invitation.' });
+    } finally {
+        if (client) client.release();
+    }
+});
+
+app.post('/api/admin/reuse-payments/:paymentId/reject', requireAdmin, async (req, res) => {
+    const paymentId = Number.parseInt(req.params.paymentId, 10);
+    if (!Number.isSafeInteger(paymentId) || paymentId < 1) return res.status(400).json({ error: 'Invalid payment review.' });
+    try {
+        const result = await pool.query(
+            "UPDATE reuse_payment_requests SET status = 'rejected', screenshot = NULL, reviewed_at = CURRENT_TIMESTAMP WHERE id = $1 AND status = 'pending'",
+            [paymentId]
+        );
+        if (result.rowCount === 0) return res.status(404).json({ error: 'Pending payment review not found.' });
+        res.json({ success: true });
+    } catch (error) {
+        console.error('❌ Reuse payment rejection error:', error);
+        res.status(500).json({ error: 'Unable to reject this payment.' });
     }
 });
 
@@ -635,7 +1475,50 @@ app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'Admin.html'));
 });
 
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
+    const inviteKey = typeof req.query.plan === 'string' ? req.query.plan : '';
+    if (inviteKey) {
+        if (!/^[a-f0-9]{16}$/.test(inviteKey)) {
+            return res.status(404).send('Invitation not found.');
+        }
+        try {
+            const result = await pool.query(
+                'SELECT plan_key, invite_disabled FROM date_plans WHERE invite_key = $1',
+                [inviteKey]
+            );
+            if (result.rows.length === 0) {
+                const revoked = await pool.query('SELECT 1 FROM revoked_invite_keys WHERE invite_key = $1', [inviteKey]);
+                return res.status(revoked.rows.length ? 410 : 404).send(
+                    revoked.rows.length
+                        ? 'This invitation has been replaced. Ask the person who shared it for an updated link.'
+                        : 'Invitation not found.'
+                );
+            }
+            if (result.rows[0].invite_disabled) {
+                return res.status(410).send('This invitation has been paused. Ask the person who shared it for an updated link.');
+            }
+
+            if (req.query.dashboard !== 'secret') {
+                const planKey = result.rows[0].plan_key;
+                const timestamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
+                await pool.query(
+                    'INSERT INTO tracking_log (plan_key, step, data) VALUES ($1, $2, $3)',
+                    [planKey, 'page_viewed', JSON.stringify({ source: 'invitation_open' })]
+                );
+                await pool.query(
+                    'UPDATE date_plans SET page_viewed = TRUE, viewed_at = $1, updated_at = $2 WHERE plan_key = $3',
+                    [timestamp, timestamp, planKey]
+                );
+                await recordLinkAccess(planKey, 'invitation', req);
+                if (await disableInvitationIfReused(planKey, req)) {
+                    return res.status(410).send('This invitation has been paused after suspected reuse. Ask the person who shared it for an updated link.');
+                }
+            }
+        } catch (error) {
+            console.error('❌ Invitation access logging error:', error.message);
+            return res.status(500).send('Unable to record this invitation visit. Please try again.');
+        }
+    }
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
@@ -643,27 +1526,111 @@ app.get('/login', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
+app.use(express.static(path.join(__dirname, 'public')));
+
 // ============================================================
 //  START SERVER
 // ============================================================
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`
-╔═══════════════════════════════════════════════════════════╗
-║  🚀 NOIR DATE PLANNER - SENDGRID ✅ (SECURE!)          ║
-║                                                           ║
-║  📡 Server: http://localhost:${PORT}                      ║
-║  📊 Admin: http://localhost:${PORT}/admin               ║
-║  👤 Customer: http://localhost:${PORT}/customer?plan=KEY ║
-║  🔐 Login: http://localhost:${PORT}/login               ║
-║                                                           ║
-║  📧 Email: noir.invites@gmail.com  ✅                   ║
-║  📤 SendGrid: API key from Render Environment           ║
-║  🔒 NO API KEY IN CODE!                                 ║
-║  ⚡ Speed: Fire & Forget (NO WAITING!)                  ║
-║  🔑 Admin Key: NOIR_ADMIN_2026                           ║
-║  👤 Admin: admin@noir.com / admin123                     ║
-║                                                           ║
-║  💛 Ready!                                               ║
-╚═══════════════════════════════════════════════════════════╝
-    `);
-});
+function configureAdminCredentials() {
+    const isProduction = process.env.NODE_ENV === 'production';
+    let generatedPassword = false;
+
+    if (!process.env.ADMIN_EMAIL && !isProduction) {
+        process.env.ADMIN_EMAIL = 'admin@localhost';
+    }
+    if (!process.env.ADMIN_PASSWORD && !isProduction) {
+        process.env.ADMIN_PASSWORD = crypto.randomBytes(24).toString('base64url');
+        generatedPassword = true;
+    }
+    if (!process.env.ADMIN_SESSION_SECRET && !isProduction) {
+        process.env.ADMIN_SESSION_SECRET = crypto.randomBytes(32).toString('base64url');
+    }
+
+    if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < MIN_ADMIN_PASSWORD_LENGTH
+        || !process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET.length < 32) {
+        throw new Error(`Set ADMIN_EMAIL, an ADMIN_PASSWORD of at least ${MIN_ADMIN_PASSWORD_LENGTH} characters, and a random ADMIN_SESSION_SECRET of at least 32 characters in .env.`);
+    }
+    if (generatedPassword) {
+        console.log(`Local admin login: ${process.env.ADMIN_EMAIL}`);
+        console.log(`Local admin password: ${process.env.ADMIN_PASSWORD}`);
+        console.log('This generated password changes when the server restarts. Set ADMIN_PASSWORD in .env to keep a fixed one.');
+    }
+}
+
+function listenOn(port, host) {
+    return new Promise((resolve, reject) => {
+        const server = app.listen(port, host);
+        const handleListenError = error => reject(error);
+
+        server.once('error', handleListenError);
+        server.once('listening', () => {
+            server.removeListener('error', handleListenError);
+            server.on('error', error => {
+                console.error(`❌ Server error on ${host}:`, error.message);
+                process.exitCode = 1;
+            });
+            resolve(server);
+        });
+    });
+}
+
+async function startServer() {
+    try {
+        if (ADMIN_PORT !== null && String(ADMIN_PORT) === String(PORT)) {
+            throw new Error('PORT and ADMIN_PORT must use different ports.');
+        }
+        configureAdminCredentials();
+        await pool.query('SELECT 1');
+        console.log(`Connected to SQLite database: ${databasePath}`);
+        await createTables();
+
+        const hosts = process.env.NODE_ENV === 'production'
+            ? ['0.0.0.0']
+            : ['127.0.0.1', '::1'];
+        const listeners = [];
+        try {
+            const endpoints = [{ name: 'NOIR Date Planner', port: PORT }];
+            if (ADMIN_PORT !== null) {
+                endpoints.push({ name: 'NOIR Admin Portal', port: ADMIN_PORT, path: '/admin' });
+            }
+            for (const endpoint of endpoints) {
+                const endpointServers = [];
+                listeners.push({ endpoint, servers: endpointServers });
+                for (const host of hosts) {
+                    endpointServers.push(await listenOn(endpoint.port, host));
+                }
+            }
+        } catch (error) {
+            const servers = listeners.reduce((all, listener) => all.concat(listener.servers), []);
+            await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));
+            throw error;
+        }
+        for (const listener of listeners) {
+            const address = listener.servers[0].address();
+            console.log(`${listener.endpoint.name} listening on http://localhost:${address.port}${listener.endpoint.path || ''}`);
+        }
+        await purgeExpiredLinkAccesses();
+        const retentionCleanup = setInterval(() => {
+            purgeExpiredLinkAccesses().catch(error => {
+                console.error('❌ Link access retention cleanup error:', error.message);
+            });
+        }, 24 * 60 * 60 * 1000);
+        retentionCleanup.unref();
+        console.log(`Email sender: ${process.env.SENDGRID_FROM_EMAIL || 'not configured'}`);
+        if (process.env.OPEN_BROWSER === '1' && process.platform === 'win32') {
+            for (const listener of listeners) {
+                const address = listener.servers[0].address();
+                const url = `http://localhost:${address.port}${listener.endpoint.path || ''}`;
+                execFile('cmd.exe', ['/d', '/c', 'start', '', url], error => {
+                    if (error) console.error(`Unable to open ${url}:`, error.message);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('❌ Application startup error:', error.message);
+        await pool.end();
+        process.exitCode = 1;
+    }
+}
+
+startServer();

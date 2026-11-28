@@ -3,10 +3,19 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>noir · a little date invitation</title>
+    <meta name="description" content="Make a little date invitation, choose a vibe, and plan something lovely together with NOIR.">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b0710">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NOIR Date Planner">
+    <meta property="og:title" content="A little date invitation · NOIR">
+    <meta property="og:description" content="A thoughtful little invitation to plan a date together.">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>NOIR · A little date invitation</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
     <style>
       * {
         margin: 0;
@@ -24,6 +33,48 @@
         padding: 20px 16px;
         color: #f2ebe6;
         overflow-x: hidden;
+        position: relative;
+      }
+      #slideshow-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 2.2s ease-in-out, transform 9s ease-out;
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        transform: scale(1.04);
+      }
+      .slide.active {
+        opacity: 0.46;
+        filter: brightness(0.92) saturate(1.22);
+        transform: scale(1);
+      }
+      .bg-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 30%, rgba(28, 14, 38, 0.52), rgba(11, 7, 16, 0.82));
+        z-index: 1;
+      }
+      .stage {
+        position: relative;
+        z-index: 10;
       }
       body.celebrating .invite {
         box-shadow: 0 0 0 1px rgba(238, 207, 143, 0.55), 0 25px 70px -15px rgba(232, 130, 159, 0.55);
@@ -39,11 +90,27 @@
         text-align: center;
         pointer-events: none;
       }
+      body::after {
+        content: '';
+        position: fixed;
+        inset: -35%;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 22% 32%, rgba(232, 130, 159, 0.14), transparent 34%),
+          radial-gradient(ellipse at 76% 68%, rgba(217, 178, 95, 0.1), transparent 32%);
+        animation: ambientDrift 18s ease-in-out infinite alternate;
+      }
+      @keyframes ambientDrift {
+        from { transform: translate3d(-2%, -1%, 0) scale(0.96); }
+        to { transform: translate3d(2%, 1%, 0) scale(1.04); }
+      }
 
       .stage {
         max-width: 720px;
         width: 100%;
         position: relative;
+        z-index: 1;
       }
       .sound-toggle {
         position: absolute;
@@ -185,6 +252,11 @@
         padding: 8px 22px;
         margin-bottom: 28px;
         backdrop-filter: blur(4px);
+        animation: badgeFloat 4s ease-in-out infinite;
+      }
+      @keyframes badgeFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
       }
       .badge span { color: #eecf8f; }
 
@@ -199,7 +271,13 @@
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+        background-size: 180% 180%;
         text-shadow: 0 0 80px rgba(232, 130, 159, 0.2);
+        animation: headlineShimmer 8s ease-in-out infinite;
+      }
+      @keyframes headlineShimmer {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
       }
       .headline .warning-icon {
         display: inline-block;
@@ -236,6 +314,11 @@
         display: inline-block;
         margin-bottom: 28px;
         letter-spacing: 0.04em;
+        animation: countdownGlow 3.5s ease-in-out infinite;
+      }
+      @keyframes countdownGlow {
+        0%, 100% { box-shadow: 0 0 0 rgba(232, 130, 159, 0); }
+        50% { box-shadow: 0 0 24px rgba(232, 130, 159, 0.16); }
       }
       .countdown .number {
         color: #eecf8f;
@@ -277,6 +360,11 @@
         transition: all 0.3s ease;
         box-shadow: 0 12px 40px -12px rgba(217, 178, 95, 0.4);
         text-decoration: none;
+        animation: buttonGlow 2.8s ease-in-out infinite;
+      }
+      @keyframes buttonGlow {
+        0%, 100% { box-shadow: 0 12px 40px -12px rgba(217, 178, 95, 0.4); }
+        50% { box-shadow: 0 14px 48px -10px rgba(232, 130, 159, 0.62); }
       }
       .enter-btn:hover {
         transform: translateY(-3px) scale(1.01);
@@ -304,33 +392,6 @@
         display: block;
       }
 
-      .terminal {
-        background: #0e0a13;
-        border: 1px solid rgba(218, 190, 140, 0.15);
-        border-radius: 14px;
-        padding: 18px 22px;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 13px;
-        line-height: 1.9;
-        box-shadow: 0 20px 50px -20px #000000cc;
-        margin-bottom: 24px;
-      }
-      .terminal .dots { display: flex; gap: 8px; margin-bottom: 14px; }
-      .terminal .dot { width: 11px; height: 11px; border-radius: 50%; }
-      .dot.r { background: #e8829f; }
-      .dot.y { background: #d9b25f; }
-      .dot.g { background: #8fd0a5; }
-      .term-line { color: #c6b3d6; }
-      .term-line .path { color: #eecf8f; }
-      .term-line .ok { color: #8fd0a5; }
-      .cursor {
-        display: inline-block;
-        width: 7px;
-        height: 16px;
-        background: #d9b25f;
-        vertical-align: -3px;
-        animation: blink 1s step-end infinite;
-      }
       @keyframes blink { 50% { opacity: 0; } }
 
       .card {
@@ -540,6 +601,56 @@
         letter-spacing: 0.02em;
       }
 
+      .moment-photo {
+        position: relative;
+        height: clamp(210px, 42vw, 270px);
+        margin: 0 0 22px;
+        overflow: hidden;
+        border: 1px solid rgba(238, 207, 143, 0.32);
+        border-radius: 20px;
+        background: #1a1122;
+        box-shadow: 0 18px 40px -24px #000, 0 0 20px rgba(238, 207, 143, 0.08);
+      }
+      .moment-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        opacity: 0.96;
+        transition: transform 700ms ease, opacity 700ms ease;
+        animation: photoDrift 18s ease-in-out infinite alternate;
+      }
+      @keyframes photoDrift {
+        from { transform: scale(1); }
+        to { transform: scale(1.08); }
+      }
+      .moment-photo {
+        animation: photoReveal 0.9s ease both;
+      }
+      @keyframes photoReveal {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .moment-photo:hover img {
+        animation-play-state: paused;
+        transform: scale(1.04);
+        opacity: 1;
+      }
+      .moment-photo figcaption {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 38px 18px 14px;
+        background: linear-gradient(transparent, rgba(13, 8, 18, 0.86));
+        color: #fff6ec;
+        font: italic 15px 'Playfair Display', serif;
+        text-align: left;
+      }
+      .quote-changing {
+        opacity: 0.45;
+        transform: translateY(3px);
+        transition: opacity 250ms ease, transform 250ms ease;
+      }
+
       .section-label {
         font-family: 'JetBrains Mono', monospace;
         font-size: 10.5px;
@@ -624,8 +735,10 @@
         margin-bottom: 12px;
       }
       .vibe {
+        appearance: none;
         font-family: 'JetBrains Mono', monospace;
         font-size: 12px;
+        line-height: 1.4;
         padding: 8px 15px;
         border-radius: 40px;
         border: 1px solid rgba(255, 255, 255, 0.1);
@@ -640,82 +753,397 @@
         color: #1a0f20;
         font-weight: 600;
       }
+      .vibe.add-vibe-btn {
+        border: 1px dashed rgba(238, 207, 143, 0.55);
+        color: #eecf8f;
+        background: rgba(238, 207, 143, 0.05);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .vibe.add-vibe-btn:hover {
+        background: rgba(238, 207, 143, 0.15);
+        border-color: #eecf8f;
+        color: #fff;
+      }
+      .vibe.custom-vibe-pill {
+        border-color: rgba(232, 130, 159, 0.4);
+      }
+      .vibe .remove-custom-vibe {
+        margin-left: 6px;
+        font-size: 13px;
+        opacity: 0.6;
+        cursor: pointer;
+        padding: 0 3px;
+        border-radius: 50%;
+        display: inline-block;
+        line-height: 1;
+        transition: opacity 0.15s, color 0.15s;
+      }
+      .vibe .remove-custom-vibe:hover {
+        opacity: 1;
+        color: #ff5c7c;
+      }
+
+      /* CUSTOM VIBE & LOCATION CARD */
+      .custom-vibe-card {
+        background: linear-gradient(145deg, #181122 0%, #110c18 100%);
+        border: 1px solid rgba(238, 207, 143, 0.25);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        animation: fadeUp 0.3s ease both;
+      }
+      .custom-vibe-card.hidden {
+        display: none;
+      }
+      .custom-vibe-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .custom-vibe-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 15px;
+        font-weight: 600;
+        color: #eecf8f;
+      }
+      .custom-vibe-close {
+        background: transparent;
+        border: none;
+        color: #a09cb0;
+        font-size: 20px;
+        cursor: pointer;
+        line-height: 1;
+        padding: 2px 6px;
+        transition: color 0.15s;
+      }
+      .custom-vibe-close:hover {
+        color: #fff;
+      }
+      .custom-vibe-step {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .custom-vibe-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #d6c9d6;
+        opacity: 0.85;
+      }
+      .custom-vibe-emoji-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
+      .emoji-chip {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 20px;
+        padding: 4px 9px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .emoji-chip:hover {
+        background: rgba(238, 207, 143, 0.15);
+      }
+      .emoji-chip.active {
+        background: #eecf8f;
+        border-color: #eecf8f;
+        transform: scale(1.08);
+      }
+      .custom-emoji-input {
+        width: 42px;
+        height: 28px;
+        text-align: center;
+        background: #1e1428;
+        border: 1px solid #3a2a44;
+        border-radius: 20px;
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+      }
+      .custom-vibe-text-input,
+      .custom-vibe-loc-input {
+        background: #1e1428;
+        border: 1px solid #3a2a44;
+        border-radius: 30px;
+        padding: 8px 14px;
+        color: #f2ebe6;
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .custom-vibe-text-input:focus,
+      .custom-vibe-loc-input:focus {
+        border-color: #eecf8f;
+      }
+      .custom-vibe-hint {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: #a09cb0;
+        margin-top: 3px;
+        line-height: 1.4;
+      }
+      .custom-vibe-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .custom-vibe-save-btn {
+        flex: 2;
+        background: linear-gradient(135deg, #eecf8f, #d9b25f);
+        color: #1a0f18;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 16px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .custom-vibe-save-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(217, 178, 95, 0.35);
+      }
+      .custom-vibe-cancel-btn {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        color: #d6c9d6;
+        font-size: 12px;
+        padding: 9px 14px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .custom-vibe-cancel-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .vibe:focus-visible,
+      .truth-btn:focus-visible,
+      .cta:focus-visible,
+      .confirm-action:focus-visible {
+        outline: 2px solid #eecf8f;
+        outline-offset: 3px;
+      }
+      .no-thanks {
+        display: none;
+        margin: 12px 0 2px;
+        color: #d6c9d6;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .no-thanks.show {
+        display: block;
+        animation: fadeUp 0.35s ease both;
+      }
 
       .place-selector {
         background: #140e1b;
-        border: 1px solid rgba(255,255,255,0.05);
-        border-radius: 12px;
-        padding: 12px 14px;
+        border: 1px solid rgba(238, 207, 143, 0.18);
+        border-radius: 16px;
+        padding: 16px 18px;
         margin-bottom: 22px;
         font-family: 'JetBrains Mono', monospace;
         font-size: 12px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        min-height: 54px;
+        gap: 12px;
         transition: all 0.2s ease;
       }
       .place-selector.hidden {
         opacity: 0.3;
         pointer-events: none;
       }
-      .place-selector .place-row {
+      .place-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .place-label {
+        color: #eecf8f;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.2px;
+      }
+      .place-search-wrapper {
+        position: relative;
         display: flex;
         align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .place-selector select {
         background: #1e1428;
         border: 1px solid #3a2a44;
         border-radius: 30px;
-        padding: 6px 16px 6px 12px;
+        padding: 4px 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .place-search-wrapper:focus-within {
+        border-color: #eecf8f;
+        box-shadow: 0 0 14px rgba(238, 207, 143, 0.22);
+      }
+      .place-search-icon {
+        font-size: 14px;
+        margin-right: 8px;
+        opacity: 0.85;
+      }
+      .place-search-input {
+        background: transparent;
+        border: none;
         color: #f2ebe6;
         font-family: 'Inter', sans-serif;
         font-size: 13px;
+        padding: 9px 0;
         outline: none;
-        cursor: pointer;
         flex: 1;
-        min-width: 140px;
+        width: 100%;
       }
-      .place-selector select option { background: #1a1122; }
-      .place-selector .custom-place-input {
+      .place-search-input::placeholder {
+        color: #7b6d80;
+        font-size: 12px;
+      }
+      .clear-place-btn {
+        background: transparent;
+        border: none;
+        color: #a09cb0;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 0 4px;
+        line-height: 1;
+        transition: color 0.15s;
+      }
+      .clear-place-btn:hover {
+        color: #fff;
+      }
+      .clear-place-btn.hidden {
+        display: none;
+      }
+
+      /* Auto-detect live dropdown */
+      .place-auto-dropdown {
+        background: #191022;
+        border: 1px solid rgba(238, 207, 143, 0.28);
+        border-radius: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+        margin-top: -4px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        position: relative;
+        z-index: 10;
+      }
+      .place-auto-dropdown.hidden {
+        display: none;
+      }
+      .place-dropdown-item {
+        padding: 10px 14px;
+        cursor: pointer;
+        font-size: 12px;
+        color: #d6c9d6;
         display: flex;
         align-items: center;
         gap: 8px;
-        flex: 2;
-        min-width: 160px;
+        transition: background 0.15s, color 0.15s;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       }
-      .place-selector .custom-place-input input {
-        background: #1e1428;
-        border: 1px solid #3a2a44;
-        border-radius: 30px;
-        padding: 6px 14px;
-        color: #f2ebe6;
-        font-family: 'Inter', sans-serif;
-        font-size: 13px;
-        outline: none;
-        flex: 1;
-        min-width: 120px;
+      .place-dropdown-item:last-child {
+        border-bottom: none;
       }
-      .place-selector .custom-place-input input::placeholder {
-        color: #6a5a6a;
-        opacity: 0.6;
+      .place-dropdown-item:hover,
+      .place-dropdown-item.active {
+        background: rgba(238, 207, 143, 0.15);
+        color: #eecf8f;
       }
-      .place-selector .custom-place-input button {
-        background: #d9b25f;
-        border: none;
-        border-radius: 30px;
-        padding: 6px 16px;
+      .place-dropdown-item .custom-tag {
+        font-size: 10px;
         color: #1a0f18;
-        font-weight: 600;
-        font-size: 12px;
-        cursor: pointer;
-        transition: background 0.15s;
-        white-space: nowrap;
-      }
-      .place-selector .custom-place-input button:hover {
         background: #eecf8f;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 10px;
+        margin-left: auto;
+      }
+
+      /* Quick suggestion chips */
+      .place-chips-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .place-chips-title {
+        font-size: 11px;
+        color: #a09cb0;
+        opacity: 0.85;
+      }
+      .place-chips-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 130px;
+        overflow-y: auto;
+      }
+      .place-chip {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 11px;
+        color: #d6c9d6;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: left;
+      }
+      .place-chip:hover {
+        background: rgba(238, 207, 143, 0.15);
+        border-color: rgba(238, 207, 143, 0.4);
+        color: #fff;
+      }
+      .place-chip.active {
+        background: rgba(238, 207, 143, 0.25);
+        border-color: #eecf8f;
+        color: #eecf8f;
+        font-weight: 600;
+        box-shadow: 0 0 10px rgba(238, 207, 143, 0.25);
+      }
+
+      /* OKAY BUTTON */
+      .okay-btn {
+        margin-top: 18px;
+        margin-bottom: 8px;
+        padding: 14px 40px;
+        border-radius: 40px;
+        border: none;
+        background: linear-gradient(135deg, #eecf8f, #d9b25f);
+        color: #1a0f18;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 8px 25px rgba(217, 178, 95, 0.35);
+        width: 100%;
+        display: inline-block;
+      }
+      .okay-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(217, 178, 95, 0.5);
+      }
+      .okay-btn:active {
+        transform: scale(0.98);
       }
 
       .cta {
@@ -761,6 +1189,14 @@
         justify-content: center;
         font-size: 28px;
         box-shadow: 0 0 0 6px #d9b25f20;
+        animation: heartBeat 1.8s ease-in-out infinite;
+      }
+      @keyframes heartBeat {
+        0%, 100% { transform: scale(1); }
+        8% { transform: scale(1.08); }
+        16% { transform: scale(1); }
+        24% { transform: scale(1.05); }
+        32% { transform: scale(1); }
       }
       .confirm h2 { font-family: 'Playfair Display', serif; font-size: 28px; }
       .receipt {
@@ -784,7 +1220,7 @@
         margin-top: 16px;
       }
       .confirm-action {
-        padding: 11px 10px;
+        padding: 12px 10px;
         border: 1px solid rgba(238, 207, 143, 0.35);
         border-radius: 12px;
         background: transparent;
@@ -792,46 +1228,82 @@
         font: 600 12px 'JetBrains Mono', monospace;
         cursor: pointer;
         transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-align: center;
+        text-decoration: none;
       }
-      .confirm-action:hover { background: rgba(238, 207, 143, 0.1); }
+      .confirm-action:hover {
+        background: rgba(238, 207, 143, 0.1);
+        transform: translateY(-1px);
+      }
+      .confirm-action.whatsapp {
+        border-color: rgba(37, 211, 102, 0.45);
+        color: #25d366;
+        background: rgba(37, 211, 102, 0.06);
+      }
+      .confirm-action.whatsapp:hover {
+        background: rgba(37, 211, 102, 0.16);
+        border-color: #25d366;
+      }
+      .confirm-action.bolt {
+        border-color: rgba(52, 209, 134, 0.45);
+        color: #34d186;
+        background: rgba(52, 209, 134, 0.06);
+      }
+      .confirm-action.bolt:hover {
+        background: rgba(52, 209, 134, 0.16);
+        border-color: #34d186;
+        box-shadow: 0 0 12px rgba(52, 209, 134, 0.2);
+      }
+      .confirm-action.raut {
+        border-color: rgba(0, 210, 255, 0.45);
+        color: #00d2ff;
+        background: rgba(0, 210, 255, 0.06);
+      }
+      .confirm-action.raut:hover {
+        background: rgba(0, 210, 255, 0.16);
+        border-color: #00d2ff;
+        box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
+      }
+      .confirm-action.ride {
+        border-color: rgba(238, 207, 143, 0.45);
+        color: #eecf8f;
+        background: rgba(238, 207, 143, 0.05);
+      }
+      .confirm-action.ride:hover {
+        background: rgba(238, 207, 143, 0.14);
+      }
+      .confirm-action.calendar {
+        border-color: rgba(207, 185, 255, 0.4);
+        color: #cfb9ff;
+        background: rgba(207, 185, 255, 0.05);
+      }
+      .confirm-action.calendar:hover {
+        background: rgba(207, 185, 255, 0.14);
+      }
+      .confirm-action.share {
+        border-color: rgba(238, 207, 143, 0.35);
+        color: #eecf8f;
+      }
       .confirm-action.maps {
-        border-color: rgba(66, 133, 244, 0.4);
-        color: #4285f4;
+        border-color: rgba(66, 133, 244, 0.45);
+        color: #619aff;
         grid-column: span 2;
+        background: rgba(66, 133, 244, 0.05);
       }
       .confirm-action.maps:hover {
-        background: rgba(66, 133, 244, 0.08);
+        background: rgba(66, 133, 244, 0.14);
       }
       .confirm-action.back {
-        border-color: rgba(232, 130, 159, 0.3);
+        border-color: rgba(232, 130, 159, 0.35);
         color: #e8829f;
         grid-column: span 2;
       }
       .confirm-action.back:hover {
-        background: rgba(232, 130, 159, 0.08);
-      }
-
-      /* OKAY BUTTON */
-      .okay-btn {
-        margin-top: 16px;
-        padding: 12px 40px;
-        border-radius: 40px;
-        border: none;
-        background: linear-gradient(135deg, #eecf8f, #d9b25f);
-        color: #1a0f18;
-        font-family: 'Playfair Display', serif;
-        font-weight: 700;
-        font-size: 16px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 8px 25px rgba(217, 178, 95, 0.3);
-      }
-      .okay-btn:hover {
-        transform: scale(1.02);
-        box-shadow: 0 12px 35px rgba(217, 178, 95, 0.4);
-      }
-      .okay-btn:active {
-        transform: scale(0.98);
+        background: rgba(232, 130, 159, 0.1);
       }
 
       .form-view { display: block; }
@@ -884,13 +1356,7 @@
         background: #2f1f2b;
         color: #b8a0a8;
         border-color: #5a3f4a;
-        position: relative;
-        transition: all 0.08s linear;
-      }
-      .truth-btn.no.dodge {
-        position: absolute;
-        left: 0;
-        top: 0;
+        transition: all 0.15s ease;
       }
 
       /* ---------- TRADEMARK FOOTER ---------- */
@@ -933,9 +1399,1070 @@
           width: 100%;
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      :root {
+        color-scheme: dark;
+        --night: #120d16;
+        --plum: #211523;
+        --plum-soft: #2b1d2b;
+        --rose: #ee9aad;
+        --rose-bright: #f2adbd;
+        --champagne: #efd39a;
+        --cream: #fff3ec;
+        --soft-cream: #d7c6ce;
+        --muted-rose: #ae98a7;
+        --line: rgba(238, 207, 143, 0.16);
+      }
+
+      html {
+        min-height: 100%;
+        scroll-behavior: smooth;
+        background: var(--night);
+      }
+
+      body {
+        position: relative;
+        isolation: isolate;
+        min-height: 100vh;
+        padding: 48px 20px;
+        font-family: 'DM Sans', sans-serif;
+        background:
+          radial-gradient(ellipse at 50% 4%, rgba(119, 63, 103, 0.3), transparent 40rem),
+          radial-gradient(ellipse at 12% 65%, rgba(142, 60, 87, 0.16), transparent 32rem),
+          radial-gradient(ellipse at 90% 80%, rgba(201, 145, 105, 0.1), transparent 30rem),
+          linear-gradient(160deg, #170e1b 0%, #100c16 58%, #1a101a 100%);
+      }
+
+      body::before {
+        position: fixed;
+        z-index: 0;
+        inset: 0 0 auto;
+        padding: 18px 12px;
+        color: rgba(238, 207, 143, 0.3);
+        font: 14px 'Playfair Display', serif;
+        letter-spacing: clamp(0.7em, 2.8vw, 2.8em);
+        text-shadow: 0 0 22px rgba(238, 130, 159, 0.2);
+        animation: starDrift 12s ease-in-out infinite alternate;
+      }
+
+      body::after {
+        z-index: 0;
+        background:
+          radial-gradient(ellipse at 22% 32%, rgba(232, 130, 159, 0.13), transparent 34%),
+          radial-gradient(ellipse at 76% 68%, rgba(217, 178, 95, 0.09), transparent 32%);
+      }
+
+      @keyframes starDrift {
+        from { opacity: 0.55; transform: translateY(0); }
+        to { opacity: 1; transform: translateY(7px); }
+      }
+
+      .love-ambience {
+        position: fixed;
+        z-index: 0;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .floating-heart {
+        position: absolute;
+        bottom: -40px;
+        left: var(--heart-left);
+        color: rgba(238, 154, 173, 0.28);
+        font-size: var(--heart-size, 16px);
+        animation: heartAscend var(--heart-speed, 16s) linear infinite;
+        animation-delay: var(--heart-delay, 0s);
+        filter: drop-shadow(0 0 12px rgba(232, 130, 159, 0.22));
+      }
+
+      @keyframes heartAscend {
+        0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-12deg) scale(0.8); }
+        12% { opacity: 0.7; }
+        72% { opacity: 0.45; }
+        100% { opacity: 0; transform: translate3d(30px, -110vh, 0) rotate(24deg) scale(1.15); }
+      }
+
+      .stage {
+        max-width: 700px;
+      }
+
+      .sound-toggle {
+        top: 0;
+        right: 0;
+        padding: 9px 14px;
+        color: #f0cf9f;
+        background: rgba(29, 19, 32, 0.86);
+        border-color: rgba(238, 207, 143, 0.24);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        font-family: 'DM Sans', sans-serif;
+        letter-spacing: 0.02em;
+        transition: transform 220ms ease, color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+      }
+
+      .sound-toggle:hover {
+        transform: translateY(-2px);
+        color: #fff3ec;
+        background: rgba(89, 49, 74, 0.88);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.27);
+      }
+
+      .sound-toggle.playing {
+        color: #f2d9a8;
+        border-color: rgba(238, 207, 143, 0.38);
+        box-shadow: 0 0 22px rgba(238, 207, 143, 0.1);
+      }
+
+      .welcome-page {
+        padding: clamp(42px, 8vh, 84px) 20px 34px;
+      }
+
+      .welcome-page > * {
+        animation: loveReveal 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      .welcome-page .badge { animation-delay: 80ms; }
+      .welcome-page .headline { animation-delay: 190ms; }
+      .welcome-page .sub-headline { animation-delay: 300ms; }
+      .welcome-page .countdown { animation-delay: 410ms; }
+      .welcome-page .warning-box { animation-delay: 520ms; }
+      .welcome-page .enter-btn { animation-delay: 630ms; }
+      .welcome-page .footer-note { animation-delay: 740ms; }
+
+      @keyframes loveReveal {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .badge {
+        padding: 9px 20px;
+        color: #f3bcc7;
+        background: rgba(232, 130, 159, 0.09);
+        border-color: rgba(232, 130, 159, 0.22);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+      }
+
+      .headline {
+        font-size: clamp(58px, 12vw, 92px);
+        letter-spacing: -0.035em;
+        background-image: linear-gradient(120deg, #fff4ed 4%, #efd39a 39%, #ee9aad 71%, #fff0e8 100%);
+        text-shadow: 0 0 68px rgba(232, 130, 159, 0.17);
+      }
+
+      .sub-headline {
+        color: #dfcdd5;
+        font-size: clamp(15px, 2.3vw, 19px);
+      }
+
+      .sub-headline span {
+        color: #efc783;
+      }
+
+      .countdown {
+        padding: 11px 22px;
+        color: #e8c1cc;
+        background: rgba(232, 130, 159, 0.07);
+        border-color: rgba(232, 130, 159, 0.18);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12px;
+      }
+
+      .countdown .number {
+        color: var(--champagne);
+        font-family: 'Playfair Display', serif;
+        font-size: 19px;
+      }
+
+      .warning-box {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin: 0 auto 30px;
+        padding: 12px 20px;
+        color: #efc8d1;
+        background: rgba(232, 130, 159, 0.07);
+        border-color: rgba(232, 130, 159, 0.18);
+        border-radius: 14px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+      }
+
+      .warning-box .exclamation {
+        color: var(--rose);
+      }
+
+      .enter-btn,
+      .name-entry .name-input-wrapper button,
+      .cta,
+      .okay-btn {
+        background: linear-gradient(135deg, #f1d59d, #e5bb72 56%, #f0cc8a);
+        color: #281822;
+        box-shadow: 0 12px 38px -12px rgba(238, 185, 116, 0.46);
+        transition: transform 240ms cubic-bezier(0.2, 0.8, 0.25, 1), box-shadow 240ms ease, filter 240ms ease;
+      }
+
+      .enter-btn {
+        padding: 16px 38px;
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+
+      .enter-btn:hover,
+      .name-entry .name-input-wrapper button:hover,
+      .cta:hover:not(:disabled),
+      .okay-btn:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.06);
+        box-shadow: 0 17px 42px -12px rgba(238, 185, 116, 0.58);
+      }
+
+      .footer-note,
+      .trademark-footer {
+        color: #9c8293;
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .footer-note span,
+      .trademark-footer .tm {
+        color: #eac98d;
+      }
+
+      .trademark-footer .heart {
+        color: var(--rose);
+        animation: heartPulse 1.8s ease-in-out infinite;
+      }
+
+      @keyframes heartPulse {
+        0%, 100% { transform: scale(1); }
+        18% { transform: scale(1.18); }
+        34% { transform: scale(1); }
+      }
+
+      .date-planner.show {
+        animation: plannerArrive 850ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      @keyframes plannerArrive {
+        from { opacity: 0; transform: translateY(20px) scale(0.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .love-letter {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        min-height: 0;
+        margin: 0 8px 22px;
+        padding: 21px 23px 20px;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 100% 0%, rgba(238, 154, 173, 0.13), transparent 58%),
+          linear-gradient(135deg, rgba(48, 30, 48, 0.94), rgba(32, 21, 37, 0.96));
+        border: 1px solid rgba(238, 207, 143, 0.21);
+        border-radius: 19px 19px 19px 6px;
+        box-shadow: 0 20px 46px -26px rgba(0, 0, 0, 0.86), inset 0 1px rgba(255, 255, 255, 0.035);
+        animation: letterArrive 850ms 160ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      .love-letter::before {
+        position: absolute;
+        top: -34px;
+        right: 22px;
+        width: 110px;
+        height: 110px;
+        border: 1px solid rgba(238, 207, 143, 0.12);
+        border-radius: 50%;
+        box-shadow: 0 0 0 13px rgba(238, 207, 143, 0.025), 0 0 0 27px rgba(238, 207, 143, 0.02);
+        content: '';
+        pointer-events: none;
+      }
+
+      .love-letter::after {
+        position: absolute;
+        right: 19px;
+        bottom: -18px;
+        color: rgba(238, 154, 173, 0.14);
+        content: '♥';
+        font: 50px 'Playfair Display', serif;
+        transform: rotate(-15deg);
+        animation: letterHeart 3.8s ease-in-out infinite;
+      }
+
+      @keyframes letterArrive {
+        from { opacity: 0; transform: translateY(16px) rotateX(5deg); }
+        to { opacity: 1; transform: translateY(0) rotateX(0); }
+      }
+
+      @keyframes letterHeart {
+        0%, 100% { transform: rotate(-15deg) scale(1); }
+        50% { transform: rotate(-8deg) scale(1.09); }
+      }
+
+      .letter-seal {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        margin-top: 2px;
+        place-items: center;
+        color: #f2cc97;
+        background: linear-gradient(145deg, #9d526b, #61364f);
+        border: 1px solid rgba(250, 210, 183, 0.3);
+        border-radius: 50%;
+        box-shadow: 0 5px 16px rgba(8, 5, 10, 0.3), 0 0 18px rgba(232, 130, 159, 0.14);
+        animation: sealGlow 3.4s ease-in-out infinite;
+      }
+
+      .letter-seal span {
+        font: 19px 'Playfair Display', serif;
+        animation: heartBeat 2.4s ease-in-out infinite;
+      }
+
+      @keyframes sealGlow {
+        0%, 100% { box-shadow: 0 5px 16px rgba(8, 5, 10, 0.3), 0 0 12px rgba(232, 130, 159, 0.1); }
+        50% { box-shadow: 0 5px 18px rgba(8, 5, 10, 0.28), 0 0 23px rgba(232, 130, 159, 0.24); }
+      }
+
+      .letter-copy {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        padding-top: 1px;
+      }
+
+      .letter-kicker {
+        margin-bottom: 7px;
+        color: #dcad79;
+        font: 600 9px 'DM Sans', sans-serif;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .letter-message {
+        color: #f1e0df;
+        font: italic 15px/1.7 'Playfair Display', Georgia, serif;
+      }
+
+      .letter-message p + p {
+        margin-top: 3px;
+        color: #d6bdc9;
+      }
+
+      .letter-message p {
+        animation: noteLineArrive 500ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      @keyframes noteLineArrive {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .letter-cursor {
+        display: inline-block;
+        width: 2px;
+        height: 1em;
+        margin-left: 3px;
+        background: #eecf8f;
+        vertical-align: -2px;
+        animation: blink 900ms step-end infinite;
+      }
+
+      .card {
+        transform: translateY(18px);
+      }
+
+      .card.show {
+        animation: cardFloatIn 900ms 120ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      @keyframes cardFloatIn {
+        from { opacity: 0; transform: translateY(24px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .invite {
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 96% 0%, rgba(238, 130, 159, 0.15), transparent 45%),
+          radial-gradient(ellipse at 0% 100%, rgba(217, 178, 95, 0.055), transparent 36%),
+          linear-gradient(150deg, #302034 0%, #25192c 53%, #1d1424 100%);
+        border: 1px solid rgba(238, 207, 143, 0.25);
+        border-radius: 26px;
+        box-shadow: 0 30px 90px -35px rgba(0, 0, 0, 0.92), 0 0 50px rgba(232, 130, 159, 0.055);
+        transition: box-shadow 500ms ease, border-color 500ms ease;
+      }
+
+      .invite::after {
+        z-index: 0;
+        background:
+          radial-gradient(circle at 90% 10%, rgba(232, 130, 159, 0.11), transparent 56%),
+          linear-gradient(135deg, transparent 55%, rgba(238, 207, 143, 0.025));
+      }
+
+      .invite > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      body.celebrating .invite {
+        border-color: rgba(239, 211, 154, 0.72);
+        box-shadow: 0 0 0 1px rgba(238, 207, 143, 0.17), 0 25px 80px -15px rgba(232, 130, 159, 0.46);
+      }
+
+      .invite > .eyebrow {
+        color: #efcf9b;
+        font: 600 10px 'DM Sans', sans-serif;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .invite > .eyebrow::before {
+        color: #ee9aad;
+        content: '♥';
+        font-size: 13px;
+      }
+
+      .invite > .eyebrow span {
+        color: #e8a4b7;
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        text-transform: none;
+      }
+
+      .name-entry {
+        background: linear-gradient(145deg, rgba(19, 13, 23, 0.56), rgba(39, 24, 42, 0.57));
+        border-color: rgba(238, 207, 143, 0.12);
+        border-radius: 18px;
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+      }
+
+      .name-entry .greeting {
+        color: #f0d39a;
+        font-size: 27px;
+      }
+
+      .name-entry .sub-greeting {
+        color: #b7a3b2;
+      }
+
+      .name-entry .name-input-wrapper input {
+        background: rgba(12, 8, 17, 0.44);
+        border-color: rgba(238, 207, 143, 0.16);
+        font-family: 'Playfair Display', serif;
+      }
+
+      .name-entry .name-input-wrapper input:focus {
+        border-color: rgba(238, 207, 143, 0.46);
+        background: rgba(12, 8, 17, 0.64);
+        box-shadow: 0 0 0 4px rgba(238, 207, 143, 0.075), 0 0 24px rgba(232, 130, 159, 0.08);
+      }
+
+      .name-entry .name-input-wrapper input::placeholder {
+        color: #91788c;
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .name-entry .name-input-wrapper button {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+      }
+
+      .main-content.show > * {
+        animation: sectionBloom 580ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      .main-content.show > :nth-child(1) { animation-delay: 50ms; }
+      .main-content.show > :nth-child(2) { animation-delay: 120ms; }
+      .main-content.show > :nth-child(3) { animation-delay: 190ms; }
+      .main-content.show > :nth-child(4) { animation-delay: 260ms; }
+      .main-content.show > :nth-child(5) { animation-delay: 330ms; }
+      .main-content.show > :nth-child(6) { animation-delay: 400ms; }
+      .main-content.show > :nth-child(7) { animation-delay: 470ms; }
+      .main-content.show > :nth-child(8) { animation-delay: 540ms; }
+      .main-content.show > :nth-child(9) { animation-delay: 610ms; }
+      .main-content.show > :nth-child(10) { animation-delay: 680ms; }
+
+      @keyframes sectionBloom {
+        from { opacity: 0; transform: translateY(13px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      #personalizedTitle {
+        margin-top: 8px;
+        font-size: clamp(29px, 7vw, 36px);
+        letter-spacing: -0.025em;
+      }
+
+      #personalizedTitle em {
+        color: #ee9aad;
+        text-shadow: 0 0 24px rgba(232, 130, 159, 0.14);
+      }
+
+      .sub {
+        color: #d9c8d0;
+        font-family: 'Playfair Display', serif;
+        font-size: 15px;
+      }
+
+      .moment-photo {
+        height: clamp(210px, 42vw, 270px);
+        border-color: rgba(239, 211, 154, 0.35);
+        border-radius: 20px;
+        box-shadow: 0 18px 44px -24px #000, 0 0 24px rgba(238, 207, 143, 0.1);
+      }
+
+      .moment-photo img {
+        opacity: 0.96;
+        filter: saturate(1.05) brightness(1.02);
+      }
+
+      .moment-photo figcaption {
+        color: #fff5eb;
+        font-size: 16px;
+        text-shadow: 0 1px 9px rgba(10, 6, 12, 0.45);
+      }
+
+      .status-dashboard {
+        background: rgba(17, 11, 22, 0.62);
+        border-color: rgba(238, 207, 143, 0.17);
+        border-radius: 15px;
+        font-family: 'DM Sans', sans-serif;
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+      }
+
+      .status-dashboard .status-title {
+        color: #dfbd88;
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      .status-dashboard .status-badge {
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .status-badge.not-viewed {
+        color: #f1afc0;
+        background: rgba(232, 130, 159, 0.11);
+        border-color: rgba(232, 130, 159, 0.2);
+      }
+
+      .status-badge.viewed {
+        color: #b6d5bd;
+        background: rgba(142, 208, 165, 0.1);
+        border-color: rgba(142, 208, 165, 0.17);
+      }
+
+      .status-badge.yes {
+        color: #efd39a;
+        background: rgba(217, 178, 95, 0.12);
+        border-color: rgba(217, 178, 95, 0.24);
+      }
+
+      .status-item {
+        background: rgba(255, 255, 255, 0.025);
+        border-color: rgba(255, 255, 255, 0.055);
+        transition: transform 220ms ease, background 220ms ease, border-color 220ms ease;
+      }
+
+      .status-item:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.045);
+        border-color: rgba(238, 207, 143, 0.15);
+      }
+
+      .status-item .label {
+        color: #a48da0;
+        font-family: 'DM Sans', sans-serif;
+        letter-spacing: 0.1em;
+      }
+
+      .status-item .value {
+        color: #e8dbe0;
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .section-label {
+        margin-top: 19px;
+        margin-bottom: 10px;
+        color: #e7bd82;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        opacity: 0.92;
+      }
+
+      .date-picker,
+      .time-picker {
+        background: rgba(17, 11, 22, 0.68);
+        border-color: rgba(238, 207, 143, 0.12);
+      }
+
+      .date-picker,
+      .time-picker,
+      .place-selector {
+        border-radius: 14px;
+      }
+
+      .date-picker select,
+      .time-picker select,
+      .place-selector select,
+      .place-selector .custom-place-input input {
+        min-height: 38px;
+        background: #25182b;
+        border-color: rgba(238, 207, 143, 0.2);
+        color: #f5e8e9;
+        font-family: 'DM Sans', sans-serif;
+        transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+      }
+
+      .date-picker select:focus,
+      .time-picker select:focus,
+      .place-selector select:focus,
+      .place-selector .custom-place-input input:focus {
+        border-color: rgba(238, 207, 143, 0.52);
+        background: #2d1d32;
+        box-shadow: 0 0 0 3px rgba(238, 207, 143, 0.08);
+      }
+
+      .date-picker select option,
+      .time-picker select option,
+      .place-selector select option {
+        color: #f5e8e9;
+        background: #211624;
+      }
+
+      .date-picker label,
+      .time-picker label {
+        color: #c6a9b5;
+        font-family: 'DM Sans', sans-serif;
+        opacity: 0.86;
+      }
+
+      .time-picker > span {
+        color: var(--champagne);
+      }
+
+      .vibe-row {
+        gap: 9px;
+      }
+
+      .vibe {
+        padding: 9px 14px;
+        color: #e6d9df;
+        background: rgba(255, 255, 255, 0.035);
+        border-color: rgba(255, 255, 255, 0.11);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12px;
+        transition: transform 200ms cubic-bezier(0.2, 0.8, 0.25, 1), color 200ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+      }
+
+      .vibe:hover {
+        transform: translateY(-2px);
+        color: #fff4ee;
+        background: rgba(232, 130, 159, 0.1);
+        border-color: rgba(232, 130, 159, 0.28);
+      }
+
+      .vibe.active {
+        color: #281824;
+        background: linear-gradient(135deg, #f1ced0, #e6a3b4);
+        border-color: #efb6c3;
+        box-shadow: 0 5px 17px rgba(232, 130, 159, 0.22);
+        animation: vibeChosen 350ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+      }
+
+      @keyframes vibeChosen {
+        0% { transform: scale(0.95); }
+        65% { transform: scale(1.045); }
+        100% { transform: scale(1); }
+      }
+
+      .place-selector {
+        background: rgba(17, 11, 22, 0.7);
+        border-color: rgba(238, 207, 143, 0.14);
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .place-selector.hidden {
+        opacity: 0.42;
+      }
+
+      .place-selector .place-row > span {
+        color: #e4c698;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12px;
+      }
+
+      .place-selector .custom-place-input input::placeholder {
+        color: #a48ea2;
+        font-family: 'DM Sans', sans-serif;
+        opacity: 0.85;
+      }
+
+      .place-selector .custom-place-input button {
+        min-height: 37px;
+        color: #2a1b22;
+        background: linear-gradient(135deg, #efd39a, #e2b875);
+        font-family: 'DM Sans', sans-serif;
+        transition: transform 180ms ease, filter 180ms ease;
+      }
+
+      .place-selector .custom-place-input button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+      }
+
+      .cta {
+        border-radius: 14px;
+        font-family: 'DM Sans', sans-serif;
+        letter-spacing: 0.015em;
+      }
+
+      .cta:disabled {
+        color: #b4a1ac;
+        background: linear-gradient(135deg, #594b5b, #473749);
+        opacity: 0.72;
+      }
+
+      .hint {
+        color: #c0aebb;
+        font-family: 'DM Sans', sans-serif;
+        opacity: 0.8;
+      }
+
+      .no-thanks {
+        color: #f0d3d9;
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .truth-section {
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(232, 130, 159, 0.09), transparent 70%),
+          rgba(17, 11, 22, 0.79);
+        border-color: rgba(238, 207, 143, 0.12);
+        border-radius: 17px;
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+      }
+
+      .truth-section > p:first-child {
+        color: #f3d9cf;
+        font-size: 21px;
+      }
+
+      .truth-btn {
+        min-width: 108px;
+        font-family: 'DM Sans', sans-serif;
+        transition: transform 220ms cubic-bezier(0.2, 0.8, 0.25, 1), color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+      }
+
+      .truth-btn.yes {
+        color: #291a20;
+        background: linear-gradient(135deg, #f0d39a, #e4b974);
+        box-shadow: 0 7px 22px rgba(217, 178, 95, 0.23);
+      }
+
+      .truth-btn.yes:hover {
+        transform: translateY(-2px) scale(1.035);
+        background: linear-gradient(135deg, #f8dfaa, #edc57f);
+        box-shadow: 0 10px 27px rgba(217, 178, 95, 0.31);
+      }
+
+      .truth-btn.no {
+        color: #e0cbd3;
+        background: #382432;
+        border-color: rgba(232, 130, 159, 0.23);
+      }
+
+      .truth-btn.no:hover {
+        transform: translateY(-2px);
+        background: #472b3a;
+      }
+
+      .confirm.show {
+        animation: confirmationBloom 780ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      @keyframes confirmationBloom {
+        from { opacity: 0; transform: translateY(18px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .stamp {
+        color: #54253a;
+        background: radial-gradient(circle at 30% 25%, #f7dfb0, #e5b969 75%);
+        box-shadow: 0 0 0 7px rgba(217, 178, 95, 0.1), 0 10px 30px rgba(217, 178, 95, 0.17);
+      }
+
+      .confirm h2 {
+        color: #fff2ec;
+        font-size: 34px;
+      }
+
+      .confirm > p {
+        margin-top: 7px;
+        color: #ddc8d1;
+        font-family: 'Playfair Display', serif;
+        font-size: 16px;
+        font-style: italic;
+      }
+
+      #quoteContainer {
+        background: linear-gradient(135deg, rgba(232, 130, 159, 0.09), rgba(238, 207, 143, 0.045)) !important;
+        border-left-color: #eecf8f !important;
+        box-shadow: inset 0 0 30px rgba(232, 130, 159, 0.035);
+      }
+
+      #loveQuote {
+        color: #f0d5df !important;
+      }
+
+      #quoteAuthor {
+        color: #c9adbb !important;
+      }
+
+      .receipt {
+        color: #e5d7dc;
+        background: rgba(15, 10, 19, 0.76);
+        border-color: rgba(238, 207, 143, 0.15);
+        font-family: 'DM Sans', sans-serif;
+        line-height: 2;
+      }
+
+      .receipt .k { color: #ee9aad; }
+      .receipt .v { color: #efd39a; }
+
+      .confirm-action {
+        color: #f0d39a;
+        background: rgba(255, 255, 255, 0.025);
+        border-color: rgba(238, 207, 143, 0.28);
+        font-family: 'DM Sans', sans-serif;
+        transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+      }
+
+      .confirm-action:hover {
+        transform: translateY(-2px);
+        background: rgba(238, 207, 143, 0.085);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .confirm-action.maps {
+        color: #c7b9ef;
+        border-color: rgba(160, 143, 223, 0.31);
+      }
+
+      .confirm-action.maps:hover {
+        background: rgba(160, 143, 223, 0.1);
+      }
+
+      .confirm-action.back {
+        color: #f0a8ba;
+        border-color: rgba(232, 130, 159, 0.26);
+      }
+
+      .confirm-action.back:hover {
+        background: rgba(232, 130, 159, 0.09);
+      }
+
+      .okay-btn {
+        border-radius: 40px;
+        font-family: 'DM Sans', sans-serif;
+      }
+
+      .trademark-footer {
+        border-top-color: rgba(238, 207, 143, 0.12);
+      }
+
+      :focus-visible {
+        outline-color: #f0c98e !important;
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          align-items: flex-start;
+          padding: 35px 13px 24px;
+        }
+
+        .stage {
+          padding-top: 20px;
+        }
+
+        .sound-toggle {
+          top: -19px;
+          right: 3px;
+          padding: 7px 11px;
+          font-size: 10px;
+        }
+
+        .welcome-page {
+          min-height: calc(100svh - 60px);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 40px 8px 22px;
+        }
+
+        .badge {
+          margin-bottom: 24px;
+        }
+
+        .headline {
+          font-size: clamp(54px, 16vw, 76px);
+        }
+
+        .countdown {
+          max-width: 100%;
+          line-height: 1.55;
+        }
+
+        .warning-box {
+          max-width: 100%;
+          line-height: 1.5;
+        }
+
+        .date-planner.show {
+          padding-top: 6px;
+        }
+
+        .love-letter {
+          gap: 12px;
+          margin: 0 2px 15px;
+          padding: 17px 16px;
+          border-radius: 16px 16px 16px 5px;
+        }
+
+        .letter-seal {
+          flex-basis: 32px;
+          width: 32px;
+          height: 32px;
+        }
+
+        .letter-message {
+          font-size: 14px;
+        }
+
+        .invite {
+          padding: 25px 17px 20px;
+          border-radius: 22px;
+        }
+
+        .name-entry {
+          padding: 20px 16px 17px;
+        }
+
+        .name-entry .greeting {
+          font-size: 24px;
+        }
+
+        .moment-photo {
+          height: 210px;
+        }
+
+        .status-dashboard {
+          padding: 15px 13px;
+        }
+
+        .status-grid {
+          gap: 7px;
+        }
+
+        .status-item {
+          padding: 9px 8px;
+        }
+
+        .status-item .value {
+          overflow-wrap: anywhere;
+          font-size: 11px;
+        }
+
+        .date-picker {
+          padding: 12px;
+        }
+
+        .date-picker select {
+          width: 100%;
+          min-height: 42px;
+          border-radius: 11px;
+        }
+
+        .date-picker label {
+          display: none;
+        }
+
+        .time-picker {
+          justify-content: center;
+        }
+
+        .vibe {
+          flex: 1 1 auto;
+        }
+
+        .place-selector .place-row > span {
+          line-height: 1.4;
+        }
+
+        .place-selector select {
+          width: 100%;
+          min-height: 42px;
+          border-radius: 11px;
+        }
+
+        .place-selector .custom-place-input input {
+          min-height: 42px;
+          border-radius: 11px;
+        }
+
+        .cta {
+          min-height: 52px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .floating-heart {
+          display: none;
+        }
+      }
     </style>
 </head>
 <body>
+
+<div class="love-ambience" aria-hidden="true">
+  <span class="floating-heart" style="--heart-left: 12%; --heart-size: 13px; --heart-speed: 19s; --heart-delay: -7s;">♥</span>
+  <span class="floating-heart" style="--heart-left: 27%; --heart-size: 10px; --heart-speed: 23s; --heart-delay: -16s;">♥</span>
+  <span class="floating-heart" style="--heart-left: 43%; --heart-size: 15px; --heart-speed: 21s; --heart-delay: -11s;">♥</span>
+  <span class="floating-heart" style="--heart-left: 61%; --heart-size: 11px; --heart-speed: 25s; --heart-delay: -19s;">♥</span>
+  <span class="floating-heart" style="--heart-left: 77%; --heart-size: 14px; --heart-speed: 20s; --heart-delay: -4s;">♥</span>
+  <span class="floating-heart" style="--heart-left: 91%; --heart-size: 10px; --heart-speed: 24s; --heart-delay: -13s;">♥</span>
+</div>
+
+<!-- ===== ROMANTIC AMBIENT BACKGROUND SLIDESHOW ===== -->
+<div id="slideshow-container" aria-hidden="true">
+  <div class="slide active" style="background-image: url('/background1.jpg');"></div>
+  <div class="slide" style="background-image: url('/background2.jpg');"></div>
+  <div class="slide" style="background-image: url('/background3.jpg');"></div>
+  <div class="slide" style="background-image: url('/background4.jpg');"></div>
+  <div class="slide" style="background-image: url('/background5.jpg');"></div>
+  <div class="slide" style="background-image: url('/Pinterest.jpg');"></div>
+  <div class="bg-overlay"></div>
+</div>
 
 <div class="stage">
   <button class="sound-toggle" id="soundBtn" type="button" aria-pressed="false">♪ sound off</button>
@@ -973,52 +2500,59 @@
 
   <!-- ===== WELCOME PAGE ===== -->
   <div class="welcome-page" id="welcomePage">
-    <div class="badge">✦ a little <span>·</span> invitation</div>
+    <div class="badge">✦ a little <span>·</span> invitation made for you</div>
     <h1 class="headline">
       a little<br />question
     </h1>
     <p class="sub-headline">
-      <span>✨</span> some evenings are better when shared · ready for one? <span>✨</span>
+      <span>✦</span> Some moments are even lovelier when we share them. <span>✦</span>
     </p>
     <div class="countdown">
-      <span class="number">one</span> small question · one beautiful possibility
+      <span class="number">One</span> little question, and a lovely possibility
     </div>
     <div class="warning-box">
-      <span class="exclamation">♥</span> caution: may lead to butterflies
+      <span class="exclamation">♥</span> I hope this brings a little smile to your day
     </div>
-    <button class="enter-btn" id="enterBtn">open the invitation →</button>
+    <button class="enter-btn" id="enterBtn">Open your little invitation <span aria-hidden="true">♥</span></button>
     <div class="footer-note">
-      <span>✦</span> made with a little courage <span>✦</span>
+      <span>✦</span> made with care, and a little courage <span>✦</span>
     </div>
   </div>
 
   <!-- ===== DATE PLANNER ===== -->
   <div class="date-planner" id="datePlanner">
-    <div class="terminal">
-      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-      <div id="termOutput"></div>
-    </div>
+    <section class="love-letter" aria-label="A little note for you">
+      <div class="letter-seal" aria-hidden="true"><span>♥</span></div>
+      <div class="letter-copy">
+        <p class="letter-kicker">A little note, just for you</p>
+        <div class="letter-message" id="letterOutput" aria-live="polite"></div>
+      </div>
+    </section>
 
     <div class="card" id="card">
       <div class="invite">
-        <div class="eyebrow">◈ a little invitation · dar <span>// just for you</span></div>
+        <div class="eyebrow">A little invitation <span>made just for you</span></div>
 
         <div class="form-view" id="formView">
           
           <!-- ===== NAME ENTRY SECTION ===== -->
           <div class="name-entry" id="nameEntry">
-            <div class="greeting">✨ What's your name?</div>
-            <div class="sub-greeting">a little question before the question</div>
+            <div class="greeting">Hello, lovely stranger</div>
+            <div class="sub-greeting">What name should I put on this little note?</div>
             <div class="name-input-wrapper">
-              <input type="text" id="viewerName" placeholder="Type your name..." autocomplete="off" />
-              <button id="nameSubmitBtn">continue →</button>
+              <input type="text" id="viewerName" placeholder="Your name..." maxlength="60" autocomplete="given-name" />
+              <button id="nameSubmitBtn">Continue <span aria-hidden="true">♥</span></button>
             </div>
           </div>
 
           <!-- ===== MAIN CONTENT (hidden until name entered) ===== -->
           <div class="main-content" id="mainContent">
             <h1 id="personalizedTitle">Can we go for a <em>date?</em></h1>
-            <p class="sub">no pressure — just a small hope for a lovely moment together</p>
+            <p class="sub">No pressure at all — I’d just love to share a lovely little moment with you.</p>
+            <figure class="moment-photo" id="momentPhoto">
+              <img id="momentPhotoImg" src="/background1.jpg" alt="Romantic date moment" loading="lazy" />
+              <figcaption id="momentPhotoCaption">Here’s to a little time together.</figcaption>
+            </figure>
 
             <div class="status-dashboard" id="statusDashboard">
               <div class="status-header">
@@ -1044,16 +2578,17 @@
             <div class="truth-section" id="truthSection">
               <p>if it feels right, would you say yes?</p>
               <div class="truth-buttons" id="truthButtons">
-                <button class="truth-btn yes" id="yesBtn">yes</button>
-                <button class="truth-btn no" id="noBtn">no</button>
+                <button class="truth-btn yes" id="yesBtn" type="button">yes</button>
+                <button class="truth-btn no" id="noBtn" type="button">no</button>
               </div>
+              <p class="no-thanks" id="noThanks" role="status">Thanks for being honest. No pressure at all — you can close this invitation whenever you like.</p>
             </div>
 
-            <div class="section-label">// pick a date</div>
+            <div class="section-label">When would you like to go?</div>
             <div class="date-picker" id="datePicker">
-              <label>📅</label>
-              <select id="daySelect"></select>
-              <select id="monthSelect">
+              <label aria-hidden="true">📅</label>
+              <select id="daySelect" aria-label="Day"></select>
+              <select id="monthSelect" aria-label="Month">
                 <option value="0">January</option><option value="1">February</option>
                 <option value="2">March</option><option value="3">April</option>
                 <option value="4">May</option><option value="5">June</option>
@@ -1061,7 +2596,7 @@
                 <option value="8">September</option><option value="9">October</option>
                 <option value="10">November</option><option value="11">December</option>
               </select>
-              <select id="yearSelect">
+              <select id="yearSelect" aria-label="Year">
                 <option value="2025">2025</option>
                 <option value="2026">2026</option>
                 <option value="2027">2027</option>
@@ -1070,8 +2605,8 @@
             </div>
 
             <div class="time-picker">
-              <label>⏱️ time</label>
-              <select id="hourSelect">
+              <label>Choose a time</label>
+              <select id="hourSelect" aria-label="Hour">
                 <option value="10">10</option><option value="11">11</option><option value="12">12</option>
                 <option value="13">13</option><option value="14">14</option><option value="15">15</option>
                 <option value="16">16</option><option value="17">17</option><option value="18">18</option>
@@ -1079,38 +2614,102 @@
                 <option value="22">22</option>
               </select>
               <span>:</span>
-              <select id="minuteSelect">
+              <select id="minuteSelect" aria-label="Minute">
                 <option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option>
               </select>
             </div>
 
-            <div class="section-label">// pick a vibe</div>
+            <div class="section-label">What sounds lovely to you?</div>
             <div class="vibe-row" id="vibes">
-              <div class="vibe" data-vibe="dinner">🍝 Dinner</div>
-              <div class="vibe" data-vibe="coffee">☕ Coffee</div>
-              <div class="vibe" data-vibe="walk">🌇 Walk + sunset</div>
-              <div class="vibe" data-vibe="beach">🌊 Beach</div>
-              <div class="vibe" data-vibe="icecream">🍦 Ice cream</div>
-              <div class="vibe" data-vibe="library">📚 Library</div>
-              <div class="vibe" data-vibe="cinema">🎬 Cinema</div>
-              <div class="vibe" data-vibe="home">🏠 At home</div>
+              <button class="vibe" type="button" data-vibe="dinner" aria-pressed="false">🍝 Dinner</button>
+              <button class="vibe" type="button" data-vibe="coffee" aria-pressed="false">☕ Coffee</button>
+              <button class="vibe" type="button" data-vibe="walk" aria-pressed="false">🌇 Walk + sunset</button>
+              <button class="vibe" type="button" data-vibe="beach" aria-pressed="false">🌊 Beach</button>
+              <button class="vibe" type="button" data-vibe="icecream" aria-pressed="false">🍦 Ice cream</button>
+              <button class="vibe" type="button" data-vibe="library" aria-pressed="false">📚 Library</button>
+              <button class="vibe" type="button" data-vibe="cinema" aria-pressed="false">🎬 Cinema</button>
+              <button class="vibe" type="button" data-vibe="rooftop" aria-pressed="false">🌃 Rooftop</button>
+              <button class="vibe" type="button" data-vibe="art" aria-pressed="false">🎨 Art + culture</button>
+              <button class="vibe" type="button" data-vibe="island" aria-pressed="false">🏝️ Island day</button>
+              <button class="vibe" type="button" data-vibe="picnic" aria-pressed="false">🧺 Picnic</button>
+              <button class="vibe" type="button" data-vibe="market" aria-pressed="false">🛍️ Market stroll</button>
+              <button class="vibe" type="button" data-vibe="home" aria-pressed="false">🏠 At home</button>
+              <button class="vibe add-vibe-btn" id="addVibeBtn" type="button" aria-label="Add custom vibe">✨ + Add vibe</button>
+            </div>
+
+            <!-- ===== CUSTOM VIBE & LOCATION CREATOR PANEL ===== -->
+            <div class="custom-vibe-card hidden" id="customVibeCard">
+              <div class="custom-vibe-header">
+                <span class="custom-vibe-title">✨ Add Your Vibe & Customize Location</span>
+                <button type="button" class="custom-vibe-close" id="closeCustomVibeBtn" aria-label="Close">&times;</button>
+              </div>
+              <div class="custom-vibe-step">
+                <label class="custom-vibe-label" for="customVibeNameInput">1. Pick an emoji & name your vibe:</label>
+                <div class="custom-vibe-emoji-row" id="customEmojiRow">
+                  <button type="button" class="emoji-chip active" data-emoji="✨">✨</button>
+                  <button type="button" class="emoji-chip" data-emoji="🌌">🌌</button>
+                  <button type="button" class="emoji-chip" data-emoji="🍷">🍷</button>
+                  <button type="button" class="emoji-chip" data-emoji="🚗">🚗</button>
+                  <button type="button" class="emoji-chip" data-emoji="🎳">🎳</button>
+                  <button type="button" class="emoji-chip" data-emoji="⛺">⛺</button>
+                  <button type="button" class="emoji-chip" data-emoji="🧖">🧖</button>
+                  <button type="button" class="emoji-chip" data-emoji="🎮">🎮</button>
+                  <button type="button" class="emoji-chip" data-emoji="⛵">⛵</button>
+                  <button type="button" class="emoji-chip" data-emoji="🍣">🍣</button>
+                  <button type="button" class="emoji-chip" data-emoji="🎸">🎸</button>
+                  <input type="text" class="custom-emoji-input" id="customEmojiInput" maxlength="2" placeholder="More" title="Type custom emoji" />
+                </div>
+                <input type="text" class="custom-vibe-text-input" id="customVibeNameInput" placeholder="e.g. Stargazing, Late Night Drive, Spa Day, Game Night..." maxlength="45" />
+              </div>
+
+              <div class="custom-vibe-step" style="margin-top: 10px;">
+                <label class="custom-vibe-label" for="customVibeLocInput">2. Customize a place for this vibe:</label>
+                <input type="text" class="custom-vibe-loc-input" id="customVibeLocInput" placeholder="e.g. Slipway Boardwalk, Rooftop at Hyatt, My Balcony..." maxlength="120" />
+                <div class="custom-vibe-hint">💡 Suggest a spot now, or choose/search more spots later in the place selector.</div>
+              </div>
+
+              <div class="custom-vibe-actions">
+                <button type="button" class="custom-vibe-save-btn" id="saveCustomVibeBtn">Add Vibe & Set Place</button>
+                <button type="button" class="custom-vibe-cancel-btn" id="cancelCustomVibeBtn">Cancel</button>
+              </div>
             </div>
 
             <div class="place-selector" id="placeSelector">
-              <div class="place-row">
-                <span style="opacity:0.7;" id="placeLabel">📍 choose spot</span>
-                <select id="placeSelect">
-                  <option value="">— select a vibe first —</option>
-                </select>
+              <div class="place-header">
+                <span id="placeLabel" class="place-label">Choose or type a place for us</span>
               </div>
-              <div class="place-row custom-place-input">
-                <input type="text" id="customPlaceInput" placeholder="or type any place..." />
-                <button id="customPlaceBtn">➕ add</button>
+              
+              <!-- Typable Auto-detect Input -->
+              <div class="place-search-wrapper">
+                <span class="place-search-icon">📍</span>
+                <input 
+                  type="text" 
+                  id="placeSearchInput" 
+                  class="place-search-input" 
+                  placeholder="Type any place to auto-detect, or pick a spot below..." 
+                  autocomplete="off" 
+                  maxlength="150" 
+                />
+                <button type="button" id="clearPlaceBtn" class="clear-place-btn hidden" aria-label="Clear location">&times;</button>
               </div>
+
+              <!-- Live Auto-detect Dropdown -->
+              <div class="place-auto-dropdown hidden" id="placeAutoDropdown"></div>
+
+              <!-- Quick suggestion chips for the vibe -->
+              <div class="place-chips-wrapper" id="placeChipsWrapper">
+                <div class="place-chips-title">Suggested spots for this vibe:</div>
+                <div class="place-chips-list" id="placeChipsList"></div>
+              </div>
+
+              <!-- Backwards compatibility stubs -->
+              <select id="placeSelect" style="display:none;"></select>
+              <input type="text" id="customPlaceInput" style="display:none;" />
+              <button id="customPlaceBtn" style="display:none;"></button>
             </div>
 
-            <button class="cta" id="ctaBtn" disabled>confirm our little plan</button>
-            <div class="hint" id="hintText">say yes + pick a vibe + choose a place</div>
+            <button class="cta" id="ctaBtn" disabled>Make our little plan</button>
+            <div class="hint" id="hintText">Say yes, then choose a date, a feeling, and a place.</div>
           </div>
         </div>
 
@@ -1128,28 +2727,27 @@
 
           <div class="receipt" id="receipt"></div>
 
-          <!-- ===== OKAY BUTTON ===== -->
-          <button class="okay-btn" id="okayBtn">💛 Okay</button>
+          <!-- ===== OKAY BUTTON (SEALS & FINISHES THE DATE) ===== -->
+          <button class="okay-btn" id="okayBtn" type="button">💛 Okay</button>
 
-          <div class="confirm-actions">
-            <button class="confirm-action" id="shareBtn" type="button">📤 share plan</button>
-            <button class="confirm-action" id="calendarBtn" type="button">📅 calendar</button>
-          </div>
-
-          <div style="margin-top: 14px; display: grid; grid-template-columns: 1fr; gap: 10px;">
+          <!-- ===== CONFIRMATION ACTIONS ===== -->
+          <div class="confirm-actions" id="confirmActions">
+            <button class="confirm-action whatsapp" id="whatsappBtn" type="button">💬 Share on WhatsApp</button>
+            <button class="confirm-action share" id="shareBtn" type="button">📤 Share Plan</button>
+            <button class="confirm-action bolt" id="boltBtn" type="button">⚡ Ride with Bolt</button>
+            <button class="confirm-action raut" id="rautBtn" type="button">🚘 Ride with Raut</button>
+            <button class="confirm-action ride" id="rideBtn" type="button">🚗 Ride with Uber</button>
+            <button class="confirm-action calendar" id="calendarBtn" type="button">📅 Add to Calendar</button>
             <button class="confirm-action maps" id="googleMapsBtn" type="button">
-              🗺️ Show me the exact location on Google Maps
+              🗺️ Directions & Google Maps
             </button>
-          </div>
-
-          <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr; gap: 10px;">
             <button class="confirm-action back" id="goBackBtn" type="button">
               ↩️ Go Back · Change Plan
             </button>
           </div>
 
-          <div style="margin-top: 18px; font-size: 13px; color: #eecf8f; border-top: 1px solid #2a1e33; padding-top: 14px;">
-            ✦ Dar es Salaam · the next chapter starts here ✦
+          <div style="margin-top: 18px; font-size: 13px; color: #eecf8f; border-top: 1px solid #2a1e33; padding-top: 14px;" id="romanticClosingText">
+            ✦ Every love story is beautiful, but ours is my favorite ✦
           </div>
         </div>
 
@@ -1158,8 +2756,8 @@
           <span class="heart"> ♥ </span>
           <span>All Rights Reserved.</span>
           <br />
-          <span style="font-size: 9px; opacity: 0.5;">
-            made with a little courage · dar es salaam
+          <span style="font-size: 9px; opacity: 0.65;">
+            made with love · forever & always ♥
           </span>
         </div>
       </div>
@@ -1262,7 +2860,10 @@ function enterName() {
     document.getElementById('mainContent').classList.add('show');
     
     const title = document.getElementById('personalizedTitle');
-    title.innerHTML = `${name}, can we go for a <em>date?</em>`;
+    title.replaceChildren(
+        document.createTextNode(`${name}, can we go for a `),
+        Object.assign(document.createElement('em'), { textContent: 'date?' })
+    );
     
     // Update the status badge
     const viewBadge = document.getElementById('viewStatusBadge');
@@ -1287,22 +2888,23 @@ document.getElementById('nameSubmitBtn').addEventListener('click', enterName);
 async function fetchLoveQuote() {
     try {
         const response = await fetch('/api/quote/random');
+        if (!response.ok) throw new Error('Unable to load a quote');
         const data = await response.json();
-        document.getElementById('loveQuote').textContent = `"${data.quote}"`;
+        if (!data.quote) throw new Error('No quote was returned');
+        const quoteElement = document.getElementById('loveQuote');
+        quoteElement.classList.add('quote-changing');
+        quoteElement.textContent = `“${data.quote}”`;
         document.getElementById('quoteAuthor').textContent = `— ${data.author}`;
+        requestAnimationFrame(() => quoteElement.classList.remove('quote-changing'));
     } catch (error) {
-        document.getElementById('loveQuote').textContent = '"Love is not about how many days, months, or years you\'ve been together. It\'s about how much you love each other every single day."';
-        document.getElementById('quoteAuthor').textContent = '— Unknown';
+        document.getElementById('loveQuote').textContent = '“The best kind of date is good conversation with nowhere else to be.”';
+        document.getElementById('quoteAuthor').textContent = '— NOIR Date Studio';
     }
 }
 
 // ============================================================
-//  OKAY BUTTON - QUITS THE PAGE
+//  OKAY BUTTON REMOVED (prevented accidental page reset)
 // ============================================================
-document.getElementById('okayBtn')?.addEventListener('click', () => {
-    alert('💛 Thank you for making someone\'s day!');
-    window.location.href = '/';
-});
 
 // ============================================================
 //  TRACKING - Updated to send name_entered event
@@ -1330,7 +2932,8 @@ async function trackStep(step, data = {}) {
     // Send to your backend
     try {
         const urlParams = new URLSearchParams(window.location.search);
-        const planKey = urlParams.get('plan') || 'default';
+        const planKey = urlParams.get('plan');
+        if (!planKey) return;
         
         const response = await fetch(`/api/track/${planKey}`, {
             method: 'POST',
@@ -1353,7 +2956,7 @@ let audioPlayer;
 const soundBtn = document.getElementById('soundBtn');
 
 const AUDIO_URL = 'doucement.mp3';
-const MUSIC_VOLUME = 0.65;
+const MUSIC_VOLUME = 0.35;
 
 async function startMusic() {
     if (musicPlaying) return;
@@ -1372,7 +2975,7 @@ async function startMusic() {
         soundBtn.setAttribute('aria-pressed', 'true');
         soundBtn.classList.add('playing');
 
-        console.log('Doucement.mp3 playing at 65% volume');
+        console.log('Invitation music is playing at 35% volume');
     } catch (error) {
         console.warn('Could not play Doucement.mp3:', error);
         soundBtn.textContent = '♪ play music';
@@ -1421,41 +3024,6 @@ function getLocation() {
     });
 }
 
-document.getElementById('googleMapsBtn')?.addEventListener('click', async () => {
-    let place = chosenPlace || 'Dar es Salaam';
-    
-    if (chosenVibe === 'home') {
-        const location = await getLocation();
-        if (location) {
-            const recipientAddress = 'Dar es Salaam, Tanzania';
-            const mapsUrl = `https://www.google.com/maps/dir/${location.lat},${location.lng}/${encodeURIComponent(recipientAddress)}`;
-            window.open(mapsUrl, '_blank');
-            trackStep('google_maps_directions', { from: 'user_location', to: recipientAddress });
-            return;
-        } else {
-            const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(place)}`;
-            window.open(mapsUrl, '_blank');
-            trackStep('google_maps_search', { place: place });
-            return;
-        }
-    }
-    
-    const encodedPlace = encodeURIComponent(place);
-    const mapsUrl = `https://www.google.com/maps/search/${encodedPlace}`;
-    window.open(mapsUrl, '_blank');
-    trackStep('google_maps_search', { place: place });
-});
-
-// ============================================================
-//  GO BACK BUTTON
-// ============================================================
-document.getElementById('goBackBtn')?.addEventListener('click', () => {
-    document.getElementById('confirmView').classList.remove('show');
-    document.getElementById('formView').classList.remove('hide');
-    document.getElementById('card').scrollIntoView({ behavior: 'smooth' });
-    trackStep('go_back_clicked', { timestamp: new Date().toISOString() });
-});
-
 // ============================================================
 //  CELEBRATION CANVAS
 // ============================================================
@@ -1470,6 +3038,7 @@ window.addEventListener('resize', resizeCelebrationCanvas);
 resizeCelebrationCanvas();
 
 function celebrateYes() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const colors = ['#eecf8f', '#e8829f', '#fcf5f0', '#d9b25f', '#f5b7c8'];
     const particles = Array.from({ length: 120 }, (_, index) => ({
         x: window.innerWidth * (0.22 + Math.random() * 0.56),
@@ -1534,6 +3103,13 @@ function updateProgress(eventName, label = '') {
             viewBadge.className = 'status-badge yes';
             break;
 
+        case 'no_clicked':
+            pageViewed.textContent = 'no thanks';
+            pageViewed.className = 'pending';
+            viewBadge.textContent = 'no pressure';
+            viewBadge.className = 'status-badge viewed';
+            break;
+
         case 'vibe_selected':
             vibeStatus.innerHTML = label;
             vibeStatus.className = 'done';
@@ -1545,63 +3121,85 @@ function updateProgress(eventName, label = '') {
 //  WELCOME PAGE LOGIC
 // ============================================================
 document.getElementById('enterBtn').addEventListener('click', () => {
-    trackStep('page_viewed', { 
-        entry: 'welcome_click',
-        time_on_welcome: performance.now()
-    });
-    
     startMusic();
     
     document.getElementById('welcomePage').classList.add('hidden');
     document.getElementById('datePlanner').classList.add('show');
-    setTimeout(typeNext, 300);
+    setTimeout(revealNote, 300);
     setTimeout(() => {
         document.getElementById('card').classList.add('show');
     }, 800);
 });
 
 // ============================================================
-//  TERMINAL
+//  PERSONAL NOTE REVEAL
 // ============================================================
-const termOutput = document.getElementById('termOutput');
-const lines = [
-    { text: '$ a small thought', delay: 0 },
-    { text: 'there is someone I would love to spend time with', delay: 380 },
-    { text: 'and maybe make a beautiful little memory', delay: 380 },
-    { text: '', delay: 180 },
-    { text: '$ make a little plan', delay: 500 },
-    { text: '<span class="ok">✔</span> good conversation · a lovely place · no rush', delay: 480 },
-    { text: '', delay: 200 },
-    { text: '$ open ./invitation.html --with-heart', delay: 520 },
+const letterOutput = document.getElementById('letterOutput');
+const noteLines = [
+    'I’ve been thinking how lovely it would be to spend a little time together.',
+    'So here’s a small invitation, made just for you — no pressure, just hope.'
 ];
-let lineIndex = 0;
+let noteLineIndex = 0;
 
-function typeNext() {
-    if (lineIndex >= lines.length) {
-        const cursor = document.createElement('span');
-        cursor.className = 'cursor';
-        termOutput.appendChild(cursor);
-        return;
+function revealNote() {
+    if (noteLineIndex >= noteLines.length) return;
+
+    const paragraph = document.createElement('p');
+    paragraph.textContent = noteLines[noteLineIndex];
+    letterOutput.appendChild(paragraph);
+    noteLineIndex++;
+
+    if (noteLineIndex < noteLines.length) {
+        setTimeout(revealNote, 650);
     }
-    const line = lines[lineIndex];
-    const div = document.createElement('div');
-    div.className = 'term-line';
-    div.innerHTML = line.text || '&nbsp;';
-    termOutput.appendChild(div);
-    lineIndex++;
-    setTimeout(typeNext, line.delay + 300);
 }
 
 // ============================================================
 //  DATE PLANNER LOGIC
 // ============================================================
 const daySelect = document.getElementById('daySelect');
-for (let d = 1; d <= 31; d++) {
-    const opt = document.createElement('option');
-    opt.value = d;
-    opt.textContent = d;
-    daySelect.appendChild(opt);
+const monthSelect = document.getElementById('monthSelect');
+const yearSelect = document.getElementById('yearSelect');
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+yearSelect.replaceChildren();
+for (let year = new Date().getFullYear(); year <= new Date().getFullYear() + 3; year++) {
+    const option = document.createElement('option');
+    option.value = year;
+    option.textContent = year;
+    yearSelect.appendChild(option);
 }
+monthSelect.value = String(tomorrow.getMonth());
+yearSelect.value = String(tomorrow.getFullYear());
+
+function updateMonthOptions() {
+    const isCurrentYear = Number(yearSelect.value) === tomorrow.getFullYear();
+    Array.from(monthSelect.options).forEach(option => {
+        option.disabled = isCurrentYear && Number(option.value) < tomorrow.getMonth();
+    });
+    if (monthSelect.options[monthSelect.selectedIndex]?.disabled) {
+        monthSelect.value = String(tomorrow.getMonth());
+    }
+}
+
+function updateDayOptions(preferredDay = Number(daySelect.value) || tomorrow.getDate()) {
+    const daysInMonth = new Date(Number(yearSelect.value), Number(monthSelect.value) + 1, 0).getDate();
+    const isTomorrowMonth = Number(yearSelect.value) === tomorrow.getFullYear()
+        && Number(monthSelect.value) === tomorrow.getMonth();
+    const firstAvailableDay = isTomorrowMonth ? tomorrow.getDate() : 1;
+    const selectedDay = Math.max(firstAvailableDay, Math.min(preferredDay, daysInMonth));
+    daySelect.replaceChildren();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const option = document.createElement('option');
+        option.value = day;
+        option.textContent = day;
+        option.disabled = day < firstAvailableDay;
+        daySelect.appendChild(option);
+    }
+    daySelect.value = String(selectedDay);
+}
+updateMonthOptions();
+updateDayOptions(tomorrow.getDate());
 
 let yesSelected = false;
 let chosenVibe = null;
@@ -1621,144 +3219,580 @@ const customBtn = document.getElementById('customPlaceBtn');
 
 const placesData = {
     dinner: [
-        { name: 'Mamboz Corner (Masaki)', url: 'https://www.google.com/maps/search/Mamboz+Corner+Dar+es+Salaam' },
-        { name: 'The Waterfront (Slipway)', url: 'https://www.google.com/maps/search/The+Waterfront+Dar+es+Salaam' },
-        { name: 'Cape Town Fish Market', url: 'https://www.google.com/maps/search/Cape+Town+Fish+Market+Dar+es+Salaam' },
-        { name: 'The Grill House (Oyster Bay)', url: 'https://www.google.com/maps/search/The+Grill+House+Dar+es+Salaam' },
-        { name: 'The Terrace (Sea Cliff)', url: 'https://www.google.com/maps/search/The+Terrace+Dar+es+Salaam' },
-        { name: 'A candlelit dinner at home', url: '' },
+        { name: '🍷 Cape Town Fish Market (Seaside Sunset)', url: 'https://www.google.com/maps/search/Cape+Town+Fish+Market+Dar+es+Salaam' },
+        { name: '🌊 Mediterraneo Hotel & Beachfront Dining', url: 'https://www.google.com/maps/search/Mediterraneo+Hotel+Dar+es+Salaam' },
+        { name: '🥩 The Grill House (Oyster Bay - Cozy Fine Dining)', url: 'https://www.google.com/maps/search/The+Grill+House+Dar+es+Salaam' },
+        { name: '✨ The Terrace at Sea Cliff Hotel (Cliffside Sunset)', url: 'https://www.google.com/maps/search/The+Terrace+Dar+es+Salaam' },
+        { name: '🥂 Samaki Samaki (Masaki Luxury Lounge)', url: 'https://www.google.com/maps/search/Samaki+Samaki+Masaki+Dar+es+Salaam' },
+        { name: '🕯️ A Candlelit Dinner at Home (Private & Romantic)', url: '' },
     ],
     coffee: [
-        { name: 'Coffee Culture (Mikocheni)', url: 'https://www.google.com/maps/search/Coffee+Culture+Dar+es+Salaam' },
-        { name: 'Javahouse (Masaki)', url: 'https://www.google.com/maps/search/Javahouse+Dar+es+Salaam' },
-        { name: 'Café Rooftop (City Centre)', url: 'https://www.google.com/maps/search/Café+Rooftop+Dar+es+Salaam' },
-        { name: 'The Coffee Bean (Oyster Bay)', url: 'https://www.google.com/maps/search/The+Coffee+Bean+Dar+es+Salaam' },
-        { name: 'Coffee and pastries at home', url: '' },
+        { name: '☕ Karambezi Café (Panoramic Sea Cliff View)', url: 'https://www.google.com/maps/search/Karambezi+Cafe+Dar+es+Salaam' },
+        { name: '🌿 Coffee Culture (Mikocheni Garden)', url: 'https://www.google.com/maps/search/Coffee+Culture+Dar+es+Salaam' },
+        { name: '✨ Javahouse (Masaki)', url: 'https://www.google.com/maps/search/Javahouse+Dar+es+Salaam' },
+        { name: '🥐 The Coffee Bean (Oyster Bay)', url: 'https://www.google.com/maps/search/The+Coffee+Bean+Dar+es+Salaam' },
+        { name: '🍰 Milk & Honey (Mikocheni Artisan Bakes)', url: 'https://www.google.com/maps/search/Milk+and+Honey+Dar+es+Salaam' },
+        { name: '☕ Warm Coffee, Pastries & Long Talks at Home', url: '' },
     ],
     walk: [
-        { name: 'Coco Beach (Sunset Walk)', url: 'https://www.google.com/maps/search/Coco+Beach+Dar+es+Salaam' },
-        { name: 'Slipway Boardwalk', url: 'https://www.google.com/maps/search/Slipway+Dar+es+Salaam' },
-        { name: 'Oyster Bay Promenade', url: 'https://www.google.com/maps/search/Oyster+Bay+Dar+es+Salaam' },
-        { name: 'A quiet neighbourhood walk', url: '' },
+        { name: '🌅 Coco Beach Promenade (Golden Hour Walk)', url: 'https://www.google.com/maps/search/Coco+Beach+Dar+es+Salaam' },
+        { name: '⛵ Slipway Boardwalk at Sunset', url: 'https://www.google.com/maps/search/Slipway+Dar+es+Salaam' },
+        { name: '🌴 Oyster Bay Beachfront Walk', url: 'https://www.google.com/maps/search/Oyster+Bay+Dar+es+Salaam' },
+        { name: '🌊 Kigamboni Ocean Path', url: 'https://www.google.com/maps/search/Kigamboni+Beach+Dar+es+Salaam' },
+        { name: '✨ A Quiet Evening Hand-in-Hand Walk', url: '' },
     ],
     beach: [
-        { name: 'Coco Beach', url: 'https://www.google.com/maps/search/Coco+Beach+Dar+es+Salaam' },
-        { name: 'Jangwani Beach', url: 'https://www.google.com/maps/search/Jangwani+Beach+Dar+es+Salaam' },
-        { name: 'Kunduchi Beach', url: 'https://www.google.com/maps/search/Kunduchi+Beach+Dar+es+Salaam' },
-        { name: 'Mbezi Beach', url: 'https://www.google.com/maps/search/Mbezi+Beach+Dar+es+Salaam' },
-        { name: 'Oyster Bay Beach', url: 'https://www.google.com/maps/search/Oyster+Bay+Beach+Dar+es+Salaam' },
-        { name: 'ledger plaza bahari beach hotel', url: 'https://www.google.com/maps/search/Ledger+Plaza+Bahari+Beach+Hotel+Dar+es+Salaam' },
-        { name: 'malaika beach club', url: 'https://www.google.com/maps/search/Malaika+Beach+Club+Dar+es+Salaam'},
-        { name: 'A sunset beach walk', url: '' },
-        { name: 'A private beach picnic', url: '' },
+        { name: '🏖️ Ledger Plaza Bahari Beach (White Sand Hideaway)', url: 'https://www.google.com/maps/search/Ledger+Plaza+Bahari+Beach+Hotel+Dar+es+Salaam' },
+        { name: '🏝️ Malaika Beach Club (Secluded & Vibrant)', url: 'https://www.google.com/maps/search/Malaika+Beach+Club+Dar+es+Salaam'},
+        { name: '🌊 Coco Beach (Lively Sunset Breezes)', url: 'https://www.google.com/maps/search/Coco+Beach+Dar+es+Salaam' },
+        { name: '🌴 Kunduchi Beach (Tropical & Serene)', url: 'https://www.google.com/maps/search/Kunduchi+Beach+Dar+es+Salaam' },
+        { name: '🐚 Mbezi Beach (Calm & Intimate)', url: 'https://www.google.com/maps/search/Mbezi+Beach+Dar+es+Salaam' },
+        { name: '🌅 A Sunset Walk Along the Waves', url: '' },
+        { name: '🧺 A Private Seaside Blanket Picnic', url: '' },
     ],
     icecream: [
-        { name: 'Gelato (Masaki)', url: 'https://www.google.com/maps/search/Gelato+Dar+es+Salaam' },
-        { name: 'Ice Cream Factory (Oyster Bay)', url: 'https://www.google.com/maps/search/Ice+Cream+Factory+Dar+es+Salaam' },
-        { name: 'Milk & Honey (Mikocheni)', url: 'https://www.google.com/maps/search/Milk+and+Honey+Dar+es+Salaam' },
-        { name: 'Dessert and music at home', url: '' },
+        { name: '🍨 Gelato Masaki (Artisan Italian Sweetness)', url: 'https://www.google.com/maps/search/Gelato+Dar+es+Salaam' },
+        { name: '🍦 Ice Cream Factory (Oyster Bay)', url: 'https://www.google.com/maps/search/Ice+Cream+Factory+Dar+es+Salaam' },
+        { name: '🍯 Milk & Honey (Gourmet Desserts)', url: 'https://www.google.com/maps/search/Milk+and+Honey+Dar+es+Salaam' },
+        { name: '🍓 Late Night Ice Cream & Music Drive', url: '' },
     ],
     library: [
         { name: 'Dar es Salaam Library (City Centre)', url: 'https://www.google.com/maps/search/Dar+es+Salaam+Library' },
         { name: 'National Library of Tanzania', url: 'https://www.google.com/maps/search/National+Library+Tanzania' },
         { name: 'British Council Library', url: 'https://www.google.com/maps/search/British+Council+Dar+es+Salaam' },
-        { name: 'Read together at home', url: '' },
+        { name: 'Read and discuss favorite books together', url: '' },
     ],
     cinema: [
-        { name: 'Century Cinemax (Mlimani City)', url: 'https://www.google.com/maps/search/Century+Cinemax+Dar+es+Salaam' },
-        { name: 'Nu Metro (Dar es Salaam)', url: 'https://www.google.com/maps/search/Nu+Metro+Dar+es+Salaam' },
-        { name: 'Viva Cinemas (Quality Mall)', url: 'https://www.google.com/maps/search/Viva+Cinemas+Dar+es+Salaam' },
-        { name: 'Cineplex (Mikocheni)', url: 'https://www.google.com/maps/search/Cineplex+Dar+es+Salaam' },
-        { name: 'Century Cinemax (DFM)', url: 'https://www.google.com/maps/search/Century+Cinemax+DFM+Dar+es+Salaam' },
-        { name: 'century cinemax Mkuki house', url: 'https://www.google.com/maps/search/Century+Cinemax+Mkuki+House+Dar+es+Salaam'},
-        { name: 'holly wood movie house', url: 'https://www.google.com/maps/search/Hollywood+Movie+House+Dar+es+Salaam'},
-        { name: 'A movie night at home', url: '' },
+        { name: '🎬 Century Cinemax VIP (Mlimani City Lounge)', url: 'https://www.google.com/maps/search/Century+Cinemax+Dar+es+Salaam' },
+        { name: '🍿 Century Cinemax (Mkuki House)', url: 'https://www.google.com/maps/search/Century+Cinemax+Mkuki+House+Dar+es+Salaam'},
+        { name: '🎥 Century Cinemax (DFM)', url: 'https://www.google.com/maps/search/Century+Cinemax+DFM+Dar+es+Salaam' },
+        { name: '🛋️ A Cozy Blanket & Movie Night at Home', url: '' },
+    ],
+    rooftop: [
+        { name: '✨ Akemi Revolving Restaurant (Panoramic 360° City View)', url: 'https://www.google.com/maps/search/Akemi+Revolving+Restaurant+Dar+es+Salaam' },
+        { name: '🍸 Level 8 at Hyatt Regency (Harbour Lights & Cocktails)', url: 'https://www.google.com/maps/search/Level+8+Hyatt+Regency+Dar+es+Salaam' },
+        { name: '🌆 The Waterfront, Slipway (Overlooking Indian Ocean)', url: 'https://www.google.com/maps/search/The+Waterfront+Slipway+Dar+es+Salaam' },
+        { name: '🌌 Sea Cliff Hotel Terrace (Starlit Ocean Cliff)', url: 'https://www.google.com/maps/search/Sea+Cliff+Hotel+Dar+es+Salaam' },
+        { name: '🍷 Sunset Drinks on a Private Balcony', url: '' },
+    ],
+    art: [
+        { name: '🎨 Nafasi Art Space (Creative & Soulful)', url: 'https://www.google.com/maps/search/Nafasi+Art+Space+Dar+es+Salaam' },
+        { name: '🏛️ National Museum and House of Culture', url: 'https://www.google.com/maps/search/National+Museum+and+House+of+Culture+Dar+es+Salaam' },
+        { name: '🪵 Mwenge Woodcarvers Market (Handcrafted Keepsakes)', url: 'https://www.google.com/maps/search/Mwenge+Woodcarvers+Market+Dar+es+Salaam' },
+        { name: '☕ Sketching, Wine & Music Together', url: '' },
+    ],
+    island: [
+        { name: '🚤 Bongoyo Island (Clear Waters & Seafood Under Bandas)', url: 'https://www.google.com/maps/search/Bongoyo+Island+Dar+es+Salaam' },
+        { name: '🏝️ Mbudya Island (Snorkeling, White Sand & Sun)', url: 'https://www.google.com/maps/search/Mbudya+Island+Dar+es+Salaam' },
+        { name: '🌴 Kigamboni Private Island Escape', url: 'https://www.google.com/maps/search/Kigamboni+Beach+Dar+es+Salaam' },
+        { name: '⛵ Sunset Boat Cruise from Slipway', url: 'https://www.google.com/maps/search/The+Slipway+Dar+es+Salaam' },
+    ],
+    picnic: [
+        { name: '🧺 Coco Beach Green Lawn (Sea View Picnic)', url: 'https://www.google.com/maps/search/Coco+Beach+Dar+es+Salaam' },
+        { name: '🌺 Dar es Salaam Botanical Gardens (Shaded Nature Sanctuary)', url: 'https://www.google.com/maps/search/Dar+es+Salaam+Botanical+Gardens' },
+        { name: '🏝️ Kigamboni Seaside Secret Spot', url: 'https://www.google.com/maps/search/Kigamboni+Beach+Dar+es+Salaam' },
+        { name: '⛵ The Slipway Waterfront Gardens', url: 'https://www.google.com/maps/search/The+Slipway+Dar+es+Salaam' },
+        { name: '🧺 A Sunset Blanket Picnic with Homemade Treats', url: '' },
+    ],
+    market: [
+        { name: '🛍️ The Slipway Craft & Artisan Boutiques', url: 'https://www.google.com/maps/search/The+Slipway+Dar+es+Salaam' },
+        { name: '🪵 Mwenge Artisan Market', url: 'https://www.google.com/maps/search/Mwenge+Woodcarvers+Market+Dar+es+Salaam' },
+        { name: '🐟 Kivukoni Ocean Boardwalk', url: 'https://www.google.com/maps/search/Kivukoni+Fish+Market+Dar+es+Salaam' },
+        { name: '✨ A Relaxed Weekend Stroll & Window Shopping', url: '' },
     ],
     home: [
-        { name: 'Your place — movie and takeout', url: 'home' },
-        { name: 'My place — home-cooked dinner', url: 'home' },
-        { name: 'Cook something together', url: 'home' },
-        { name: 'Board games, music and snacks', url: 'home' },
-        { name: 'A slow evening with good conversation', url: 'home' },
-        { name: 'spend the night and the rest of the day', url: 'home' },
+        { name: '🕯️ Candlelit dinner prepared together', url: 'home' },
+        { name: '🎬 Movie marathon, popcorn & warm blankets', url: 'home' },
+        { name: '🍷 Wine tasting, music & deep conversations', url: 'home' },
+        { name: '🎲 Board games, playlists & favorite snacks', url: 'home' },
+        { name: '✨ Spend the evening and wake up together to sunrise', url: 'home' },
     ]
 };
 
-function updatePlaces(vibeKey) {
-    const places = placesData[vibeKey] || [];
-    placeSelect.innerHTML = '<option value="">— choose a spot —</option>';
-    places.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.name;
-        opt.dataset.url = p.url;
-        opt.textContent = p.name;
-        placeSelect.appendChild(opt);
-    });
-    placeSelect.value = '';
-    chosenPlace = null;
-    chosenPlaceUrl = null;
-    document.getElementById('placeSelector').classList.remove('hidden');
-    placeLabel.textContent = `📍 ${vibeKey.charAt(0).toUpperCase() + vibeKey.slice(1)} spots`;
+// ============================================================
+//  VIBE MOMENT PHOTOS & AMBIENT SLIDESHOW
+// ============================================================
+const vibePhotos = {
+    dinner: { img: '/background3.jpg', caption: 'Candlelight, delicious food, and unforgettable moments with you.' },
+    coffee: { img: '/background2.jpg', caption: 'Warm coffee, gentle smiles, and sweet conversations.' },
+    walk: { img: '/background1.jpg', caption: 'Golden sunsets, ocean breezes, and walking hand in hand.' },
+    beach: { img: '/background1.jpg', caption: 'Soft waves, barefoot walks on white sand, and the setting sun.' },
+    icecream: { img: '/background2.jpg', caption: 'Sweet treats, laughing together, and carefree happiness.' },
+    cinema: { img: '/Pinterest.jpg', caption: 'Dim theater lights, sharing popcorn, and holding hands.' },
+    rooftop: { img: '/background4.jpg', caption: 'City lights glistening under the starlit sky, just you and me.' },
+    art: { img: '/Pinterest.jpg', caption: 'Wandering through creative spaces and sharing quiet thoughts.' },
+    island: { img: '/background5.jpg', caption: 'Turquoise waters, island breezes, and endless sunshine.' },
+    picnic: { img: '/background5.jpg', caption: 'A cozy blanket, delicious bites, and peace under the open sky.' },
+    market: { img: '/background2.jpg', caption: 'Exploring artisan stalls, local treasures, and vibrant energy.' },
+    home: { img: '/Pinterest.jpg', caption: 'Soft blankets, warm candles, and feeling right at home with you.' }
+};
+
+function updateMomentPhoto(vibeKey) {
+    const photo = vibePhotos[vibeKey] || { img: '/Pinterest.jpg', caption: 'Every sweet moment with you is a treasure.' };
+    const imgEl = document.getElementById('momentPhotoImg');
+    const capEl = document.getElementById('momentPhotoCaption');
+    if (imgEl && photo.img) {
+        imgEl.style.transition = 'opacity 0.25s ease';
+        imgEl.style.opacity = '0.3';
+        setTimeout(() => {
+            imgEl.src = photo.img;
+            imgEl.style.opacity = '1';
+        }, 220);
+    }
+    if (capEl && photo.caption) {
+        capEl.textContent = photo.caption;
+    }
 }
 
-document.querySelectorAll('.vibe').forEach(el => {
-    el.addEventListener('click', () => {
-        document.querySelectorAll('.vibe').forEach(v => v.classList.remove('active'));
-        el.classList.add('active');
-        const vibeKey = el.dataset.vibe;
-        chosenVibe = vibeKey;
-        chosenVibeLabel = el.innerText.trim();
-        
-        trackStep('vibe_selected', { vibe: vibeKey, label: el.innerText.trim() });
-        updateProgress('vibe_selected', el.innerText.trim());
-        updatePlaces(vibeKey);
+// Background Slideshow Cycling
+let currentBgSlide = 0;
+const bgSlides = document.querySelectorAll('#slideshow-container .slide');
+if (bgSlides.length > 0) {
+    setInterval(() => {
+        bgSlides[currentBgSlide].classList.remove('active');
+        currentBgSlide = (currentBgSlide + 1) % bgSlides.length;
+        bgSlides[currentBgSlide].classList.add('active');
+    }, 7000);
+}
+
+// ============================================================
+//  CUSTOM VIBE & LOCATION MANAGEMENT
+// ============================================================
+const CUSTOM_VIBES_KEY = 'noir_custom_vibes';
+
+function loadCustomVibes() {
+    try {
+        const raw = localStorage.getItem(CUSTOM_VIBES_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCustomVibeToStorage(vibeObj) {
+    try {
+        const list = loadCustomVibes();
+        const existingIdx = list.findIndex(v => v.key === vibeObj.key);
+        if (existingIdx >= 0) {
+            list[existingIdx] = vibeObj;
+        } else {
+            list.push(vibeObj);
+        }
+        localStorage.setItem(CUSTOM_VIBES_KEY, JSON.stringify(list));
+    } catch (e) {}
+}
+
+function removeCustomVibeFromStorage(vibeKey) {
+    try {
+        const list = loadCustomVibes().filter(v => v.key !== vibeKey);
+        localStorage.setItem(CUSTOM_VIBES_KEY, JSON.stringify(list));
+    } catch (e) {}
+}
+
+function renderPlaceChips(vibeKey) {
+    const chipList = document.getElementById('placeChipsList');
+    if (!chipList) return;
+    chipList.innerHTML = '';
+    let places = placesData[vibeKey] || [];
+    
+    // Romantic fallback spots if a vibe has no specific spots configured
+    if (places.length === 0) {
+        places = [
+            { name: '✨ Karambezi Café (Sea Cliff Ocean View)', url: 'https://www.google.com/maps/search/Karambezi+Cafe+Dar+es+Salaam' },
+            { name: '🌊 Mediterraneo Hotel & Beachfront Dining', url: 'https://www.google.com/maps/search/Mediterraneo+Hotel+Dar+es+Salaam' },
+            { name: '🍷 Cape Town Fish Market (Sunset Oceanfront)', url: 'https://www.google.com/maps/search/Cape+Town+Fish+Market+Dar+es+Salaam' },
+            { name: '⛵ The Slipway Waterfront Boardwalk', url: 'https://www.google.com/maps/search/The+Slipway+Dar+es+Salaam' },
+            { name: '🌅 Coco Beach Golden Hour Stroll', url: 'https://www.google.com/maps/search/Coco+Beach+Dar+es+Salaam' },
+            { name: '🕯️ A Cozy Candlelit Surprise Setting', url: '' }
+        ];
+    }
+    
+    const placeChipsTitle = document.querySelector('.place-chips-title');
+    if (placeChipsTitle) {
+        placeChipsTitle.textContent = chosenVibeLabel 
+            ? `✨ Romantic spots for ${chosenVibeLabel}:`
+            : 'Suggested spots for this vibe:';
+    }
+
+    places.forEach(p => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'place-chip';
+        chip.textContent = p.name;
+        if (chosenPlace && chosenPlace.toLowerCase() === p.name.toLowerCase()) {
+            chip.classList.add('active');
+        }
+        chip.addEventListener('click', () => {
+            selectPlaceFromInput(p.name, p.url || `https://www.google.com/maps/search/${encodeURIComponent(p.name + ' Dar es Salaam')}`, false);
+        });
+        chipList.appendChild(chip);
+    });
+}
+
+function updatePlaces(vibeKey) {
+    chosenPlace = null;
+    chosenPlaceUrl = null;
+    const searchInput = document.getElementById('placeSearchInput');
+    const autoDropdown = document.getElementById('placeAutoDropdown');
+    const clearBtn = document.getElementById('clearPlaceBtn');
+    
+    if (searchInput) searchInput.value = '';
+    if (autoDropdown) autoDropdown.classList.add('hidden');
+    if (clearBtn) clearBtn.classList.add('hidden');
+
+    const placeSelector = document.getElementById('placeSelector');
+    if (placeSelector) placeSelector.classList.remove('hidden');
+
+    const placeLabel = document.getElementById('placeLabel');
+    if (placeLabel) {
+        placeLabel.textContent = chosenVibeLabel ? `Places for ${chosenVibeLabel}` : 'Choose or type a place for us';
+    }
+
+    renderPlaceChips(vibeKey);
+
+    // If it is a custom vibe with pre-assigned place, select it immediately
+    const places = placesData[vibeKey] || [];
+    if (vibeKey && vibeKey.startsWith('custom_') && places.length > 0) {
+        selectPlaceFromInput(places[0].name, places[0].url, true);
+    } else {
+        updateCta();
+        searchInput?.focus();
+    }
+}
+
+function selectPlaceFromInput(name, url, isCustom) {
+    const searchInput = document.getElementById('placeSearchInput');
+    const autoDropdown = document.getElementById('placeAutoDropdown');
+    const clearBtn = document.getElementById('clearPlaceBtn');
+
+    if (searchInput) searchInput.value = name;
+    chosenPlace = name;
+    chosenPlaceUrl = url || `https://www.google.com/maps/search/${encodeURIComponent(name + ' Dar es Salaam')}`;
+
+    if (autoDropdown) autoDropdown.classList.add('hidden');
+    if (clearBtn) clearBtn.classList.remove('hidden');
+
+    // Highlight chip if matches
+    document.querySelectorAll('.place-chip').forEach(c => {
+        if (c.textContent.trim().toLowerCase() === name.toLowerCase()) {
+            c.classList.add('active');
+        } else {
+            c.classList.remove('active');
+        }
+    });
+
+    // If custom and vibe active, add to vibe's placesData and save!
+    if (isCustom && chosenVibe) {
+        if (!placesData[chosenVibe]) placesData[chosenVibe] = [];
+        const exists = placesData[chosenVibe].some(p => p.name.toLowerCase() === name.toLowerCase());
+        if (!exists) {
+            placesData[chosenVibe].unshift({ name: name, url: chosenPlaceUrl });
+            if (chosenVibe.startsWith('custom_')) {
+                const saved = loadCustomVibes();
+                const v = saved.find(item => item.key === chosenVibe);
+                if (v) {
+                    v.places = placesData[chosenVibe];
+                    saveCustomVibeToStorage(v);
+                }
+            }
+            renderPlaceChips(chosenVibe);
+        }
+    }
+
+    trackStep('place_selected', { place: name, custom: isCustom });
+    updateCta();
+}
+
+function createCustomVibePill(vibeObj) {
+    const btn = document.createElement('button');
+    btn.className = 'vibe custom-vibe-pill';
+    btn.type = 'button';
+    btn.dataset.vibe = vibeObj.key;
+    btn.setAttribute('aria-pressed', 'false');
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'vibe-label-text';
+    labelSpan.textContent = vibeObj.label;
+    btn.appendChild(labelSpan);
+
+    const removeSpan = document.createElement('span');
+    removeSpan.className = 'remove-custom-vibe';
+    removeSpan.setAttribute('title', 'Remove custom vibe');
+    removeSpan.setAttribute('aria-label', 'Remove custom vibe');
+    removeSpan.innerHTML = '&times;';
+    removeSpan.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeCustomVibe(vibeObj.key, btn);
+    });
+    btn.appendChild(removeSpan);
+
+    attachVibeClickHandler(btn);
+    return btn;
+}
+
+function removeCustomVibe(vibeKey, btnEl) {
+    delete placesData[vibeKey];
+    removeCustomVibeFromStorage(vibeKey);
+    btnEl.remove();
+
+    if (chosenVibe === vibeKey) {
+        chosenVibe = null;
+        chosenVibeLabel = null;
         chosenPlace = null;
         chosenPlaceUrl = null;
-        customInput.value = '';
+        document.getElementById('placeSelector')?.classList.add('hidden');
         updateCta();
+    }
+}
+
+function selectVibe(el) {
+    document.querySelectorAll('.vibe').forEach(v => {
+        v.classList.remove('active');
+        v.setAttribute('aria-pressed', 'false');
+    });
+    el.classList.add('active');
+    el.setAttribute('aria-pressed', 'true');
+    const vibeKey = el.dataset.vibe;
+    chosenVibe = vibeKey;
+    const labelSpan = el.querySelector('.vibe-label-text');
+    chosenVibeLabel = labelSpan ? labelSpan.textContent.trim() : el.innerText.replace('×', '').trim();
+    
+    trackStep('vibe_selected', { vibe: vibeKey, label: chosenVibeLabel });
+    updateMomentPhoto(vibeKey);
+    updateProgress('vibe_selected', chosenVibeLabel);
+    updatePlaces(vibeKey);
+}
+
+function attachVibeClickHandler(el) {
+    el.addEventListener('click', () => selectVibe(el));
+}
+
+function initVibes() {
+    // Attach to existing preset buttons
+    document.querySelectorAll('.vibe:not(#addVibeBtn):not(.custom-vibe-pill)').forEach(el => {
+        attachVibeClickHandler(el);
+    });
+
+    // Load saved custom vibes from localStorage
+    const saved = loadCustomVibes();
+    const addBtn = document.getElementById('addVibeBtn');
+    if (addBtn && addBtn.parentNode) {
+        saved.forEach(vibeObj => {
+            placesData[vibeObj.key] = vibeObj.places || [];
+            const pill = createCustomVibePill(vibeObj);
+            addBtn.parentNode.insertBefore(pill, addBtn);
+        });
+    }
+}
+
+// Custom vibe creator panel logic
+const customVibeCard = document.getElementById('customVibeCard');
+const addVibeBtn = document.getElementById('addVibeBtn');
+const closeCustomVibeBtn = document.getElementById('closeCustomVibeBtn');
+const cancelCustomVibeBtn = document.getElementById('cancelCustomVibeBtn');
+const saveCustomVibeBtn = document.getElementById('saveCustomVibeBtn');
+const customVibeNameInput = document.getElementById('customVibeNameInput');
+const customVibeLocInput = document.getElementById('customVibeLocInput');
+const customEmojiInput = document.getElementById('customEmojiInput');
+
+let selectedEmoji = '✨';
+
+document.querySelectorAll('.emoji-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        document.querySelectorAll('.emoji-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedEmoji = chip.dataset.emoji;
+        if (customEmojiInput) customEmojiInput.value = '';
     });
 });
 
-placeSelect.addEventListener('change', () => {
-    const selected = placeSelect.options[placeSelect.selectedIndex];
-    if (selected && selected.value) {
-        chosenPlace = selected.value;
-        chosenPlaceUrl = selected.dataset.url || null;
-        
-        trackStep('place_selected', { place: selected.value });
-        
-        if (chosenPlaceUrl && chosenPlaceUrl !== 'home') {
-            window.open(chosenPlaceUrl, '_blank');
+if (customEmojiInput) {
+    customEmojiInput.addEventListener('input', () => {
+        if (customEmojiInput.value.trim()) {
+            document.querySelectorAll('.emoji-chip').forEach(c => c.classList.remove('active'));
+            selectedEmoji = customEmojiInput.value.trim();
         }
-        customInput.value = '';
-    } else {
-        chosenPlace = null;
-        chosenPlaceUrl = null;
-    }
-    updateCta();
+    });
+}
+
+if (addVibeBtn) {
+    addVibeBtn.addEventListener('click', () => {
+        if (!customVibeCard) return;
+        customVibeCard.classList.toggle('hidden');
+        if (!customVibeCard.classList.contains('hidden')) {
+            customVibeNameInput?.focus();
+        }
+    });
+}
+
+if (closeCustomVibeBtn) {
+    closeCustomVibeBtn.addEventListener('click', () => customVibeCard?.classList.add('hidden'));
+}
+if (cancelCustomVibeBtn) {
+    cancelCustomVibeBtn.addEventListener('click', () => customVibeCard?.classList.add('hidden'));
+}
+
+if (saveCustomVibeBtn) {
+    saveCustomVibeBtn.addEventListener('click', () => {
+        const vibeName = customVibeNameInput?.value.trim();
+        if (!vibeName) {
+            if (customVibeNameInput) {
+                customVibeNameInput.style.borderColor = '#ff5c7c';
+                customVibeNameInput.focus();
+                setTimeout(() => { customVibeNameInput.style.borderColor = ''; }, 2000);
+            }
+            return;
+        }
+
+        const emoji = (customEmojiInput && customEmojiInput.value.trim()) || selectedEmoji || '✨';
+        const vibeLabel = `${emoji} ${vibeName}`;
+        const vibeKey = 'custom_' + Date.now();
+        const locName = customVibeLocInput?.value.trim();
+
+        const places = [];
+        if (locName) {
+            places.push({
+                name: locName,
+                url: `https://www.google.com/maps/search/${encodeURIComponent(locName + ' Dar es Salaam')}`
+            });
+        }
+
+        placesData[vibeKey] = places;
+        const vibeObj = { key: vibeKey, label: vibeLabel, places: places };
+        saveCustomVibeToStorage(vibeObj);
+
+        const pill = createCustomVibePill(vibeObj);
+        if (addVibeBtn && addVibeBtn.parentNode) {
+            addVibeBtn.parentNode.insertBefore(pill, addVibeBtn);
+        }
+
+        // Reset panel & close
+        if (customVibeNameInput) customVibeNameInput.value = '';
+        if (customVibeLocInput) customVibeLocInput.value = '';
+        customVibeCard?.classList.add('hidden');
+
+        // Automatically activate the newly created vibe!
+        selectVibe(pill);
+    });
+}
+
+customVibeNameInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveCustomVibeBtn?.click();
+});
+customVibeLocInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveCustomVibeBtn?.click();
 });
 
-customBtn.addEventListener('click', () => {
-    const val = customInput.value.trim();
-    if (val) {
-        chosenPlace = val;
-        chosenPlaceUrl = `https://www.google.com/maps/search/${encodeURIComponent(val)}+Dar+es+Salaam`;
-        
-        trackStep('place_selected', { place: val, custom: true });
-        
-        window.open(chosenPlaceUrl, '_blank');
-        placeSelect.value = '';
+// ============================================================
+//  SMART TYPABLE PLACE SEARCH & AUTO-DETECTION
+// ============================================================
+const placeSearchInput = document.getElementById('placeSearchInput');
+const placeAutoDropdown = document.getElementById('placeAutoDropdown');
+const clearPlaceBtn = document.getElementById('clearPlaceBtn');
+
+if (placeSearchInput) {
+    placeSearchInput.addEventListener('input', () => {
+        const query = placeSearchInput.value.trim();
+        if (!query) {
+            chosenPlace = null;
+            chosenPlaceUrl = null;
+            clearPlaceBtn?.classList.add('hidden');
+            placeAutoDropdown?.classList.add('hidden');
+            document.querySelectorAll('.place-chip').forEach(c => c.classList.remove('active'));
+            updateCta();
+            return;
+        }
+
+        clearPlaceBtn?.classList.remove('hidden');
+
+        const curVibePlaces = (chosenVibe && placesData[chosenVibe]) ? placesData[chosenVibe] : [];
+        const lowerQuery = query.toLowerCase();
+        const matching = curVibePlaces.filter(p => p.name.toLowerCase().includes(lowerQuery));
+
+        const otherMatches = [];
+        if (matching.length < 4) {
+            for (const [k, pList] of Object.entries(placesData)) {
+                if (k === chosenVibe) continue;
+                for (const p of pList) {
+                    if (p.name.toLowerCase().includes(lowerQuery) && 
+                        !matching.some(m => m.name.toLowerCase() === p.name.toLowerCase()) && 
+                        !otherMatches.some(m => m.name.toLowerCase() === p.name.toLowerCase())) {
+                        otherMatches.push(p);
+                        if (matching.length + otherMatches.length >= 5) break;
+                    }
+                }
+            }
+        }
+
+        if (placeAutoDropdown) {
+            placeAutoDropdown.innerHTML = '';
+
+            // 1. Live auto-detected custom place entry
+            const customItem = document.createElement('div');
+            customItem.className = 'place-dropdown-item active';
+            const safeQuery = query.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            customItem.innerHTML = `<span>✨ Auto-detect: <strong>${safeQuery}</strong></span><span class="custom-tag">Use this</span>`;
+            customItem.addEventListener('click', () => {
+                selectPlaceFromInput(query, `https://www.google.com/maps/search/${encodeURIComponent(query + ' Dar es Salaam')}`, true);
+            });
+            placeAutoDropdown.appendChild(customItem);
+
+            // 2. Curated matches from vibes
+            [...matching, ...otherMatches].forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'place-dropdown-item';
+                const safeName = p.name.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+                item.innerHTML = `<span>📍 ${safeName}</span>`;
+                item.addEventListener('click', () => {
+                    selectPlaceFromInput(p.name, p.url || `https://www.google.com/maps/search/${encodeURIComponent(p.name + ' Dar es Salaam')}`, false);
+                });
+                placeAutoDropdown.appendChild(item);
+            });
+
+            placeAutoDropdown.classList.remove('hidden');
+        }
+
+        // Live auto-detect: set chosenPlace to what user is typing
+        chosenPlace = query;
+        chosenPlaceUrl = `https://www.google.com/maps/search/${encodeURIComponent(query + ' Dar es Salaam')}`;
         updateCta();
-    } else {
-        alert('Please type a place name.');
+    });
+
+    placeSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const query = placeSearchInput.value.trim();
+            if (query) {
+                selectPlaceFromInput(query, `https://www.google.com/maps/search/${encodeURIComponent(query + ' Dar es Salaam')}`, true);
+            }
+        }
+    });
+}
+
+if (clearPlaceBtn) {
+    clearPlaceBtn.addEventListener('click', () => {
+        if (placeSearchInput) {
+            placeSearchInput.value = '';
+            placeSearchInput.focus();
+        }
+        chosenPlace = null;
+        chosenPlaceUrl = null;
+        clearPlaceBtn.classList.add('hidden');
+        placeAutoDropdown?.classList.add('hidden');
+        document.querySelectorAll('.place-chip').forEach(c => c.classList.remove('active'));
+        updateCta();
+    });
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.place-selector')) {
+        placeAutoDropdown?.classList.add('hidden');
     }
-});
-customInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') customBtn.click();
 });
 
 yesBtn.addEventListener('click', () => {
     yesSelected = true;
+    document.getElementById('noThanks').classList.remove('show');
     celebrateYes();
     
     trackStep('yes_clicked', { 
@@ -1769,30 +3803,18 @@ yesBtn.addEventListener('click', () => {
     updateProgress('yes_clicked');
     yesBtn.style.background = '#eecf8f';
     yesBtn.style.boxShadow = '0 0 0 2px #d9b25f, 0 6px 20px #d9b25f66';
-    noDodgeActive = false;
-    noBtn.style.position = 'static';
-    noBtn.classList.remove('dodge');
-    noBtn.style.left = 'auto';
-    noBtn.style.top = 'auto';
-    noBtn.style.opacity = '0.3';
-    noBtn.style.pointerEvents = 'none';
     updateCta();
 });
 
-let noDodgeActive = true;
-function dodgeNo() {
-    if (!noDodgeActive) return;
-    const containerRect = truthButtons.getBoundingClientRect();
-    const noRect = noBtn.getBoundingClientRect();
-    const maxX = Math.max(containerRect.width - noRect.width - 10, 10);
-    const maxY = Math.max(containerRect.height - noRect.height - 10, 10);
-    noBtn.style.position = 'absolute';
-    noBtn.style.left = (Math.random() * maxX) + 'px';
-    noBtn.style.top = (Math.random() * maxY) + 'px';
-    noBtn.classList.add('dodge');
-}
-noBtn.addEventListener('mouseenter', dodgeNo);
-noBtn.addEventListener('click', event => { event.preventDefault(); dodgeNo(); });
+noBtn.addEventListener('click', () => {
+    yesSelected = false;
+    yesBtn.style.background = '';
+    yesBtn.style.boxShadow = '';
+    document.getElementById('noThanks').classList.add('show');
+    updateProgress('no_clicked');
+    trackStep('no_clicked', { timestamp: new Date().toISOString(), viewerName });
+    updateCta();
+});
 
 function getSelectedDate() {
     const d = document.getElementById('daySelect').value;
@@ -1808,8 +3830,15 @@ function getSelectedTime() {
 }
 
 document.getElementById('daySelect').addEventListener('change', updateCta);
-document.getElementById('monthSelect').addEventListener('change', updateCta);
-document.getElementById('yearSelect').addEventListener('change', updateCta);
+monthSelect.addEventListener('change', () => {
+    updateDayOptions();
+    updateCta();
+});
+yearSelect.addEventListener('change', () => {
+    updateMonthOptions();
+    updateDayOptions();
+    updateCta();
+});
 document.getElementById('hourSelect').addEventListener('change', updateCta);
 document.getElementById('minuteSelect').addEventListener('change', updateCta);
 
@@ -1825,15 +3854,15 @@ function updateDateStatus() {
 function updateCta() {
     if (yesSelected && chosenVibe && chosenPlace) {
         ctaBtn.disabled = false;
-        ctaBtn.textContent = 'confirm our little plan';
-        hintText.textContent = 'all set — ready for a lovely plan';
+        ctaBtn.textContent = 'Make our little plan';
+        hintText.textContent = 'That sounds lovely — ready when you are.';
     } else {
         ctaBtn.disabled = true;
-        ctaBtn.textContent = 'confirm our little plan';
-        let msg = 'say yes + pick vibe + place';
-        if (!yesSelected) msg = '❌ say "yes" first (the button is waiting)';
-        else if (!chosenVibe) msg = '🎨 choose a vibe (places appear)';
-        else if (!chosenPlace) msg = '📍 select a spot or type a custom place';
+        ctaBtn.textContent = 'Make our little plan';
+        let msg = 'Choose a date, a feeling, and a place you’d enjoy.';
+        if (!yesSelected) msg = 'Only if you’d like to — choose yes to start planning.';
+        else if (!chosenVibe) msg = 'Choose the kind of date that sounds nice to you.';
+        else if (!chosenPlace) msg = 'Pick a place, or suggest somewhere of your own.';
         hintText.textContent = msg;
     }
 }
@@ -1857,34 +3886,83 @@ ctaBtn.addEventListener('click', async () => {
     
     document.getElementById('formView').classList.add('hide');
     document.getElementById('confirmView').classList.add('show');
-    document.getElementById('receipt').innerHTML =
-        `<span class="k">for</span>         <span class="v">you</span><br>` +
-        `<span class="k">response</span>    <span class="v">yes</span><br>` +
-        `<span class="k">when</span>        <span class="v">${date} · ${time}</span><br>` +
-        `<span class="k">vibe</span>        <span class="v">${chosenVibeLabel || chosenVibe}</span><br>` +
-        `<span class="k">place</span>       <span class="v">${chosenPlace}</span><br>` +
-        `<span class="k">status</span>      <span class="v">sent with a happy heart</span>`;
-    document.querySelector('.confirm-actions').style.display = 'grid';
-    document.querySelectorAll('.confirm-actions + div').forEach(el => el.style.display = 'grid');
+    const receipt = document.getElementById('receipt');
+    receipt.replaceChildren();
+    [
+        ['for', viewerName || 'you'],
+        ['response', 'yes'],
+        ['when', `${date} · ${time}`],
+        ['vibe', chosenVibeLabel || chosenVibe],
+        ['place', chosenPlace],
+        ['status', 'sent with a happy heart']
+    ].forEach(([label, value], index) => {
+        if (index > 0) receipt.appendChild(document.createElement('br'));
+        const key = document.createElement('span');
+        key.className = 'k';
+        key.textContent = label.padEnd(14);
+        const detail = document.createElement('span');
+        detail.className = 'v';
+        detail.textContent = value;
+        receipt.append(key, document.createTextNode(' '), detail);
+    });
+    const confirmActions = document.getElementById('confirmActions');
+    if (confirmActions) confirmActions.style.display = 'grid';
+
+    const mapsBtn = document.getElementById('googleMapsBtn');
+    if (mapsBtn) {
+        mapsBtn.textContent = chosenPlace 
+            ? `🗺️ Directions & Google Maps (${chosenPlace})`
+            : '🗺️ Directions & Google Maps';
+    }
 });
 
 function dateSummary() {
     return `A date is confirmed!\nWhen: ${getSelectedDate()} at ${getSelectedTime()}\nVibe: ${chosenVibeLabel || chosenVibe}\nPlace: ${chosenPlace}`;
 }
 
-document.getElementById('shareBtn').addEventListener('click', async () => {
-    const summary = dateSummary();
-    try {
-        if (navigator.share) await navigator.share({ title: 'Date night', text: summary });
-        else {
-            await navigator.clipboard.writeText(summary);
-            document.getElementById('shareBtn').textContent = 'details copied';
-            setTimeout(() => { document.getElementById('shareBtn').textContent = '📤 share plan'; }, 3000);
-        }
-    } catch (error) {}
+// ============================================================
+//  CONFIRMATION ACTIONS LISTENERS (PICTURE 2)
+// ============================================================
+
+// 0. Okay Button (Seals & Finishes the Date)
+document.getElementById('okayBtn')?.addEventListener('click', () => {
+    trackStep('okay_completed', { timestamp: new Date().toISOString() });
+    alert('💛 Thank you for making someone\'s day! Your date is sealed.');
+    window.location.href = '/';
 });
 
-document.getElementById('calendarBtn').addEventListener('click', () => {
+// 1. WhatsApp Share
+document.getElementById('whatsappBtn')?.addEventListener('click', () => {
+    const text = `It's a date! 💛\n\n📅 When: ${getSelectedDate()} at ${getSelectedTime()}\n✨ Vibe: ${chosenVibeLabel || chosenVibe}\n📍 Place: ${chosenPlace}\n\nCan't wait! ✨`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    trackStep('whatsapp_share_clicked', { vibe: chosenVibeLabel || chosenVibe, place: chosenPlace });
+});
+
+// 2. Share Plan (System Share with Clipboard Fallback)
+document.getElementById('shareBtn')?.addEventListener('click', async () => {
+    const summary = dateSummary();
+    const btn = document.getElementById('shareBtn');
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: 'Date night', text: summary });
+            trackStep('share_plan_clicked', { method: 'navigator_share' });
+        } else {
+            await navigator.clipboard.writeText(summary);
+            btn.textContent = '✅ Plan Copied!';
+            setTimeout(() => { btn.textContent = '📤 Share Plan'; }, 3000);
+            trackStep('share_plan_clicked', { method: 'clipboard' });
+        }
+    } catch (error) {
+        try {
+            await navigator.clipboard.writeText(summary);
+            btn.textContent = '✅ Plan Copied!';
+            setTimeout(() => { btn.textContent = '📤 Share Plan'; }, 3000);
+        } catch (e) {}
+    }
+});
+
+// 3. Calendar (.ics Download)
+document.getElementById('calendarBtn')?.addEventListener('click', () => {
     const selected = new Date(
         Number(document.getElementById('yearSelect').value),
         Number(document.getElementById('monthSelect').value),
@@ -1893,13 +3971,26 @@ document.getElementById('calendarBtn').addEventListener('click', () => {
         Number(document.getElementById('minuteSelect').value)
     );
     const end = new Date(selected.getTime() + 2 * 60 * 60 * 1000);
-    const formatIcsDate = value => value.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const calendarTitle = `Date night — ${chosenVibeLabel || chosenVibe}`;
+    const formatIcsDate = value => [
+        value.getFullYear(),
+        String(value.getMonth() + 1).padStart(2, '0'),
+        String(value.getDate()).padStart(2, '0'),
+        'T',
+        String(value.getHours()).padStart(2, '0'),
+        String(value.getMinutes()).padStart(2, '0'),
+        '00'
+    ].join('');
+    const escapeCalendarText = value => String(value)
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+    const calendarTitle = escapeCalendarText(`Date night — ${chosenVibeLabel || chosenVibe}`);
     const ics = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NOIR//Date Night//EN',
         'BEGIN:VEVENT', `DTSTART:${formatIcsDate(selected)}`, `DTEND:${formatIcsDate(end)}`,
         `UID:noir-${Date.now()}@date-night`, `DTSTAMP:${formatIcsDate(new Date())}`,
-        `SUMMARY:${calendarTitle}`, `LOCATION:${chosenPlace}`,
+        `SUMMARY:${calendarTitle}`, `LOCATION:${escapeCalendarText(chosenPlace)}`,
         'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     const link = document.createElement('a');
@@ -1908,13 +3999,88 @@ document.getElementById('calendarBtn').addEventListener('click', () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     const calendarButton = document.getElementById('calendarBtn');
-    calendarButton.textContent = '✅ downloaded';
-    setTimeout(() => { calendarButton.textContent = '📅 calendar'; }, 3000);
+    calendarButton.textContent = '✅ Downloaded';
+    setTimeout(() => { calendarButton.textContent = '📅 Add to Calendar'; }, 3000);
+    trackStep('calendar_downloaded', { date: getSelectedDate(), time: getSelectedTime() });
+});
+
+// 3.5. Ride with Bolt (Direct mobile app deep link to Bolt account)
+document.getElementById('boltBtn')?.addEventListener('click', () => {
+    const destination = chosenPlace ? `${chosenPlace}, Dar es Salaam` : 'Dar es Salaam';
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    trackStep('bolt_ride_requested', { destination: destination });
+
+    if (isMobile) {
+        // Direct mobile app deep link - opens Bolt app directly to user's account
+        const appScheme = 'bolt://';
+        const webFallback = 'https://m.bolt.eu/';
+        const start = Date.now();
+        window.location.href = appScheme;
+        setTimeout(() => {
+            if (Date.now() - start < 1600) {
+                window.open(webFallback, '_blank', 'noopener,noreferrer');
+            }
+        }, 1200);
+    } else {
+        window.open('https://bolt.eu/', '_blank', 'noopener,noreferrer');
+    }
+});
+
+// 3.6. Ride with Raut (Tanzania smart transit & ride sharing)
+document.getElementById('rautBtn')?.addEventListener('click', () => {
+    const destination = chosenPlace ? `${chosenPlace}, Dar es Salaam` : 'Dar es Salaam';
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    trackStep('raut_ride_requested', { destination: destination });
+
+    if (isMobile) {
+        // Direct mobile app deep link for Raut app (africa.raut.app)
+        const appScheme = 'raut://';
+        const playStoreFallback = 'https://play.google.com/store/apps/details?id=africa.raut.app';
+        const start = Date.now();
+        window.location.href = appScheme;
+        setTimeout(() => {
+            if (Date.now() - start < 1600) {
+                window.open(playStoreFallback, '_blank', 'noopener,noreferrer');
+            }
+        }, 1200);
+    } else {
+        window.open('https://raut.africa', '_blank', 'noopener,noreferrer');
+    }
+});
+
+// 4. Ride with Uber
+document.getElementById('rideBtn')?.addEventListener('click', () => {
+    const destination = chosenPlace ? `${chosenPlace}, Dar es Salaam` : 'Dar es Salaam';
+    const uberUrl = `https://m.uber.com/ul/?action=setPickup&dropoff[formatted_address]=${encodeURIComponent(destination)}`;
+    window.open(uberUrl, '_blank', 'noopener,noreferrer');
+    trackStep('ride_requested', { destination: destination });
+});
+
+// 5. Directions & Google Maps
+document.getElementById('googleMapsBtn')?.addEventListener('click', async () => {
+    let place = chosenPlace || 'Dar es Salaam';
+    if (chosenPlaceUrl && chosenPlaceUrl.startsWith('http')) {
+        window.open(chosenPlaceUrl, '_blank', 'noopener,noreferrer');
+        trackStep('google_maps_search', { place: place });
+        return;
+    }
+    const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(place + ' Dar es Salaam')}`;
+    window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+    trackStep('google_maps_search', { place: place });
+});
+
+// 6. Go Back · Change Plan
+document.getElementById('goBackBtn')?.addEventListener('click', () => {
+    document.getElementById('confirmView').classList.remove('show');
+    document.getElementById('formView').classList.remove('hide');
+    document.getElementById('card').scrollIntoView({ behavior: 'smooth' });
+    trackStep('go_back_clicked', { timestamp: new Date().toISOString() });
 });
 
 // ============================================================
 //  INITIALIZE
 // ============================================================
+initVibes();
 updateCta();
 document.getElementById('placeSelector').classList.add('hidden');
 
@@ -1925,28 +4091,7 @@ if (dashboardVisible) {
     });
 }
 
-window.addEventListener('load', () => {
-    if (!window.location.search.includes('dashboard=secret')) {
-        trackStep('page_loaded', {
-            loadTime: performance.now(),
-            screenSize: `${window.innerWidth}x${window.innerHeight}`
-        });
-    }
-});
-
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !window.location.search.includes('dashboard=secret')) {
-        trackStep('page_revisited', {
-            timestamp: new Date().toISOString()
-        });
-    }
-});
-
-console.log('💛 Date invitation loaded with real-time tracking!');
-console.log('📊 View secret dashboard: add ?dashboard=secret to the URL');
-console.log('🗺️ Google Maps integration with location support!');
-console.log('🎵 Doucement.mp3 playing at 65% volume');
-console.log('💛 Auto-recipient: Viewer name becomes the recipient!');
+console.log('NOIR date invitation ready.');
 </script>
 </body>
 </html>

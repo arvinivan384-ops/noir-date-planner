@@ -3,10 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NOIR Date Planner administration dashboard.">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b0710">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>Noir Love Dashboard - Secret Back Office</title>
 
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         /* --- RESET & BASIC SETUP --- */
@@ -887,6 +894,1621 @@
                 display: none;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        :root {
+            color-scheme: dark;
+            --page: #0c1015;
+            --surface: #151b22;
+            --surface-soft: #1b222a;
+            --ink: #e8e7e2;
+            --muted: #9299a1;
+            --line: #29323b;
+            --plum: #171d24;
+            --berry: #d09b59;
+            --berry-dark: #aa783e;
+            --gold: #d09b59;
+            --sage: #80a58c;
+            --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--page);
+        }
+
+        body,
+        html {
+            min-height: 100%;
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+            color: var(--ink);
+            background-color: var(--page);
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 82% 4%, rgba(198, 155, 117, 0.12), transparent 30rem),
+                radial-gradient(ellipse at 42% 76%, rgba(166, 78, 105, 0.05), transparent 36rem),
+                var(--page);
+        }
+
+        #slideshow-container {
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide {
+            filter: sepia(0.35) saturate(0.55);
+        }
+
+        .slide.active {
+            opacity: 0.055;
+            filter: sepia(0.35) saturate(0.55);
+        }
+
+        .bg-overlay {
+            background: linear-gradient(135deg, rgba(247, 244, 239, 0.87), rgba(247, 244, 239, 0.94));
+        }
+
+        .dashboard-container {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 258px;
+            padding: 32px 19px 24px;
+            gap: 30px;
+            background: linear-gradient(165deg, #302532 0%, #211c24 72%, #1d1920 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 12px 0 42px rgba(39, 27, 35, 0.1);
+        }
+
+        .brand-title {
+            gap: 12px;
+            padding: 0 12px 24px;
+            color: #f3d9b8;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 0.13em;
+        }
+
+        .brand-title i {
+            color: #d7ae7b;
+            font-size: 16px;
+        }
+
+        .nav-menu {
+            gap: 7px;
+        }
+
+        .nav-item a {
+            min-height: 46px;
+            padding: 11px 14px;
+            color: rgba(248, 238, 230, 0.65);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+        }
+
+        .nav-item a i {
+            width: 18px;
+            color: #c7a77e;
+            text-align: center;
+        }
+
+        .nav-item a:hover {
+            color: #fffaf4;
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateX(2px);
+        }
+
+        .nav-item.active a {
+            color: #fffaf4;
+            background: rgba(215, 174, 123, 0.13);
+            border: 1px solid rgba(215, 174, 123, 0.2);
+            box-shadow: inset 3px 0 #d7ae7b;
+        }
+
+        .menu-label {
+            margin: auto 12px -18px;
+            color: rgba(248, 238, 230, 0.38);
+            font-size: 10px;
+            letter-spacing: 0.18em;
+        }
+
+        .main-content,
+        .main-content.expanded {
+            width: auto;
+            min-width: 0;
+            max-width: 1660px;
+            margin-left: 258px;
+            padding: 26px clamp(22px, 4vw, 58px) 56px;
+            transition: margin-left 240ms ease, padding 240ms ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .top-bar {
+            min-height: 50px;
+            margin-bottom: 32px;
+            padding-bottom: 17px;
+            border-bottom: 1px solid rgba(87, 67, 69, 0.1);
+        }
+
+        .breadcrumb {
+            color: #908783;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+        }
+
+        .breadcrumb i {
+            color: var(--gold);
+        }
+
+        .breadcrumb span {
+            color: var(--plum);
+            font-weight: 700;
+        }
+
+        .user-info {
+            gap: 12px;
+            padding: 6px 8px 6px 13px;
+            color: var(--ink);
+            background: rgba(255, 253, 250, 0.78);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font-size: 12px;
+            box-shadow: 0 5px 16px rgba(51, 35, 38, 0.035);
+        }
+
+        .user-badge {
+            padding: 5px 9px;
+            color: var(--berry-dark);
+            background: #f7e9e9;
+            border: 1px solid #f0dcdd;
+            border-radius: 999px;
+            font-size: 9px;
+            letter-spacing: 0.08em;
+        }
+
+        .logout-btn {
+            padding: 7px 11px;
+            color: #786a6b;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font: inherit;
+            font-size: 11px;
+            transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+        }
+
+        .logout-btn:hover {
+            color: var(--berry-dark);
+            background: #f8ecec;
+            transform: translateY(-1px);
+        }
+
+        .dashboard-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            margin: 4px 0 30px;
+            animation: noirRise 560ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+        }
+
+        .dashboard-intro-copy {
+            max-width: 630px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 12px;
+            color: var(--berry);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.19em;
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            position: relative;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #70977a;
+            box-shadow: 0 0 0 4px rgba(112, 151, 122, 0.12);
+        }
+
+        .live-dot::after {
+            position: absolute;
+            inset: -4px;
+            border: 1px solid rgba(112, 151, 122, 0.52);
+            border-radius: inherit;
+            content: '';
+            animation: livePing 2.2s ease-out infinite;
+        }
+
+        .dashboard-intro h1 {
+            color: var(--plum);
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-size: clamp(34px, 4vw, 52px);
+            font-weight: 600;
+            letter-spacing: -0.065em;
+            line-height: 1.08;
+        }
+
+        .dashboard-intro h1 em {
+            color: var(--berry);
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        .dashboard-intro p {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .hero-action {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 46px;
+            padding: 0 18px;
+            color: #fffaf6;
+            background: var(--berry-dark);
+            border: 1px solid var(--berry-dark);
+            border-radius: 12px;
+            box-shadow: 0 8px 18px rgba(132, 58, 85, 0.17);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+        }
+
+        .hero-action:hover {
+            transform: translateY(-2px);
+            background: #71344a;
+            box-shadow: 0 12px 24px rgba(132, 58, 85, 0.23);
+        }
+
+        #section-dashboard > .tracker-section,
+        #section-dashboard > .card-grid,
+        #section-dashboard > .table-section {
+            animation: noirRise 580ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+        }
+
+        #section-dashboard > .tracker-section { animation-delay: 80ms; }
+        #section-dashboard > .card-grid { animation-delay: 150ms; }
+        #section-dashboard > .table-section { animation-delay: 220ms; }
+
+        .tracker-section {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 22px;
+            padding: 21px 23px 17px;
+            background: linear-gradient(118deg, #352836 0%, #46313e 58%, #563643 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 18px 34px rgba(53, 40, 54, 0.13);
+        }
+
+        .tracker-section::after {
+            position: absolute;
+            top: -82px;
+            right: -44px;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(232, 199, 157, 0.16);
+            border-radius: 50%;
+            box-shadow: 0 0 0 28px rgba(232, 199, 157, 0.035), 0 0 0 57px rgba(232, 199, 157, 0.025);
+            content: '';
+            pointer-events: none;
+        }
+
+        .tracker-section h2 {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 17px;
+            color: #f5e4d1;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+        }
+
+        .tracker-section h2 > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .tracker-grid {
+            position: relative;
+            z-index: 1;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .tracker-item,
+        .tracker-item[style*="grid-column"] {
+            grid-column: auto !important;
+            min-width: 0;
+            min-height: 79px;
+            padding: 13px 13px 11px;
+            background: rgba(255, 250, 244, 0.075);
+            border: 1px solid rgba(255, 250, 244, 0.1);
+            border-radius: 13px;
+            transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
+        }
+
+        .tracker-item:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 250, 244, 0.11);
+            border-color: rgba(244, 213, 176, 0.24);
+        }
+
+        .tracker-item .label {
+            color: rgba(251, 235, 219, 0.68);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+        }
+
+        .tracker-item .value {
+            overflow-wrap: anywhere;
+            margin-top: 8px;
+            color: #fffaf4;
+            font-size: clamp(12px, 1.1vw, 16px);
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .tracker-item .value.pending { color: #e6c6bd; }
+        .tracker-item .value.done { color: #c7e1c9; }
+        .tracker-item .value.yes { color: #f0d39d; }
+
+        #trackerTimestamp {
+            color: rgba(251, 235, 219, 0.56);
+            font-family: 'DM Sans', sans-serif !important;
+            font-size: 10px;
+        }
+
+        .card-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            min-width: 0;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            box-shadow: 0 7px 22px rgba(51, 35, 38, 0.045);
+            transition: transform 220ms cubic-bezier(0.2, 0.7, 0.25, 1), border-color 220ms ease, box-shadow 220ms ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            background: var(--surface);
+            border-color: #ded0c4;
+            box-shadow: var(--shadow);
+        }
+
+        .card-grid .card:nth-child(1) { border-top: 2px solid #a87c9b; }
+        .card-grid .card:nth-child(2) { border-top: 2px solid #bc7380; }
+        .card-grid .card:nth-child(3) { border-top: 2px solid #bd9863; }
+        .card-grid .card:nth-child(4) { border-top: 2px solid #75947d; }
+
+        .stat-card {
+            min-height: 111px;
+            padding: 20px 19px;
+        }
+
+        .stat-title {
+            color: #827a7b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .stat-title i {
+            margin-right: 4px;
+            color: var(--berry);
+        }
+
+        .stat-value {
+            margin-top: 7px;
+            color: var(--plum);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 34px;
+            font-weight: 500;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            color: var(--berry) !important;
+            background: #f8edef;
+            border-radius: 14px;
+            font-size: 17px;
+        }
+
+        .card-grid .card:nth-child(1) .stat-icon { color: #7a638d !important; background: #f0ebf4; }
+        .card-grid .card:nth-child(2) .stat-icon { color: #a64e69 !important; background: #f8edef; }
+        .card-grid .card:nth-child(3) .stat-icon { color: #a27b47 !important; background: #f7f0e5; }
+        .card-grid .card:nth-child(4) .stat-icon { color: #62836e !important; background: #edf3ee; }
+
+        .table-section {
+            margin-top: 0;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .table-section h2 {
+            margin: 0;
+            padding: 19px 21px;
+            color: var(--plum);
+            border-bottom: 1px solid var(--line);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .table-section h2 > span i {
+            margin-right: 8px;
+            color: var(--berry);
+        }
+
+        .table-actions {
+            gap: 8px;
+        }
+
+        .action-btn {
+            min-height: 35px;
+            padding: 8px 12px;
+            color: #665a5d;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            backdrop-filter: none;
+            transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            color: var(--plum);
+            background: #f8f3ed;
+            border-color: #d9cbbf;
+        }
+
+        .action-btn.primary,
+        .action-btn.copy-btn {
+            color: var(--berry-dark);
+            background: #f8edef;
+            border-color: #eedcdf;
+        }
+
+        .action-btn.primary:hover,
+        .action-btn.copy-btn:hover {
+            color: #71344a;
+            background: #f3e2e5;
+        }
+
+        .action-btn.success {
+            color: #55725c;
+            background: #edf3ee;
+            border-color: #dce9df;
+        }
+
+        .action-btn.success:hover {
+            color: #3e6047;
+            background: #e4eee6;
+        }
+
+        .action-btn.danger {
+            color: #a64e55;
+            background: #faeeee;
+            border-color: #f1dada;
+        }
+
+        table {
+            min-width: 760px;
+            color: #544d4e;
+            font-size: 12px;
+        }
+
+        th {
+            padding: 12px 15px;
+            color: #8d8280;
+            background: #faf7f2;
+            border-bottom: 1px solid var(--line);
+            font-size: 9px;
+            letter-spacing: 0.11em;
+        }
+
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #f0ebe5;
+        }
+
+        tbody tr {
+            transition: background 160ms ease;
+        }
+
+        tbody tr:hover {
+            background: #fbf7f3;
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(248, 244, 238, 0.42);
+        }
+
+        tbody tr:nth-child(even):hover {
+            background: #fbf7f3;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        #plansBody tr {
+            animation: noirRise 380ms ease both;
+        }
+
+        #plansBody tr:nth-child(2) { animation-delay: 45ms; }
+        #plansBody tr:nth-child(3) { animation-delay: 90ms; }
+        #plansBody tr:nth-child(4) { animation-delay: 135ms; }
+
+        .table-section td:last-child .action-btn {
+            display: inline-flex;
+            width: auto;
+            min-height: 30px;
+            align-items: center;
+            justify-content: center;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-yes {
+            color: #55725c;
+            background: #edf3ee;
+            border: 1px solid #dce9df;
+        }
+
+        .status-opened {
+            color: #8b6940;
+            background: #f8f1e5;
+            border: 1px solid #eee2cb;
+        }
+
+        .status-pending {
+            color: #847c7c;
+            background: #f4f1ed;
+            border: 1px solid #ebe5de;
+        }
+
+        .loading-text {
+            padding: 46px !important;
+            color: var(--muted);
+        }
+
+        #section-responses > h2,
+        #section-customers > h2,
+        #section-analytics > h2,
+        #section-account > h2 {
+            margin: 0 0 21px !important;
+            color: var(--plum) !important;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-size: clamp(28px, 3vw, 38px);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            animation: noirRise 420ms ease both;
+        }
+
+        #section-analytics .stat-value {
+            overflow-wrap: anywhere;
+            font-size: clamp(24px, 3vw, 36px);
+        }
+
+        #section-account .card p {
+            color: var(--muted) !important;
+        }
+
+        #section-account .card strong {
+            color: var(--ink) !important;
+        }
+
+        .modal-overlay {
+            background: rgba(36, 27, 34, 0.44);
+            backdrop-filter: blur(7px);
+        }
+
+        .modal {
+            padding: 30px;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.76);
+            border-radius: 22px;
+            box-shadow: 0 28px 80px rgba(40, 27, 36, 0.24);
+            animation: modalArrive 280ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+        }
+
+        .modal h2 {
+            color: var(--plum);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 27px;
+            font-weight: 500;
+        }
+
+        .modal p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .modal label {
+            color: #655b5d !important;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .modal input {
+            min-height: 44px;
+            padding: 11px 13px;
+            color: var(--ink);
+            background: #fbf8f4;
+            border: 1px solid #e7ddd4;
+            border-radius: 11px;
+            font: inherit;
+            font-size: 13px;
+            transition: border-color 170ms ease, box-shadow 170ms ease, background 170ms ease;
+        }
+
+        .modal input:focus {
+            background: #fff;
+            border-color: #bd8291;
+            box-shadow: 0 0 0 3px rgba(166, 78, 105, 0.1);
+        }
+
+        .modal .close-btn {
+            color: #665a5d;
+            background: #f8f4ef;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+
+        .login-overlay {
+            background: rgba(36, 27, 34, 0.52);
+            backdrop-filter: blur(9px);
+        }
+
+        .login-modal {
+            padding: 42px;
+            background: #fffdfa;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 26px;
+            box-shadow: 0 30px 100px rgba(34, 23, 31, 0.3);
+            animation: modalArrive 400ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+        }
+
+        .login-modal .login-header .icon {
+            display: inline-grid;
+            width: 64px;
+            height: 64px;
+            place-items: center;
+            color: var(--gold);
+            background: #f7efe3;
+            border: 1px solid #efe1ca;
+            border-radius: 20px;
+            font-size: 28px;
+        }
+
+        .login-modal .login-header h1 {
+            color: var(--plum);
+            background: none;
+            -webkit-text-fill-color: currentColor;
+            font-size: 39px;
+            letter-spacing: 0.13em;
+        }
+
+        .login-modal .login-header p {
+            color: var(--muted);
+        }
+
+        .login-modal .form-group label {
+            color: #655b5d;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+        }
+
+        .login-modal .form-group .input-wrapper i {
+            color: #a49591;
+        }
+
+        .login-modal .form-group input {
+            min-height: 48px;
+            color: var(--ink);
+            background: #fbf8f4;
+            border: 1px solid #e7ddd4;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .login-modal .form-group input:focus {
+            background: #fff;
+            border-color: #bd8291;
+            box-shadow: 0 0 0 3px rgba(166, 78, 105, 0.1);
+        }
+
+        .login-modal .login-btn {
+            min-height: 49px;
+            color: #fffaf6;
+            background: linear-gradient(135deg, #a9526d, #843a55);
+            border-radius: 12px;
+            box-shadow: 0 9px 22px rgba(132, 58, 85, 0.2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+        }
+
+        .login-modal .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 13px 28px rgba(132, 58, 85, 0.28);
+        }
+
+        .login-modal .login-footer {
+            color: #938883;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+        }
+
+        .toast {
+            right: 24px;
+            bottom: 24px;
+            padding: 14px 18px;
+            color: #fffaf4;
+            background: var(--plum);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            box-shadow: 0 12px 30px rgba(38, 27, 35, 0.2);
+            font-family: 'DM Sans', sans-serif;
+            animation: toastArrive 260ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+        }
+
+        .toast.success { border-color: #91b69a; }
+        .toast.error { border-color: #d28a91; }
+
+        .menu-toggle-btn {
+            color: var(--plum);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            transition: transform 180ms ease, background 180ms ease;
+        }
+
+        .menu-toggle-btn:hover {
+            transform: translateY(-1px);
+            background: #f8edef;
+        }
+
+        :focus-visible {
+            outline: 3px solid rgba(166, 78, 105, 0.45);
+            outline-offset: 3px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c9b9ad;
+            border: 2px solid var(--page);
+        }
+
+        @keyframes noirRise {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes livePing {
+            0% { opacity: 0.8; transform: scale(0.82); }
+            100% { opacity: 0; transform: scale(1.9); }
+        }
+
+        @keyframes modalArrive {
+            from { opacity: 0; transform: translateY(12px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes toastArrive {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1100px) {
+            .tracker-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                z-index: 40;
+                width: min(300px, calc(100vw - 48px));
+                background: linear-gradient(165deg, #302532 0%, #211c24 72%, #1d1920 100%);
+                box-shadow: 18px 0 50px rgba(34, 25, 32, 0.25);
+            }
+
+            .main-content,
+            .main-content.expanded {
+                width: 100%;
+                margin-left: 0;
+                padding: 18px 19px 40px;
+            }
+
+            .top-bar {
+                flex-direction: row;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 24px;
+            }
+
+            .user-info {
+                max-width: calc(100% - 55px);
+                gap: 8px;
+                font-size: 10px;
+            }
+
+            .user-info > span:nth-child(2) {
+                max-width: 120px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .dashboard-intro {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 17px;
+                margin-bottom: 24px;
+            }
+
+            .dashboard-intro h1 {
+                font-size: clamp(34px, 8vw, 46px);
+            }
+
+            .hero-action {
+                min-height: 42px;
+            }
+
+            .tracker-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .tracker-section {
+                padding: 17px;
+            }
+
+            .stat-card {
+                min-height: 99px;
+                padding: 15px;
+            }
+
+            .table-section h2 {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 17px;
+            }
+
+            .table-actions {
+                width: 100%;
+            }
+
+            .table-actions .action-btn {
+                width: auto;
+                flex: 1;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content,
+            .main-content.expanded {
+                padding: 14px 13px 32px;
+            }
+
+            .user-info {
+                padding: 5px;
+            }
+
+            .user-badge {
+                padding: 5px 7px;
+            }
+
+            .logout-btn {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            .breadcrumb {
+                font-size: 9px;
+            }
+
+            .dashboard-intro h1 {
+                font-size: 36px;
+            }
+
+            .dashboard-intro p {
+                max-width: 300px;
+                font-size: 12px;
+            }
+
+            .tracker-section h2 {
+                align-items: flex-start;
+                font-size: 10px;
+            }
+
+            .tracker-item {
+                min-height: 73px;
+                padding: 11px 10px;
+            }
+
+            .tracker-item .label {
+                font-size: 8px;
+            }
+
+            .tracker-item .value {
+                font-size: 11px;
+            }
+
+            .card-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                min-height: 89px;
+                gap: 6px;
+                padding: 12px 10px;
+            }
+
+            .stat-title {
+                font-size: 8px;
+            }
+
+            .stat-value {
+                font-size: 27px;
+            }
+
+            .stat-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+            }
+
+            .table-actions {
+                gap: 6px;
+                flex-direction: row;
+            }
+
+            .table-actions .action-btn {
+                padding: 8px 5px;
+                font-size: 9px;
+            }
+
+            .modal,
+            .login-modal {
+                width: calc(100% - 28px);
+                max-height: calc(100vh - 40px);
+                padding: 24px 19px;
+            }
+
+            .toast {
+                right: 12px;
+                bottom: 12px;
+                left: 12px;
+                max-width: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .live-dot::after {
+                animation: none;
+            }
+        }
+
+        body {
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 82% 0%, rgba(166, 119, 62, 0.1), transparent 34rem),
+                radial-gradient(ellipse at 36% 76%, rgba(67, 87, 107, 0.08), transparent 38rem),
+                var(--page);
+        }
+
+        #slideshow-container {
+            opacity: 0.2;
+        }
+
+        .slide,
+        .slide.active {
+            filter: grayscale(1) brightness(0.55);
+        }
+
+        .slide.active {
+            opacity: 0.12;
+        }
+
+        .bg-overlay {
+            background: linear-gradient(135deg, rgba(10, 14, 19, 0.82), rgba(10, 14, 19, 0.94));
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #12171d 0%, #0c1015 100%);
+            border-right-color: #222b33;
+            box-shadow: 12px 0 42px rgba(0, 0, 0, 0.22);
+        }
+
+        .brand-title {
+            color: #e4e6e8;
+            border-bottom-color: #293039;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+        }
+
+        .brand-title i,
+        .nav-item a i {
+            color: #c39a63;
+        }
+
+        .nav-item a {
+            color: #969da5;
+            border-radius: 9px;
+        }
+
+        .nav-item a:hover {
+            color: #eff0ed;
+            background: #1b222a;
+        }
+
+        .nav-item.active a {
+            color: #f0ede6;
+            background: linear-gradient(90deg, rgba(190, 145, 84, 0.16), rgba(190, 145, 84, 0.05));
+            border-color: rgba(190, 145, 84, 0.22);
+            box-shadow: inset 2px 0 #c39a63;
+        }
+
+        .menu-label {
+            color: #626a73;
+        }
+
+        .top-bar {
+            border-bottom-color: #29313a;
+        }
+
+        .breadcrumb {
+            color: #818a94;
+        }
+
+        .breadcrumb span {
+            color: #e7e8e5;
+        }
+
+        .user-info {
+            color: #e1e2df;
+            background: #151b22;
+            border-color: #303943;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .user-badge {
+            color: #dfc193;
+            background: #29241d;
+            border-color: #493a26;
+        }
+
+        .logout-btn {
+            color: #b7a09a;
+            background: #1a1e23;
+            border-color: #353a40;
+        }
+
+        .logout-btn:hover {
+            color: #f0cf9f;
+            background: #28221b;
+        }
+
+        .eyebrow {
+            color: #c5a06d;
+            letter-spacing: 0.16em;
+        }
+
+        .live-dot {
+            background: #81a78b;
+            box-shadow: 0 0 0 4px rgba(129, 167, 139, 0.12);
+        }
+
+        .live-dot::after {
+            border-color: rgba(129, 167, 139, 0.48);
+        }
+
+        .dashboard-intro h1 {
+            color: #e8e9e7;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.06em;
+        }
+
+        .dashboard-intro h1 em {
+            color: #c69b62;
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .dashboard-intro p {
+            color: #9299a1;
+        }
+
+        .hero-action {
+            color: #171511;
+            background: linear-gradient(135deg, #d0aa72, #b78a4e);
+            border-color: #c59b62;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-action:hover {
+            color: #111;
+            background: linear-gradient(135deg, #dfbc88, #c59a61);
+        }
+
+        .tracker-section {
+            background:
+                linear-gradient(118deg, rgba(22, 29, 37, 0.98), rgba(28, 35, 42, 0.97) 60%, rgba(39, 38, 35, 0.97));
+            border-color: #333b43;
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .tracker-section::after {
+            border-color: rgba(218, 180, 122, 0.13);
+            box-shadow: 0 0 0 28px rgba(218, 180, 122, 0.025), 0 0 0 57px rgba(218, 180, 122, 0.018);
+        }
+
+        .tracker-section h2 {
+            color: #d3b88f;
+            letter-spacing: 0.09em;
+        }
+
+        .tracker-section .action-btn {
+            width: auto;
+            color: #e0c397;
+            background: #2b261f;
+            border-color: #4a3c2b;
+        }
+
+        .tracker-section .action-btn:hover {
+            color: #f2d5a5;
+            background: #393023;
+        }
+
+        .tracker-section h2 > span > i,
+        .tracker-item .label > i {
+            color: #c5a06d;
+        }
+
+        .tracker-item,
+        .tracker-item[style*="grid-column"] {
+            background: rgba(8, 12, 16, 0.34);
+            border-color: rgba(204, 213, 220, 0.1);
+            border-radius: 8px;
+        }
+
+        .tracker-item:hover {
+            background: rgba(8, 12, 16, 0.52);
+            border-color: rgba(207, 165, 104, 0.3);
+        }
+
+        .tracker-item .label {
+            color: #919ba5;
+        }
+
+        .tracker-item .value {
+            color: #e2e5e4;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+        }
+
+        .tracker-item .value.pending { color: #b9a990; }
+        .tracker-item .value.done { color: #a9c5ad; }
+        .tracker-item .value.yes { color: #e3c18d; }
+
+        #trackerTimestamp {
+            color: #818b94;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #181e25, #141a20);
+            border-color: #2b333c;
+            border-radius: 10px;
+            box-shadow: 0 9px 24px rgba(0, 0, 0, 0.14);
+        }
+
+        .card:hover {
+            background: linear-gradient(145deg, #1c232b, #171d24);
+            border-color: #3a434c;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+        }
+
+        .card-grid .card:nth-child(1) { border-top-color: #72849a; }
+        .card-grid .card:nth-child(2) { border-top-color: #b67d65; }
+        .card-grid .card:nth-child(3) { border-top-color: #c39a63; }
+        .card-grid .card:nth-child(4) { border-top-color: #78a187; }
+
+        .stat-title {
+            color: #9da4aa;
+        }
+
+        .stat-title i {
+            color: #c49a61;
+        }
+
+        .stat-value {
+            color: #e9e9e5;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            color: #c9a36c !important;
+            background: #29251f;
+            border: 1px solid #3b3429;
+            border-radius: 10px;
+        }
+
+        .card-grid .card:nth-child(1) .stat-icon { color: #9aadc1 !important; background: #202a35; border-color: #34404d; }
+        .card-grid .card:nth-child(2) .stat-icon { color: #c38670 !important; background: #30231f; border-color: #49332c; }
+        .card-grid .card:nth-child(3) .stat-icon { color: #d1ad75 !important; background: #29241c; border-color: #403624; }
+        .card-grid .card:nth-child(4) .stat-icon { color: #91b79a !important; background: #202a24; border-color: #304337; }
+
+        .table-section h2 {
+            color: #e2e4e3;
+            border-bottom-color: #2b333b;
+        }
+
+        .table-section h2 > span i {
+            color: #c69b62;
+        }
+
+        .action-btn {
+            color: #c1c5c6;
+            background: #1b2229;
+            border-color: #343d46;
+            border-radius: 7px;
+        }
+
+        .action-btn:hover {
+            color: #f0eee8;
+            background: #242d35;
+            border-color: #46515b;
+        }
+
+        .action-btn.primary,
+        .action-btn.copy-btn {
+            color: #e0c397;
+            background: #2b261f;
+            border-color: #4a3c2b;
+        }
+
+        .action-btn.primary:hover,
+        .action-btn.copy-btn:hover {
+            color: #f2d5a5;
+            background: #393023;
+        }
+
+        .action-btn.success {
+            color: #a9cbae;
+            background: #202a24;
+            border-color: #304338;
+        }
+
+        .action-btn.success:hover {
+            color: #c3e1c8;
+            background: #28372d;
+        }
+
+        .action-btn.danger {
+            color: #d59b91;
+            background: #302321;
+            border-color: #49312d;
+        }
+
+        .action-btn.danger:hover {
+            color: #efb2a7;
+            background: #3d2926;
+        }
+
+        table {
+            color: #d0d2d1;
+        }
+
+        th {
+            color: #8e989f;
+            background: #171d23;
+            border-bottom-color: #2b333b;
+        }
+
+        td {
+            border-bottom-color: #252d35;
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(24, 31, 38, 0.45);
+        }
+
+        tbody tr:hover,
+        tbody tr:nth-child(even):hover {
+            background: #222a32;
+        }
+
+        #plansBody td:first-child {
+            color: #b6bec3 !important;
+        }
+
+        #plansBody td:nth-child(5) {
+            color: #b2b9bc;
+        }
+
+        .status-yes {
+            color: #a9cbae;
+            background: #202d26;
+            border-color: #304338;
+        }
+
+        .status-opened {
+            color: #e1c18f;
+            background: #302a20;
+            border-color: #49402e;
+        }
+
+        .status-pending {
+            color: #aab0b3;
+            background: #22282e;
+            border-color: #343b42;
+        }
+
+        .loading-text {
+            color: #929ba1;
+        }
+
+        #section-responses > h2,
+        #section-customers > h2,
+        #section-analytics > h2,
+        #section-account > h2 {
+            color: #e5e6e3 !important;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-weight: 600;
+        }
+
+        #section-analytics .stat-value {
+            color: #e5e6e3;
+        }
+
+        #section-account .card p {
+            color: #9ca4aa !important;
+        }
+
+        #section-account .card strong {
+            color: #e6e7e4 !important;
+        }
+
+        #section-account .card > .action-btn {
+            color: #d59b91 !important;
+            background: #302321 !important;
+            border-color: #49312d !important;
+        }
+
+        .modal-overlay {
+            background: rgba(2, 4, 7, 0.76);
+        }
+
+        .modal {
+            color: #e3e5e3;
+            background: #171d24;
+            border-color: #39434c;
+            border-radius: 12px;
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.62);
+        }
+
+        .modal h2 {
+            color: #e5e5e0;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-weight: 600;
+        }
+
+        .modal p,
+        .modal label {
+            color: #a5adb2 !important;
+        }
+
+        .modal input {
+            color: #e4e5e1;
+            background: #10151b;
+            border-color: #353e47;
+        }
+
+        .modal input::placeholder,
+        .login-modal input::placeholder {
+            color: #737d86;
+        }
+
+        .modal input:focus,
+        .login-modal .form-group input:focus {
+            background: #131a20;
+            border-color: #ad8957;
+            box-shadow: 0 0 0 3px rgba(190, 145, 84, 0.14);
+        }
+
+        .modal .close-btn {
+            color: #c2c7c7;
+            background: #20272e;
+            border-color: #353f48;
+        }
+
+        #newPlanResult {
+            color: #e1c18f !important;
+            background: #25231f !important;
+            border-color: #49402e !important;
+        }
+
+        .login-overlay {
+            background: rgba(2, 4, 7, 0.8);
+        }
+
+        .login-modal {
+            color: #e5e6e2;
+            background: #161c23;
+            border-color: #38424b;
+            border-radius: 14px;
+            box-shadow: 0 32px 100px rgba(0, 0, 0, 0.64);
+        }
+
+        .login-modal .login-header .icon {
+            color: #d0a76e;
+            background: #28241e;
+            border-color: #473b2b;
+            border-radius: 12px;
+        }
+
+        .login-modal .login-header h1 {
+            color: #e6e7e3;
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+            font-weight: 700;
+        }
+
+        .login-modal .login-header p,
+        .login-modal .form-options label {
+            color: #9ca5ab;
+        }
+
+        .login-modal .form-group label {
+            color: #aeb5b7;
+        }
+
+        .login-modal .form-group .input-wrapper i {
+            color: #818b92;
+        }
+
+        .login-modal .form-group input {
+            color: #e3e5e2;
+            background: #10151b;
+            border-color: #36404a;
+        }
+
+        .login-modal .form-options label input[type="checkbox"] {
+            accent-color: #c1975e;
+        }
+
+        .login-modal .login-btn {
+            color: #17140f;
+            background: linear-gradient(135deg, #d2ad75, #b88a4e);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            font-family: 'Space Grotesk', 'DM Sans', sans-serif;
+        }
+
+        .login-modal .login-btn:hover {
+            background: linear-gradient(135deg, #e1bd85, #c69a60);
+        }
+
+        .login-modal .login-footer {
+            color: #7d878e;
+        }
+
+        .login-modal .error-message {
+            color: #e0a39d;
+            background: #302321;
+            border-color: #573733;
+        }
+
+        .toast {
+            color: #e7e8e5;
+            background: #1c232a;
+            border-color: #46515a;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.42);
+        }
+
+        .toast.success { border-color: #62856d; }
+        .toast.error { border-color: #9f655e; }
+
+        .menu-toggle-btn {
+            color: #e1e4e2;
+            background: #171d24;
+            border-color: #323c45;
+        }
+
+        .menu-toggle-btn:hover {
+            background: #242b32;
+        }
+
+        :focus-visible {
+            outline-color: rgba(208, 155, 89, 0.72);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #414b54;
+            border-color: var(--page);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                background: linear-gradient(180deg, #12171d 0%, #0c1015 100%);
+            }
+        }
     </style>
 </head>
 <body>
@@ -900,7 +2522,7 @@
         <div class="slide" style="background-image: url('/background2.jpg');"></div>
         <div class="slide" style="background-image: url('/background3.jpg');"></div>
         <div class="slide" style="background-image: url('/background4.jpg');"></div>
-        <div class="slide" style="background-image: url('/backgrounds.jpg');"></div>
+        <div class="slide" style="background-image: url('/background5.jpg');"></div>
         <div class="slide" style="background-image: url('/Pinterest.jpg');"></div>
     </div>
 
@@ -920,7 +2542,7 @@
                     <label><i class="fas fa-envelope"></i> Email</label>
                     <div class="input-wrapper">
                         <i class="fas fa-envelope"></i>
-                        <input type="email" id="adminLoginEmail" placeholder="admin@noir.com" value="admin@noir.com" required>
+                        <input type="email" id="adminLoginEmail" placeholder="Admin email" autocomplete="username" required>
                     </div>
                 </div>
 
@@ -928,15 +2550,8 @@
                     <label><i class="fas fa-lock"></i> Password</label>
                     <div class="input-wrapper">
                         <i class="fas fa-lock"></i>
-                        <input type="password" id="adminLoginPassword" placeholder="••••••••" value="admin123" required>
+                        <input type="password" id="adminLoginPassword" placeholder="Password" autocomplete="current-password" required>
                     </div>
-                </div>
-
-                <div class="form-options">
-                    <label>
-                        <input type="checkbox" id="adminRememberMe" checked>
-                        Remember me
-                    </label>
                 </div>
 
                 <div class="error-message" id="adminLoginError">
@@ -961,34 +2576,34 @@
     <div class="dashboard-container" id="dashboardContainer">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar" id="sidebar">
+        <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
             <div class="brand-title">
                 <i class="fas fa-crown"></i>
                 <span>NOIR</span>
             </div>
 
             <ul class="nav-menu">
-                <li class="nav-item active" onclick="showSection('dashboard')">
-                    <a><i class="fas fa-chart-pie"></i> <span>Dashboard</span></a>
+                <li class="nav-item active">
+                    <a href="#dashboard" aria-current="page" onclick="showSection('dashboard'); return false;"><i class="fas fa-chart-pie" aria-hidden="true"></i> <span>Dashboard</span></a>
                 </li>
-                <li class="nav-item" onclick="showSection('responses')">
-                    <a><i class="fas fa-heart"></i> <span>Responses</span></a>
+                <li class="nav-item">
+                    <a href="#responses" onclick="showSection('responses'); return false;"><i class="fas fa-heart" aria-hidden="true"></i> <span>Responses</span></a>
                 </li>
-                <li class="nav-item" onclick="showSection('customers')">
-                    <a><i class="fas fa-users"></i> <span>Customers</span></a>
+                <li class="nav-item">
+                    <a href="#customers" onclick="showSection('customers'); return false;"><i class="fas fa-users" aria-hidden="true"></i> <span>Customers</span></a>
                 </li>
-                <li class="nav-item" onclick="showSection('analytics')">
-                    <a><i class="fas fa-chart-line"></i> <span>Analytics</span></a>
+                <li class="nav-item">
+                    <a href="#analytics" onclick="showSection('analytics'); return false;"><i class="fas fa-chart-line" aria-hidden="true"></i> <span>Analytics</span></a>
                 </li>
             </ul>
 
             <div class="menu-label">Settings</div>
             <ul class="nav-menu">
-                <li class="nav-item" onclick="showSection('account')">
-                    <a><i class="fas fa-cog"></i> <span>Account</span></a>
+                <li class="nav-item">
+                    <a href="#account" onclick="showSection('account'); return false;"><i class="fas fa-cog" aria-hidden="true"></i> <span>Account</span></a>
                 </li>
-                <li class="nav-item" onclick="logout()">
-                    <a><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+                <li class="nav-item">
+                    <a href="#logout" onclick="logout(); return false;"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> <span>Logout</span></a>
                 </li>
             </ul>
         </aside>
@@ -999,8 +2614,8 @@
             <!-- TOP BAR -->
             <header class="top-bar">
                 <div style="display:flex;align-items:center;gap:12px;">
-                    <button class="menu-toggle-btn" onclick="toggleSidebar()">
-                        <i class="fas fa-bars"></i>
+                    <button class="menu-toggle-btn" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </button>
                     <div class="breadcrumb">
                         <i class="fas fa-home"></i> / <span id="pageTitle">DASHBOARD</span>
@@ -1008,43 +2623,53 @@
                 </div>
                 <div class="user-info">
                     <span class="user-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
-                    <span>admin@noir.com</span>
+                    <span id="adminAccountLabel">Admin</span>
                     <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
                 </div>
             </header>
 
             <!-- SECTION: DASHBOARD -->
             <div id="section-dashboard">
+                <section class="dashboard-intro" aria-labelledby="dashboardHeading">
+                    <div class="dashboard-intro-copy">
+                        <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Your studio · live overview</div>
+                        <h1 id="dashboardHeading">Every little detail,<br><em>all in one place.</em></h1>
+                        <p>Follow your invitations from the first open to the date you plan together.</p>
+                    </div>
+                    <button class="hero-action" onclick="showModal('createPlan')">
+                        <i class="fas fa-plus" aria-hidden="true"></i> Create an invitation
+                    </button>
+                </section>
 
                 <!-- =========================================================
                      LIVE TRACKER
                      ========================================================= -->
                 <div class="tracker-section">
                     <h2>
-                        <span>📊 LIVE TRACKING · YOUR DATE</span>
+                        <span><i class="fas fa-chart-line" aria-hidden="true"></i> LIVE TRACKING · YOUR DATE</span>
                         <button class="action-btn primary" onclick="refreshTracker()" style="font-size:11px; padding:4px 12px;">
                             <i class="fas fa-sync-alt"></i> Refresh
                         </button>
                     </h2>
                     <div class="tracker-grid" id="trackerGrid">
                         <div class="tracker-item">
-                            <div class="label">📄 page viewed</div>
+                            <div class="label"><i class="fas fa-file-alt" aria-hidden="true"></i> PAGE VIEWED</div>
                             <div class="value pending" id="trackPageViewed">⏳ loading...</div>
                         </div>
                         <div class="tracker-item">
-                            <div class="label">💛 said yes</div>
+                            <div class="label"><i class="fas fa-heart" aria-hidden="true"></i> SAID YES</div>
                             <div class="value pending" id="trackYes">⏳ loading...</div>
                         </div>
                         <div class="tracker-item">
-                            <div class="label">🎯 vibe selected</div>
+                            <div class="label"><i class="fas fa-bullseye" aria-hidden="true"></i> VIBE SELECTED</div>
                             <div class="value pending" id="trackVibe">⏳ loading...</div>
                         </div>
                         <div class="tracker-item">
-                            <div class="label">📍 place chosen</div>
+                            <div class="label"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> PLACE CHOSEN</div>
                             <div class="value pending" id="trackPlace">⏳ loading...</div>
                         </div>
                         <div class="tracker-item" style="grid-column: span 2;">
-                            <div class="label">📅 date confirmed</div>
+                            <div class="label"><i class="fas fa-calendar-check" aria-hidden="true"></i> DATE CONFIRMED</div>
                             <div class="value pending" id="trackConfirm">⏳ loading...</div>
                         </div>
                     </div>
@@ -1127,7 +2752,21 @@
 
             <!-- SECTION: RESPONSES -->
             <div id="section-responses" style="display:none;">
-                <h2 style="color:#00f0ff;margin-bottom:15px;">💛 All Responses</h2>
+                <h2 style="color:#00f0ff;margin-bottom:15px;"><i class="fas fa-heart" aria-hidden="true"></i> All Responses</h2>
+                <div class="card table-section" style="margin-bottom:20px;">
+                    <h3 style="color:#e1c18f;margin-bottom:12px;">Pending reuse payments</h3>
+                    <p style="font-size:12px;color:#a5adb2;margin-bottom:12px;">Verify the transfer in your mobile-money account before approving. Approval preserves the original results and issues a replacement invitation link.</p>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr><th>Customer</th><th>Recipient</th><th>Method & Ref Code</th><th>Submitted</th><th>Proof</th><th>Review</th></tr>
+                            </thead>
+                            <tbody id="reusePaymentsBody">
+                                <tr><td colspan="6" class="loading-text">Loading payment reviews...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
                 <div class="card table-section">
                     <div style="overflow-x:auto;">
                         <table>
@@ -1136,6 +2775,8 @@
                                     <th>Customer</th>
                                     <th>Recipient</th>
                                     <th>Viewed</th>
+                                    <th>Status Link Opens</th>
+                                    <th>Invite Networks (30d)</th>
                                     <th>YES</th>
                                     <th>Vibe</th>
                                     <th>Place</th>
@@ -1144,7 +2785,7 @@
                                 </tr>
                             </thead>
                             <tbody id="responsesBody">
-                                <tr><td colspan="8" class="loading-text">Loading responses...</td></tr>
+                                <tr><td colspan="10" class="loading-text">Loading responses...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1153,7 +2794,7 @@
 
             <!-- SECTION: CUSTOMERS -->
             <div id="section-customers" style="display:none;">
-                <h2 style="color:#00f0ff;margin-bottom:15px;">👥 Customers</h2>
+                <h2 style="color:#00f0ff;margin-bottom:15px;"><i class="fas fa-users" aria-hidden="true"></i> Customers</h2>
                 <div class="card table-section">
                     <div style="overflow-x:auto;">
                         <table>
@@ -1175,7 +2816,7 @@
 
             <!-- SECTION: ANALYTICS -->
             <div id="section-analytics" style="display:none;">
-                <h2 style="color:#00f0ff;margin-bottom:15px;">📊 Analytics</h2>
+                <h2 style="color:#00f0ff;margin-bottom:15px;"><i class="fas fa-chart-line" aria-hidden="true"></i> Analytics</h2>
                 <div class="card-grid">
                     <div class="card">
                         <div class="stat-title">Total Plans</div>
@@ -1198,9 +2839,9 @@
 
             <!-- SECTION: ACCOUNT -->
             <div id="section-account" style="display:none;">
-                <h2 style="color:#00f0ff;margin-bottom:15px;">⚙️ Account Settings</h2>
+                <h2 style="color:#00f0ff;margin-bottom:15px;"><i class="fas fa-sliders-h" aria-hidden="true"></i> Account Settings</h2>
                 <div class="card" style="max-width:500px;">
-                    <p style="color:rgba(160,156,176,0.8);margin-bottom:15px;">Admin Account: <strong style="color:#fff;">admin@noir.com</strong></p>
+                    <p style="color:rgba(160,156,176,0.8);margin-bottom:15px;">Admin Account: <strong id="adminAccountEmail" style="color:#fff;">Signed in</strong></p>
                     <p style="color:rgba(160,156,176,0.8);margin-bottom:15px;">Role: <span class="user-badge"><i class="fas fa-shield-alt"></i> ADMIN</span></p>
                     <button class="action-btn" onclick="if(confirm('Reset all data?')){resetAll();}" style="color:rgba(255,107,107,0.7);border-color:rgba(255,107,107,0.1);">
                         <i class="fas fa-trash"></i> Reset All Data
@@ -1221,8 +2862,12 @@
                 <input type="email" id="newPlanEmail" placeholder="customer@email.com">
             </div>
             <div style="margin:15px 0;">
+                <label style="color:rgba(160,156,176,0.7);display:block;margin-bottom:5px;">Purchaser Phone (optional for SMS)</label>
+                <input type="tel" id="newPlanPhone" placeholder="+255753058298 or 0753058298">
+            </div>
+            <div style="margin:15px 0;">
                 <label style="color:rgba(160,156,176,0.7);display:block;margin-bottom:5px;">Recipient Name</label>
-                <input type="text" id="newPlanRecipient" placeholder="Radhia" value="Radhia">
+                <input type="text" id="newPlanRecipient" placeholder="Your date's name">
             </div>
             <div id="newPlanResult" style="display:none;background:rgba(0,240,255,0.03);border:1px solid rgba(0,240,255,0.06);border-radius:8px;padding:10px;margin:10px 0;word-break:break-all;color:#00f0ff;font-size:13px;"></div>
             <button class="action-btn primary" onclick="createNewPlan()"><i class="fas fa-check"></i> Generate Link</button>
@@ -1248,61 +2893,72 @@
          JAVASCRIPT - EVERYTHING INCLUDED
          ========================================================= -->
     <script>
-        // ============================================================
-        //  CHECK LOGIN - Show Login Modal if Not Logged In
-        // ============================================================
-        if (!sessionStorage.getItem('adminLoggedIn') && !localStorage.getItem('adminLoggedIn')) {
-            document.getElementById('loginOverlay').classList.add('show');
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         // ============================================================
         //  ADMIN LOGIN (Inside Dashboard)
         // ============================================================
-        function handleAdminLogin(event) {
+        async function handleAdminLogin(event) {
             event.preventDefault();
 
             const email = document.getElementById('adminLoginEmail').value.trim();
-            const password = document.getElementById('adminLoginPassword').value.trim();
+            const password = document.getElementById('adminLoginPassword').value;
             const errorEl = document.getElementById('adminLoginError');
-
-            const ADMIN_EMAIL = 'admin@noir.com';
-            const ADMIN_PASSWORD = 'admin123';
-
             errorEl.classList.remove('show');
 
-            if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-                sessionStorage.setItem('adminLoggedIn', 'true');
-                if (document.getElementById('adminRememberMe').checked) {
-                    localStorage.setItem('adminLoggedIn', 'true');
-                }
+            if (window.location.protocol === 'file:') {
+                errorEl.textContent = 'Start the app with start.bat, then open http://localhost:3001/admin.';
+                errorEl.classList.add('show');
+                return false;
+            }
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Unable to sign in');
+                setAdminAccount(data.email);
                 document.getElementById('loginOverlay').classList.remove('show');
                 showToast('✅ Welcome back, Admin!', 'success');
                 loadData();
                 refreshTracker();
-            } else {
+            } catch (error) {
+                errorEl.textContent = error.message;
                 errorEl.classList.add('show');
-                showToast('❌ Invalid email or password', 'error');
+                showToast(`❌ ${error.message}`, 'error');
             }
 
             return false;
         }
 
-        // Close login overlay on Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                document.getElementById('loginOverlay').classList.remove('show');
-            }
-        });
+        function setAdminAccount(email) {
+            document.getElementById('adminAccountLabel').textContent = email || 'Admin';
+            document.getElementById('adminAccountEmail').textContent = email || 'Admin';
+        }
 
         // ============================================================
         //  LOGOUT - Show Login Modal Instead of Redirect
         // ============================================================
-        function logout() {
-            if (confirm('Are you sure you want to logout?')) {
-                sessionStorage.clear();
-                localStorage.clear();
-                showToast('👋 Logged out successfully!', 'success');
+        async function logout() {
+            if (!confirm('Are you sure you want to logout?')) return;
+            try {
+                const response = await fetch('/api/admin/logout', { method: 'POST' });
+                if (!response.ok) throw new Error('Unable to end the admin session');
                 document.getElementById('loginOverlay').classList.add('show');
+                document.getElementById('adminLoginPassword').value = '';
+                showToast('👋 Logged out successfully!', 'success');
+            } catch (error) {
+                showToast(`❌ ${error.message}`, 'error');
             }
         }
 
@@ -1318,14 +2974,23 @@
             currentSlideIndex = (currentSlideIndex + 1) % slides.length;
             slides[currentSlideIndex].classList.add('active');
         }
-        setInterval(changeSlide, transitionSpeed);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setInterval(changeSlide, transitionSpeed);
+        }
 
         // ============================================================
         //  SIDEBAR TOGGLE
         // ============================================================
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('open');
+            setSidebarOpen(!sidebar.classList.contains('open'));
+        }
+
+        function setSidebarOpen(isOpen) {
+            document.getElementById('sidebar').classList.toggle('open', isOpen);
+            const toggle = document.querySelector('.menu-toggle-btn');
+            toggle.setAttribute('aria-expanded', String(isOpen));
+            toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
         }
 
         document.addEventListener('click', function(event) {
@@ -1333,8 +2998,15 @@
             const toggle = document.querySelector('.menu-toggle-btn');
             if (window.innerWidth <= 768) {
                 if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
-                    sidebar.classList.remove('open');
+                    setSidebarOpen(false);
                 }
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && document.getElementById('sidebar').classList.contains('open')) {
+                setSidebarOpen(false);
+                document.querySelector('.menu-toggle-btn').focus();
             }
         });
 
@@ -1369,7 +3041,10 @@
             };
             document.getElementById('pageTitle').textContent = titles[section] || 'DASHBOARD';
             
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+                el.querySelector('a').removeAttribute('aria-current');
+            });
             const navItems = document.querySelectorAll('.nav-item');
             const sectionMap = {
                 'dashboard': 0,
@@ -1379,15 +3054,20 @@
                 'account': 4
             };
             if (sectionMap[section] !== undefined && navItems[sectionMap[section]]) {
-                navItems[sectionMap[section]].classList.add('active');
+                const activeItem = navItems[sectionMap[section]];
+                activeItem.classList.add('active');
+                activeItem.querySelector('a').setAttribute('aria-current', 'page');
             }
             
-            if (section === 'responses') loadResponses();
+            if (section === 'responses') {
+                loadResponses();
+                loadReusePayments();
+            }
             if (section === 'customers') loadCustomers();
             if (section === 'analytics') loadAnalytics();
             
             if (window.innerWidth <= 768) {
-                document.getElementById('sidebar').classList.remove('open');
+                setSidebarOpen(false);
             }
         }
 
@@ -1399,6 +3079,7 @@
                 document.getElementById('createPlanModal').classList.add('show');
                 document.getElementById('newPlanResult').style.display = 'none';
                 document.getElementById('newPlanEmail').value = '';
+                document.getElementById('newPlanPhone').value = '';
                 document.getElementById('newPlanRecipient').value = '';
             }
         }
@@ -1420,6 +3101,7 @@
         // ============================================================
         async function createNewPlan() {
             const email = document.getElementById('newPlanEmail').value.trim();
+            const phone = document.getElementById('newPlanPhone').value.trim();
             const recipientName = document.getElementById('newPlanRecipient').value.trim() || 'Your Date';
             
             if (!email) {
@@ -1432,43 +3114,47 @@
             resultDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
             
             try {
-                const response = await fetch(`/api/create-plan?email=${encodeURIComponent(email)}&recipientName=${encodeURIComponent(recipientName)}`);
+                const response = await fetch('/api/create-plan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, phone, recipientName })
+                });
                 const data = await response.json();
                 
                 if (data.success) {
-                    const baseUrl = 'https://noir-date-planner.onrender.com';
                     resultDiv.innerHTML = `
                         ✅ Plan created successfully!<br>
-                        <strong>Plan Key:</strong> ${data.planKey}<br><br>
-                        <strong>📤 Send to Girl:</strong><br>
-                        <span style="font-size:12px;word-break:break-all;">${baseUrl}/?plan=${data.planKey}</span><br><br>
+                        <strong>Email status:</strong> ${data.emailAccepted ? '✅ Accepted by SendGrid' : '⚠️ Not accepted — check SendGrid sender settings and use the invitation link below.'}<br><br>
+                        <strong>Plan Key:</strong> ${escapeHtml(data.planKey)}<br><br>
+                        <strong>📤 Invitation link:</strong><br>
+                        <span style="font-size:12px;word-break:break-all;">${escapeHtml(data.link)}</span><br><br>
                         <strong>📊 Client Status:</strong><br>
-                        <span style="font-size:12px;word-break:break-all;">${baseUrl}/customer?plan=${data.planKey}</span><br><br>
-                        <button class="action-btn success" onclick="copyPlanLinks('${data.planKey}')" style="margin-top:8px;">
+                        <span style="font-size:12px;word-break:break-all;">${escapeHtml(data.customerLink)}</span><br><br>
+                        <button class="action-btn success" onclick="copyPlanLinks('${escapeHtml(data.planKey)}','${escapeHtml(data.inviteKey || data.planKey)}')" style="margin-top:8px;">
                             <i class="fas fa-copy"></i> Copy All Links
                         </button>
                     `;
                     loadData();
                     refreshTracker();
-                    showToast('✅ Plan created successfully!', 'success');
+                    showToast(data.emailAccepted ? '✅ SendGrid accepted the invitation email.' : '⚠️ Plan created, but SendGrid did not accept the email.', data.emailAccepted ? 'success' : 'error');
                 } else {
-                    resultDiv.innerHTML = '❌ Error: ' + (data.error || 'Unknown error');
+                    resultDiv.textContent = '❌ Error: ' + (data.error || 'Unknown error');
                 }
             } catch (error) {
-                resultDiv.innerHTML = '❌ Error: ' + error.message;
+                resultDiv.textContent = '❌ Error: ' + error.message;
             }
         }
 
         // ============================================================
         //  COPY PLAN LINKS
         // ============================================================
-        function copyPlanLinks(planKey) {
-            const baseUrl = 'https://noir-date-planner.onrender.com';
-            const inviteLink = `${baseUrl}/?plan=${planKey}`;
+        function copyPlanLinks(planKey, inviteKey = planKey) {
+            const baseUrl = window.location.origin;
+            const inviteLink = `${baseUrl}/?plan=${inviteKey}`;
             const customerLink = `${baseUrl}/customer?plan=${planKey}`;
             const adminLink = `${baseUrl}/admin`;
             
-            const message = `📤 NOIR Date Plan\n\n📤 Send this to the girl:\n${inviteLink}\n\n📊 Check her response:\n${customerLink}\n\n🔐 Admin Dashboard:\n${adminLink}`;
+            const message = `NOIR Date Plan\n\nInvitation:\n${inviteLink}\n\nPlan status:\n${customerLink}\n\nAdmin dashboard:\n${adminLink}`;
             
             navigator.clipboard.writeText(message).then(() => {
                 showToast('✅ All links copied to clipboard!', 'success');
@@ -1491,8 +3177,7 @@
 
             try {
                 const response = await fetch(`/api/admin/delete-plan/${key}`, {
-                    method: 'DELETE',
-                    headers: { 'x-admin-key': ADMIN_KEY }
+                    method: 'DELETE'
                 });
 
                 if (!response.ok) throw new Error('Delete failed');
@@ -1531,9 +3216,7 @@
             
             if (!planKey) {
                 try {
-                    const response = await fetch('/api/admin/plans', {
-                        headers: { 'x-admin-key': ADMIN_KEY }
-                    });
+                    const response = await fetch('/api/admin/plans');
                     const data = await response.json();
                     const plans = data.plans || [];
                     
@@ -1553,6 +3236,7 @@
                     }
                     
                     const viewed = plans.filter(p => p.page_viewed).length;
+                    const opens = plans.reduce((total, plan) => total + (Number(plan.visit_count) || 0), 0);
                     const yesCount = plans.filter(p => p.yes_clicked).length;
                     const vibes = plans.map(p => p.vibe).filter(v => v && v !== '—');
                     const uniqueVibes = [...new Set(vibes)];
@@ -1561,7 +3245,7 @@
                     const confirmed = plans.filter(p => p.date_confirmed).length;
                     
                     const pageEl = document.getElementById('trackPageViewed');
-                    pageEl.textContent = viewed > 0 ? `✅ ${viewed} viewed` : '⏳ 0 viewed';
+                    pageEl.textContent = viewed > 0 ? `✅ ${viewed} plans · ${opens} opens` : '⏳ 0 opens';
                     pageEl.className = viewed > 0 ? 'value done' : 'value pending';
                     
                     const yesEl = document.getElementById('trackYes');
@@ -1644,16 +3328,12 @@
         }
 
         // --- DASHBOARD DATA ---
-        const ADMIN_KEY = 'NOIR_ADMIN_2026';
-
         async function loadData() {
             const tbody = document.getElementById('plansBody');
             tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
 
             try {
-                const response = await fetch('/api/admin/plans', {
-                    headers: { 'x-admin-key': ADMIN_KEY }
-                });
+                const response = await fetch('/api/admin/plans');
 
                 if (!response.ok) throw new Error('Failed to load data');
                 const data = await response.json();
@@ -1680,30 +3360,32 @@
 
             tbody.innerHTML = plans.slice(0, 20).map(plan => {
                 let statusBadge = '';
-                if (plan.yes_clicked) {
-                    statusBadge = '<span class="status-badge status-yes"><i class="fas fa-heart"></i> YES!</span>';
+                if (plan.invite_disabled) {
+                    statusBadge = `<span class="status-badge status-pending"><i class="fas fa-pause"></i> Invite paused</span>`;
+                } else if (plan.yes_clicked) {
+                    statusBadge = `<span class="status-badge status-yes"><i class="fas fa-heart"></i> YES! · ${Number(plan.visit_count) || 0} opens</span>`;
                 } else if (plan.page_viewed) {
-                    statusBadge = '<span class="status-badge status-opened"><i class="fas fa-eye"></i> Opened</span>';
+                    statusBadge = `<span class="status-badge status-opened"><i class="fas fa-eye"></i> Opened · ${Number(plan.visit_count) || 0}</span>`;
                 } else {
                     statusBadge = '<span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span>';
                 }
                 const confirmedText = plan.date_confirmed ? '✅ Yes' : '⏳ Pending';
                 return `
                     <tr>
-                        <td style="font-size:12px;color:rgba(160,156,176,0.7);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${plan.user_email || 'Unknown'}</td>
-                        <td>${plan.recipient || 'Radhia'}</td>
+                        <td style="font-size:12px;color:rgba(160,156,176,0.7);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(plan.user_email || 'Unknown')}</td>
+                        <td>${escapeHtml(plan.recipient || 'Your Date')}</td>
                         <td>${statusBadge}</td>
-                        <td>${plan.vibe || '—'}</td>
-                        <td style="font-size:12px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${plan.place || '—'}</td>
+                        <td>${escapeHtml(plan.vibe || '—')}</td>
+                        <td style="font-size:12px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(plan.place || '—')}</td>
                         <td>${confirmedText}</td>
                         <td style="text-align:center;white-space:nowrap;">
-                            <button class="action-btn copy-btn" onclick="copyPlanLinks('${plan.plan_key}')" style="padding:4px 8px;font-size:10px;" title="Copy Links">
+                            <button class="action-btn copy-btn" onclick="copyPlanLinks('${escapeHtml(plan.plan_key)}','${escapeHtml(plan.invite_key || plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Copy Links">
                                 <i class="fas fa-copy"></i>
                             </button>
-                            <button class="action-btn" onclick="viewPlan('${plan.plan_key}')" style="padding:4px 8px;font-size:10px;" title="View Details">
+                            <button class="action-btn" onclick="viewPlan('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="View Details">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            <button class="action-btn danger" onclick="deletePlan('${plan.plan_key}')" style="padding:4px 8px;font-size:10px;" title="Delete">
+                            <button class="action-btn danger" onclick="deletePlan('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Delete">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </td>
@@ -1721,22 +3403,33 @@
             
             try {
                 const response = await fetch(`/api/status/${planKey}`);
+                if (!response.ok) throw new Error('Failed to load plan details');
                 const data = await response.json();
-                const baseUrl = 'https://noir-date-planner.onrender.com';
+                const baseUrl = window.location.origin;
+                const inviteLink = data.invite_disabled
+                    ? 'Paused pending a payment review'
+                    : `${baseUrl}/?plan=${encodeURIComponent(data.invite_key || planKey)}`;
                 content.innerHTML = `
-                    <p><strong>Recipient:</strong> ${data.recipient_name || 'Radhia'}</p>
+                    <p><strong>Recipient:</strong> ${escapeHtml(data.recipient_name || 'Your Date')}</p>
+                    <p><strong>Invitation Status:</strong> ${data.invite_disabled ? 'Paused — original results are preserved' : 'Active'}</p>
                     <p><strong>Page Viewed:</strong> ${data.page_viewed ? '✅ Yes' : '⏳ No'}</p>
+                    <p><strong>Invitation Opens:</strong> ${Number(data.visit_count) || 0}</p>
+                    <p><strong>Invitation Networks (30 days):</strong> ${Number(data.invite_network_count) || 0}</p>
+                    <p><strong>Client Status Link Opens:</strong> ${Number(data.status_link_view_count) || 0}</p>
+                    <p><strong>Status Link Networks (30 days):</strong> ${Number(data.status_network_count) || 0}</p>
+                    <p style="font-size:12px;color:rgba(160,156,176,0.7);">Network counts are approximate, not device IDs. Shared Wi-Fi, mobile networks, and VPNs can affect them.</p>
+                    <p><strong>Last Opened:</strong> ${data.viewed_at ? new Date(data.viewed_at).toLocaleString() : 'Not opened yet'}</p>
                     <p><strong>Said YES:</strong> ${data.yes_clicked ? '💛 Yes' : '⏳ No'}</p>
-                    <p><strong>Vibe:</strong> ${data.vibe_selected || '—'}</p>
-                    <p><strong>Place:</strong> ${data.place_selected || '—'}</p>
-                    <p><strong>Date Confirmed:</strong> ${data.date_confirmed || '—'}</p>
+                    <p><strong>Vibe:</strong> ${escapeHtml(data.vibe_selected || '—')}</p>
+                    <p><strong>Place:</strong> ${escapeHtml(data.place_selected || '—')}</p>
+                    <p><strong>Date Confirmed:</strong> ${escapeHtml(data.date_confirmed || '—')}</p>
                     <p><strong>Updated:</strong> ${data.updated_at ? new Date(data.updated_at).toLocaleString() : '—'}</p>
                     <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
-                    <p><strong>📤 Send to Girl:</strong><br>
-                    <span style="font-size:12px;word-break:break-all;color:#00f0ff;">${baseUrl}/?plan=${planKey}</span></p>
+                    <p><strong>📤 Invitation link:</strong><br>
+                    <span style="font-size:12px;word-break:break-all;color:#00f0ff;">${escapeHtml(inviteLink)}</span></p>
                     <p><strong>📊 Client Status:</strong><br>
                     <span style="font-size:12px;word-break:break-all;color:#00f0ff;">${baseUrl}/customer?plan=${planKey}</span></p>
-                    <button class="action-btn success" onclick="copyPlanLinks('${planKey}')" style="margin-top:10px;">
+                    <button class="action-btn success" onclick="copyPlanLinks('${escapeHtml(planKey)}','${escapeHtml(data.invite_key || planKey)}')" style="margin-top:10px;">
                         <i class="fas fa-copy"></i> Copy All Links
                     </button>
                 `;
@@ -1747,21 +3440,16 @@
 
         // --- EXPORT DATA ---
         function exportData() {
-            const table = document.querySelector('table');
-            const rows = table.querySelectorAll('tr');
-            let csv = 'Customer,Recipient,Status,Vibe,Place,Confirmed\n';
-            rows.forEach((row, index) => {
-                if (index === 0) return;
-                const cells = row.querySelectorAll('td');
-                if (cells.length > 0) {
-                    const rowData = [];
-                    cells.forEach(cell => {
-                        let text = cell.textContent.trim().replace(/,/g, '');
-                        rowData.push(text);
-                    });
-                    csv += rowData.join(',') + '\n';
-                }
-            });
+            const csvCell = value => {
+                const text = String(value).trim();
+                const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+                return `"${safeText.replace(/"/g, '""')}"`;
+            };
+            const headers = ['Customer', 'Recipient', 'Opened', 'Answer', 'Vibe', 'Place', 'Confirmed', 'Created'];
+            const rows = Array.from(document.querySelectorAll('#responsesBody tr'))
+                .map(row => Array.from(row.querySelectorAll('td')).map(cell => cell.textContent.trim()))
+                .filter(row => row.length === headers.length);
+            const csv = [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
             
             const blob = new Blob([csv], { type: 'text/csv' });
             const url = URL.createObjectURL(blob);
@@ -1772,37 +3460,108 @@
             URL.revokeObjectURL(url);
         }
 
+        async function loadReusePayments() {
+            const tbody = document.getElementById('reusePaymentsBody');
+            tbody.innerHTML = '<tr><td colspan="6" class="loading-text">Loading payment reviews...</td></tr>';
+            try {
+                const response = await fetch('/api/admin/reuse-payments');
+                if (!response.ok) throw new Error('Unable to load payment reviews');
+                const data = await response.json();
+                const payments = data.payments || [];
+                const payment = data.payment || {};
+                if (payments.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="loading-text">No pending payment reviews</td></tr>';
+                    return;
+                }
+                document.querySelector('#section-responses .table-section p').textContent =
+                    `Expected Fee: TSh ${Number(payment.amount) || 2000}. Check transaction code against your M-Pesa / Bank statement before approving.`;
+                tbody.innerHTML = payments.map(payment => {
+                    const methodLabels = {
+                        mpesa: '<span style="color:#22c55e;font-weight:600;font-size:11px;background:rgba(34,197,94,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(34,197,94,0.25);">📱 M-Pesa</span>',
+                        crdb: '<span style="color:#38bdf8;font-weight:600;font-size:11px;background:rgba(56,189,248,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(56,189,248,0.25);">🏦 CRDB</span>',
+                        nmb: '<span style="color:#fbbf24;font-weight:600;font-size:11px;background:rgba(251,191,36,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(251,191,36,0.25);">🏛️ NMB</span>',
+                        selcom: '<span style="color:#c084fc;font-weight:600;font-size:11px;background:rgba(192,132,252,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(192,132,252,0.25);">⚡ Selcom</span>'
+                    };
+                    const badge = methodLabels[payment.payment_method] || `<span style="font-size:11px;">${escapeHtml(payment.payment_method || 'M-Pesa')}</span>`;
+                    const refCode = payment.transaction_reference ? escapeHtml(payment.transaction_reference) : '';
+                    const refDisplay = refCode ? `
+                        <div style="margin-top:4px;display:flex;align-items:center;gap:4px;">
+                            <code style="background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;color:#eecf8f;font-family:'JetBrains Mono',monospace;font-size:12px;">${refCode}</code>
+                            <button class="action-btn" type="button" style="padding:2px 5px;font-size:10px;cursor:pointer;" onclick="navigator.clipboard.writeText('${refCode}');showToast('Reference copied!','success')">📋</button>
+                        </div>
+                    ` : '<span style="color:#888;font-size:11px;">—</span>';
+
+                    return `
+                        <tr>
+                            <td>${escapeHtml(payment.customer_email || 'Unknown')}</td>
+                            <td>${escapeHtml(payment.recipient_name || 'Your Date')}</td>
+                            <td>${badge}${refDisplay}</td>
+                            <td>${payment.created_at ? new Date(payment.created_at).toLocaleString() : '—'}</td>
+                            <td><a href="/api/admin/reuse-payments/${Number(payment.id)}/screenshot" target="_blank" rel="noopener" style="color:#00f0ff;text-decoration:underline;">View proof</a></td>
+                            <td style="white-space:nowrap;">
+                                <button class="action-btn success" onclick="reviewReusePayment(${Number(payment.id)}, 'approve')">Approve</button>
+                                <button class="action-btn danger" onclick="reviewReusePayment(${Number(payment.id)}, 'reject')">Reject</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Payment review loading error:', error);
+                tbody.innerHTML = '<tr><td colspan="6" class="loading-text">Error loading payment reviews</td></tr>';
+            }
+        }
+
+        async function reviewReusePayment(paymentId, decision) {
+            if (decision === 'approve' && !confirm('Verify this transfer in your mobile-money account before approving. A replacement invitation link will be issued.')) return;
+            if (decision === 'reject' && !confirm('Reject this payment screenshot? The customer can submit another screenshot.')) return;
+            try {
+                const response = await fetch(`/api/admin/reuse-payments/${paymentId}/${decision}`, { method: 'POST' });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Unable to review payment');
+                if (decision === 'approve' && data.inviteLink && !data.emailAccepted) {
+                    window.prompt('Payment approved. Copy the replacement invitation link:', data.inviteLink);
+                } else {
+                    showToast(decision === 'approve' ? 'Payment approved and replacement link emailed.' : 'Payment rejected; screenshot removed.', 'success');
+                }
+                loadReusePayments();
+                loadData();
+                loadResponses();
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
         // --- LOAD RESPONSES ---
         async function loadResponses() {
             const tbody = document.getElementById('responsesBody');
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
             
             try {
-                const response = await fetch('/api/admin/plans', {
-                    headers: { 'x-admin-key': ADMIN_KEY }
-                });
+                const response = await fetch('/api/admin/plans');
                 const data = await response.json();
                 const plans = data.plans || [];
                 
                 if (plans.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);">No responses yet</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);">No responses yet</td></tr>';
                     return;
                 }
                 
                 tbody.innerHTML = plans.map(plan => `
                     <tr>
-                        <td style="font-size:12px;color:rgba(160,156,176,0.7);">${plan.user_email || 'Unknown'}</td>
-                        <td>${plan.recipient || 'Radhia'}</td>
-                        <td>${plan.page_viewed ? '✅' : '⏳'}</td>
+                        <td style="font-size:12px;color:rgba(160,156,176,0.7);">${escapeHtml(plan.user_email || 'Unknown')}</td>
+                        <td>${escapeHtml(plan.recipient || 'Your Date')}</td>
+                        <td>${Number(plan.visit_count) || 0} ${Number(plan.visit_count) === 1 ? 'open' : 'opens'}</td>
+                        <td>${Number(plan.status_link_view_count) || 0} ${Number(plan.status_link_view_count) === 1 ? 'open' : 'opens'}</td>
+                        <td>${Number(plan.invite_network_count) || 0}</td>
                         <td>${plan.yes_clicked ? '💛' : '⏳'}</td>
-                        <td>${plan.vibe || '—'}</td>
-                        <td style="font-size:12px;">${plan.place || '—'}</td>
+                        <td>${escapeHtml(plan.vibe || '—')}</td>
+                        <td style="font-size:12px;">${escapeHtml(plan.place || '—')}</td>
                         <td>${plan.date_confirmed ? '✅' : '⏳'}</td>
                         <td style="font-size:11px;color:rgba(106,90,106,0.6);">${plan.created_at ? new Date(plan.created_at).toLocaleDateString() : '—'}</td>
                     </tr>
                 `).join('');
             } catch (error) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:rgba(232,130,159,0.6);">❌ Error loading</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(232,130,159,0.6);">❌ Error loading</td></tr>`;
             }
         }
 
@@ -1812,9 +3571,7 @@
             tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
             
             try {
-                const response = await fetch('/api/admin/plans', {
-                    headers: { 'x-admin-key': ADMIN_KEY }
-                });
+                const response = await fetch('/api/admin/plans');
                 const data = await response.json();
                 const plans = data.plans || [];
                 
@@ -1841,7 +3598,7 @@
                 
                 tbody.innerHTML = customerArray.map(c => `
                     <tr>
-                        <td style="color:rgba(160,156,176,0.7);">${c.email}</td>
+                        <td style="color:rgba(160,156,176,0.7);">${escapeHtml(c.email)}</td>
                         <td>${c.plans}</td>
                         <td>${c.yes}</td>
                         <td style="font-size:11px;color:rgba(106,90,106,0.6);">${c.joined ? new Date(c.joined).toLocaleDateString() : '—'}</td>
@@ -1855,9 +3612,7 @@
         // --- LOAD ANALYTICS ---
         async function loadAnalytics() {
             try {
-                const response = await fetch('/api/admin/plans', {
-                    headers: { 'x-admin-key': ADMIN_KEY }
-                });
+                const response = await fetch('/api/admin/plans');
                 const data = await response.json();
                 const plans = data.plans || [];
                 
@@ -1892,7 +3647,8 @@
         // --- RESET ALL DATA ---
         async function resetAll() {
             try {
-                await fetch('/api/reset/default', { method: 'POST' });
+                const response = await fetch('/api/admin/reset', { method: 'POST' });
+                if (!response.ok) throw new Error('Unable to reset plan data');
                 showToast('✅ All data has been reset!', 'success');
                 loadData();
                 loadResponses();
@@ -1907,13 +3663,35 @@
         //  INITIALIZE
         // ============================================================
         showSection('dashboard');
-        loadData();
+        async function initializeAdmin() {
+            if (window.location.protocol === 'file:') {
+                const errorEl = document.getElementById('adminLoginError');
+                errorEl.textContent = 'Start the app with start.bat, then open http://localhost:3001/admin.';
+                errorEl.classList.add('show');
+                document.getElementById('loginOverlay').classList.add('show');
+                return;
+            }
 
-        // Auto-refresh every 15 seconds
-        setInterval(() => {
-            loadData();
-            refreshTracker();
-        }, 15000);
+            try {
+                const response = await fetch('/api/admin/session');
+                if (!response.ok) {
+                    document.getElementById('loginOverlay').classList.add('show');
+                    return;
+                }
+                const session = await response.json();
+                setAdminAccount(session.email);
+                document.getElementById('loginOverlay').classList.remove('show');
+                loadData();
+                setInterval(() => {
+                    loadData();
+                    refreshTracker();
+                }, 15000);
+            } catch (error) {
+                document.getElementById('loginOverlay').classList.add('show');
+                showToast('Unable to verify the admin session. Check your connection and sign in again.', 'error');
+            }
+        }
+        initializeAdmin();
     </script>
 </body>
 </html>

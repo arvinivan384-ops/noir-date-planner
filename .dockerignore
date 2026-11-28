@@ -1,0 +1,10 @@
+.git
+.vscode
+node_modules
+tests
+backups
+.env
+.env.*
+database.sqlite
+npm-debug.log*
+*.log
