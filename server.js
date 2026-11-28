@@ -100,6 +100,18 @@ function requireAdmin(req, res, next) {
 app.use('/api/admin', verifyAdminOrigin);
 
 // ============================================================
+//  SENDGRID SETUP & SANITIZATION
+// ============================================================
+const sendgridKey = (process.env.SENDGRID_API_KEY || '').trim();
+
+if (!sendgridKey) {
+    console.error('⚠️ WARNING: SENDGRID_API_KEY is not set in environment variables!');
+} else {
+    sgMail.setApiKey(sendgridKey);
+    console.log(`🔑 SendGrid API Key initialized (Prefix: ${sendgridKey.substring(0, 5)}...)`);
+}
+
+// ============================================================
 //  DATABASE CONNECTION
 // ============================================================
 const databasePath = path.resolve(__dirname, process.env.DATABASE_PATH || 'database.sqlite');
@@ -219,10 +231,11 @@ async function disableInvitationIfReused(planKey, req) {
 }
 
 // ============================================================
-//  CREATE TABLES
+//  CREATE TABLES & INITIAL DATA
 // ============================================================
 async function createTables() {
     try {
+        // 1. Create Users Table
         await pool.query(`
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -237,6 +250,7 @@ async function createTables() {
             await pool.query('ALTER TABLE users DROP COLUMN password');
         }
 
+        // 2. Create Date Plans Table
         await pool.query(`
             CREATE TABLE IF NOT EXISTS date_plans (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -297,6 +311,27 @@ async function createTables() {
             )
         `);
 
+        // 4. CREATE PLAN VIEWS TABLE (NEW - For Multi-Visitor Tracking)
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS plan_views (
+                id SERIAL PRIMARY KEY,
+                plan_id INTEGER REFERENCES date_plans(id) ON DELETE CASCADE,
+                viewer_ip VARCHAR(100),
+                user_agent TEXT,
+                device_type VARCHAR(50),
+                is_original_recipient BOOLEAN DEFAULT FALSE,
+                viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+
+        // 5. Create Indexes
+        await pool.query(`CREATE INDEX IF NOT EXISTS idx_date_plans_plan_key ON date_plans(plan_key)`);
+        await pool.query(`CREATE INDEX IF NOT EXISTS idx_date_plans_user_id ON date_plans(user_id)`);
+        await pool.query(`CREATE INDEX IF NOT EXISTS idx_tracking_log_plan_key ON tracking_log(plan_key)`);
+        await pool.query(`CREATE INDEX IF NOT EXISTS idx_plan_views_plan_id ON plan_views(plan_id)`);
+        await pool.query(`CREATE INDEX IF NOT EXISTS idx_plan_views_viewed_at ON plan_views(viewed_at)`);
+
+        // 6. Create Quotes Table
         await pool.query(`
             CREATE INDEX IF NOT EXISTS idx_tracking_log_plan_key ON tracking_log(plan_key)
         `);
@@ -477,7 +512,7 @@ async function createTables() {
             for (const [quote, author] of quotes) {
                 await pool.query('INSERT INTO love_quotes (quote, author) VALUES ($1, $2)', [quote, author]);
             }
-            console.log('✅ 100+ love quotes added');
+            console.log('✅ Default love quotes initialized');
         }
 
         const valentineQuotes = [
@@ -531,7 +566,7 @@ async function createTables() {
 }
 
 // ============================================================
-//  EMAIL NOTIFICATIONS - SENDGRID (FIXED!)
+//  EMAIL HELPER (SENDGRID)
 // ============================================================
 
 if (process.env.SENDGRID_API_KEY) {
@@ -713,8 +748,10 @@ async function getClientPhone(planKey) {
 }
 
 // ============================================================
-//  API: LOVE QUOTES
+//  API ROUTES
 // ============================================================
+
+// Get Random Quote
 app.get('/api/quote/random', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM love_quotes ORDER BY RANDOM() LIMIT 1');
@@ -730,7 +767,65 @@ app.get('/api/quote/random', async (req, res) => {
 });
 
 // ============================================================
-//  API: CREATE PLAN - SPEED OPTIMIZED!
+//  NEW: TRACK EACH VISIT WHEN A PLAN IS OPENED
+//  ============================================================
+app.get('/api/plan/:planKey', async (req, res) => {
+    const planKey = req.params.planKey;
+
+    // Capture IP (works on Render)
+    const viewerIp = req.headers['x-forwarded-for'] 
+        ? req.headers['x-forwarded-for'].split(',')[0].trim() 
+        : req.socket.remoteAddress;
+
+    const userAgent = req.headers['user-agent'] || '';
+
+    // Device classification
+    let deviceType = 'Desktop';
+    if (/mobile/i.test(userAgent)) deviceType = 'Mobile';
+    if (/tablet|ipad/i.test(userAgent)) deviceType = 'Tablet';
+
+    // Flag if ?ref=recipient is present in the URL
+    const isOriginal = req.query.ref === 'recipient';
+
+    try {
+        // Fetch plan
+        const planResult = await pool.query('SELECT id, * FROM date_plans WHERE plan_key = $1', [planKey]);
+        if (planResult.rows.length === 0) {
+            return res.status(404).json({ error: 'Plan not found' });
+        }
+
+        const plan = planResult.rows[0];
+
+        // Record the view hit
+        await pool.query(
+            `INSERT INTO plan_views (plan_id, viewer_ip, user_agent, device_type, is_original_recipient)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [plan.id, viewerIp, userAgent, deviceType, isOriginal]
+        );
+
+        // Also update page_viewed in date_plans if not already viewed
+        if (!plan.page_viewed) {
+            await pool.query(
+                'UPDATE date_plans SET page_viewed = TRUE, viewed_at = NOW() WHERE id = $1',
+                [plan.id]
+            );
+        }
+
+        res.json({
+            success: true,
+            plan: {
+                recipient_name: plan.recipient_name,
+                page_viewed: true,
+                viewer_ip: viewerIp,
+                device_type: deviceType
+            }
+        });
+    } catch (err) {
+        console.error('Error tracking view:', err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 // ============================================================
 async function createPlan(req, res) {
     const input = req.method === 'GET' ? req.query : req.body || {};
@@ -1214,9 +1309,7 @@ app.get('/api/customer/status/:planKey', customerStatusLimiter, async (req, res)
             WHERE plan_key = $1
         `, [planKey]);
 
-        if (result.rows.length === 0) {
-            return res.status(404).json({ error: 'Plan not found' });
-        }
+        if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
 
         await pool.query(
             'INSERT INTO tracking_log (plan_key, step, data) VALUES ($1, $2, $3)',
@@ -1469,7 +1562,7 @@ app.post('/api/admin/reuse-payments/:paymentId/reject', requireAdmin, async (req
 });
 
 // ============================================================
-//  ROUTES
+//  HTML PAGE ROUTES
 // ============================================================
 app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'Admin.html'));
