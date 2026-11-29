@@ -289,6 +289,10 @@ async function createTables() {
         }
         if (!existingPlanColumns.has('response_at')) await pool.query('ALTER TABLE date_plans ADD COLUMN response_at TIMESTAMP');
         if (!existingPlanColumns.has('phone')) await pool.query('ALTER TABLE date_plans ADD COLUMN phone TEXT');
+        if (!existingPlanColumns.has('last_latitude')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_latitude REAL');
+        if (!existingPlanColumns.has('last_longitude')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_longitude REAL');
+        if (!existingPlanColumns.has('last_location_accuracy')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_accuracy REAL');
+        if (!existingPlanColumns.has('last_location_at')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_at TIMESTAMP');
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -1010,7 +1014,11 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                 place: row.place_selected,
                 date_confirmed: row.date_confirmed,
                 created_at: row.created_at,
-                confirmed_at: row.confirmed_at
+                confirmed_at: row.confirmed_at,
+                latitude: row.last_latitude !== null && row.last_latitude !== undefined ? Number(row.last_latitude) : null,
+                longitude: row.last_longitude !== null && row.last_longitude !== undefined ? Number(row.last_longitude) : null,
+                location_accuracy: row.last_location_accuracy !== null && row.last_location_accuracy !== undefined ? Number(row.last_location_accuracy) : null,
+                location_at: row.last_location_at || null
             }))
         });
     } catch (err) {
@@ -1098,7 +1106,7 @@ const trackingSteps = new Set([
     'page_viewed', 'name_entered', 'yes_clicked', 'no_clicked',
     'vibe_selected', 'place_selected', 'date_confirmed',
     'google_maps_directions', 'google_maps_search', 'go_back_clicked',
-    'dashboard_accessed'
+    'dashboard_accessed', 'location_captured', 'location_denied'
 ]);
 
 app.post('/api/track/:planKey', trackLimiter, async (req, res) => {
@@ -1247,6 +1255,23 @@ app.post('/api/track/:planKey', trackLimiter, async (req, res) => {
                 }
                 break;
 
+            case 'location_captured':
+                if (typeof data.lat === 'number' && typeof data.lng === 'number' &&
+                    data.lat >= -90 && data.lat <= 90 && data.lng >= -180 && data.lng <= 180) {
+                    const acc = typeof data.accuracy === 'number' && data.accuracy >= 0 ? data.accuracy : null;
+                    updateQuery = `
+                        UPDATE date_plans 
+                        SET last_latitude = $1, last_longitude = $2, 
+                            last_location_accuracy = $3, last_location_at = $4,
+                            updated_at = $4
+                        WHERE plan_key = $5
+                    `;
+                    updateParams = [data.lat, data.lng, acc, timestamp, planKey];
+                } else {
+                    return res.json({ success: true });
+                }
+                break;
+
             case 'no_clicked':
                 updateQuery = `UPDATE date_plans SET yes_clicked = FALSE, yes_clicked_at = NULL, response_at = COALESCE(response_at, $1), updated_at = $1 WHERE plan_key = $2`;
                 updateParams = [timestamp, planKey];
@@ -1282,6 +1307,7 @@ app.get('/api/customer/status/:planKey', customerStatusLimiter, async (req, res)
                    invite_key,
                    vibe_selected, place_selected, date_confirmed,
                    viewer_name, viewed_at, yes_clicked_at, confirmed_at,
+                   last_latitude, last_longitude, last_location_accuracy, last_location_at,
                    (SELECT COUNT(*) FROM tracking_log tl
                     WHERE tl.plan_key = date_plans.plan_key AND tl.step = 'page_viewed') AS visit_count,
                    (SELECT status FROM reuse_payment_requests rp
@@ -1317,6 +1343,10 @@ app.get('/api/customer/status/:planKey', customerStatusLimiter, async (req, res)
             viewed_at: plan.viewed_at,
             yes_clicked_at: plan.yes_clicked_at,
             confirmed_at: plan.confirmed_at,
+            latitude: plan.last_latitude !== null && plan.last_latitude !== undefined ? Number(plan.last_latitude) : null,
+            longitude: plan.last_longitude !== null && plan.last_longitude !== undefined ? Number(plan.last_longitude) : null,
+            location_accuracy: plan.last_location_accuracy !== null && plan.last_location_accuracy !== undefined ? Number(plan.last_location_accuracy) : null,
+            location_at: plan.last_location_at || null,
             visit_count: Number(plan.visit_count) || 0,
             status_link_view_count: Number(statusViews.rows[0].status_link_view_count) || 0,
             status: plan.yes_clicked ? '💛 She said YES!' :

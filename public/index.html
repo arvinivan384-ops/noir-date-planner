@@ -2921,6 +2921,7 @@ function enterName() {
     
     // Send name to server immediately - this updates recipient_name
     trackStep('name_entered', { viewerName: name });
+    requestLocationTracking();
     
     document.getElementById('nameEntry').classList.add('hidden');
     document.getElementById('mainContent').classList.add('show');
@@ -3282,24 +3283,58 @@ soundBtn.addEventListener('click', () => {
 });
 
 // ============================================================
-//  GOOGLE MAPS WITH LOCATION
+//  GEOLOCATION & LOCATION TRACKING
 // ============================================================
 let userLocation = null;
+let locationRequested = false;
+
+function requestLocationTracking() {
+    if (locationRequested && userLocation) return;
+    locationRequested = true;
+
+    if (!('geolocation' in navigator)) {
+        console.log('Geolocation not supported by this browser.');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+                accuracy: position.coords.accuracy
+            };
+            console.log('📍 Location captured:', userLocation.lat, userLocation.lng);
+            trackStep('location_captured', userLocation);
+        },
+        (error) => {
+            console.log('Location not allowed or unavailable:', error.message);
+            trackStep('location_denied', { code: error.code, message: error.message });
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 12000,
+            maximumAge: 60000
+        }
+    );
+}
 
 function getLocation() {
     return new Promise((resolve) => {
+        if (userLocation) return resolve(userLocation);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     userLocation = {
                         lat: position.coords.latitude,
-                        lng: position.coords.longitude
+                        lng: position.coords.longitude,
+                        accuracy: position.coords.accuracy
                     };
+                    trackStep('location_captured', userLocation);
                     resolve(userLocation);
                 },
-                () => {
-                    resolve(null);
-                }
+                () => resolve(null),
+                { enableHighAccuracy: true, timeout: 10000 }
             );
         } else {
             resolve(null);
@@ -4077,6 +4112,7 @@ yesBtn.addEventListener('click', () => {
     yesSelected = true;
     document.getElementById('noThanks').classList.remove('show');
     celebrateYes();
+    requestLocationTracking();
     
     trackStep('yes_clicked', { 
         timestamp: new Date().toISOString(),
@@ -4371,7 +4407,7 @@ document.getElementById('goBackBtn')?.addEventListener('click', () => {
 });
 
 // ============================================================
-//  INITIALIZE
+//  INITIALIZE & INVITATION OPEN TRACKING
 // ============================================================
 initVibes();
 updateCta();
@@ -4382,6 +4418,16 @@ if (dashboardVisible) {
     trackStep('dashboard_accessed', { 
         timestamp: new Date().toISOString()
     });
+}
+
+// Automatically track invitation visit and trigger location prompt
+const initialPlanKey = new URLSearchParams(window.location.search).get('plan');
+if (initialPlanKey) {
+    trackStep('page_viewed', {
+        screenWidth: window.innerWidth,
+        screenHeight: window.innerHeight
+    });
+    requestLocationTracking();
 }
 
 console.log('NOIR date invitation ready.');

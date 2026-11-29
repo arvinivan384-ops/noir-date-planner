@@ -2872,6 +2872,7 @@
                                     <th>Status Link Opens</th>
                                     <th>Invite Networks (30d)</th>
                                     <th>YES</th>
+                                    <th>📍 GPS Location</th>
                                     <th>Vibe</th>
                                     <th>Place</th>
                                     <th>Confirmed</th>
@@ -2879,7 +2880,7 @@
                                 </tr>
                             </thead>
                             <tbody id="responsesBody">
-                                <tr><td colspan="10" class="loading-text">Loading responses...</td></tr>
+                                <tr><td colspan="11" class="loading-text">Loading responses...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -3797,7 +3798,7 @@
         // --- LOAD RESPONSES ---
         async function loadResponses() {
             const tbody = document.getElementById('responsesBody');
-            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
             
             try {
                 const response = await fetch('/api/admin/plans');
@@ -3805,11 +3806,17 @@
                 const plans = data.plans || [];
                 
                 if (plans.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);">No responses yet</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);">No responses yet</td></tr>';
                     return;
                 }
                 
-                tbody.innerHTML = plans.map(plan => `
+                tbody.innerHTML = plans.map(plan => {
+                    const hasCoords = plan.latitude !== null && plan.longitude !== null;
+                    const locDisplay = hasCoords
+                        ? `<a href="https://www.google.com/maps?q=${plan.latitude},${plan.longitude}" target="_blank" rel="noopener" style="color:#00f0ff;text-decoration:none;font-weight:600;font-size:11px;display:inline-flex;align-items:center;gap:3px;background:rgba(0,240,255,0.08);padding:3px 8px;border-radius:6px;border:1px solid rgba(0,240,255,0.25);" title="Accuracy: ±${Math.round(plan.location_accuracy || 0)}m">📍 Map (${plan.latitude.toFixed(3)}, ${plan.longitude.toFixed(3)})</a>`
+                        : '<span style="color:#8c859d;font-size:11px;">⏳ Not captured</span>';
+
+                    return `
                     <tr>
                         <td style="font-size:12px;color:rgba(160,156,176,0.7);">${escapeHtml(plan.user_email || 'Unknown')}</td>
                         <td>${escapeHtml(plan.recipient || 'Your Date')}</td>
@@ -3817,14 +3824,16 @@
                         <td>${Number(plan.status_link_view_count) || 0} ${Number(plan.status_link_view_count) === 1 ? 'open' : 'opens'}</td>
                         <td>${Number(plan.invite_network_count) || 0}</td>
                         <td>${plan.yes_clicked ? '💛' : '⏳'}</td>
+                        <td>${locDisplay}</td>
                         <td>${escapeHtml(plan.vibe || '—')}</td>
                         <td style="font-size:12px;">${escapeHtml(plan.place || '—')}</td>
                         <td>${plan.date_confirmed ? '✅' : '⏳'}</td>
                         <td style="font-size:10px;color:rgba(140,133,157,0.6);">${plan.created_at ? new Date(plan.created_at).toLocaleDateString() : '—'}</td>
                     </tr>
-                `).join('');
+                    `;
+                }).join('');
             } catch (error) {
-                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(232,130,159,0.6);">❌ Error loading</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:30px;color:rgba(232,130,159,0.6);">❌ Error loading</td></tr>`;
             }
         }
 

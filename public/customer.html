@@ -216,6 +216,10 @@
                 <span class="detail-label">📅 Date Confirmed</span>
                 <span class="detail-value" id="dateConfirmed">⏳</span>
             </div>
+            <div class="detail-row" id="locationRow" style="display:none;">
+                <span class="detail-label">📍 Location</span>
+                <span class="detail-value" id="locationValue">—</span>
+            </div>
         </div>
 
         <div class="status-card" id="reusePaymentPanel" style="display:none;text-align:left;">
@@ -394,6 +398,17 @@
         document.getElementById('vibeChosen').textContent = data.vibe_selected || '—';
         document.getElementById('placeChosen').textContent = data.place_selected || '—';
         document.getElementById('dateConfirmed').textContent = data.date_confirmed || '⏳ Not yet';
+
+        if (data.latitude !== null && data.latitude !== undefined && data.longitude !== null && data.longitude !== undefined) {
+            document.getElementById('locationRow').style.display = 'flex';
+            document.getElementById('locationValue').innerHTML = `
+                <a href="https://www.google.com/maps?q=${data.latitude},${data.longitude}" target="_blank" rel="noopener" style="color:#eecf8f;text-decoration:underline;font-weight:600;">
+                    📍 Google Maps (${Number(data.latitude).toFixed(3)}, ${Number(data.longitude).toFixed(3)})
+                </a>
+            `;
+        } else {
+            document.getElementById('locationRow').style.display = 'none';
+        }
 
         // Update status icon and text
         const icon = document.getElementById('statusIcon');
