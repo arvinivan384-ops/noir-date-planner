@@ -72,8 +72,9 @@ function getAdminSession(req) {
 }
 
 function setAdminSessionCookie(req, res, value, maxAge) {
-    const secure = req.secure ? '; Secure' : '';
-    res.set('Set-Cookie', `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(value)}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${maxAge}${secure}`);
+    const isHttps = req.secure || req.get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production';
+    const secure = isHttps ? '; Secure' : '';
+    res.set('Set-Cookie', `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(value)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`);
 }
 
 function verifyAdminOrigin(req, res, next) {

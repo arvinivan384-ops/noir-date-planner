@@ -3450,6 +3450,9 @@
                 activeItem.querySelector('a').setAttribute('aria-current', 'page');
             }
             
+            if (section === 'dashboard') {
+                loadData(false);
+            }
             if (section === 'responses') {
                 loadResponses();
                 loadReusePayments();
@@ -3856,22 +3859,44 @@
             applyZoom(0.90);
         }
 
+        let cachedPlansList = [];
+        try {
+            const saved = localStorage.getItem('noir_cached_plans');
+            if (saved) {
+                cachedPlansList = JSON.parse(saved);
+            }
+        } catch (e) {}
+
         // --- DASHBOARD DATA ---
-        async function loadData() {
+        async function loadData(showSpinner = true) {
             const tbody = document.getElementById('plansBody');
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(140,133,157,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+            const hasExisting = cachedPlansList && cachedPlansList.length > 0;
+            if (showSpinner && !hasExisting) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(140,133,157,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+            }
 
             try {
                 const response = await fetch('/api/admin/plans');
 
-                if (!response.ok) throw new Error('Failed to load data');
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        document.getElementById('loginOverlay').classList.add('show');
+                    }
+                    throw new Error('Failed to load data (HTTP ' + response.status + ')');
+                }
                 const data = await response.json();
+                cachedPlansList = data.plans || [];
+                try {
+                    localStorage.setItem('noir_cached_plans', JSON.stringify(cachedPlansList));
+                } catch(e){}
                 renderData(data);
                 refreshTracker();
                 loadAnalyticsPlansList();
             } catch (error) {
                 console.error('Error loading data:', error);
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(232,130,159,0.6);">❌ ${error.message}</td></tr>`;
+                if (!hasExisting) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(232,130,159,0.6);">❌ ${error.message}</td></tr>`;
+                }
             }
         }
 
@@ -4229,6 +4254,10 @@
 
         // INITIALIZE
         showSection('dashboard');
+        if (cachedPlansList && cachedPlansList.length > 0) {
+            renderData({ plans: cachedPlansList });
+        }
+
         async function initializeAdmin() {
             if (window.location.protocol === 'file:') {
                 const errorEl = document.getElementById('adminLoginError');
@@ -4247,16 +4276,30 @@
                 const session = await response.json();
                 setAdminAccount(session.email);
                 document.getElementById('loginOverlay').classList.remove('show');
-                loadData();
+                loadData(false);
                 setInterval(() => {
-                    loadData();
-                    refreshTracker();
+                    if (document.visibilityState === 'visible') {
+                        loadData(false);
+                        refreshTracker();
+                    }
                 }, 15000);
             } catch (error) {
                 document.getElementById('loginOverlay').classList.add('show');
                 showToast('Unable to verify the admin session. Check your connection and sign in again.', 'error');
             }
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                loadData(false);
+                refreshTracker();
+            }
+        });
+        window.addEventListener('focus', () => {
+            loadData(false);
+            refreshTracker();
+        });
+
         initializeAdmin();
     </script>
 </body>
