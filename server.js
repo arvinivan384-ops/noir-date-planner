@@ -297,6 +297,7 @@ async function createTables() {
         if (!existingPlanColumns.has('last_location_at')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_at TIMESTAMP');
         if (!existingPlanColumns.has('custom_note')) await pool.query('ALTER TABLE date_plans ADD COLUMN custom_note TEXT');
         if (!existingPlanColumns.has('music_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN music_theme TEXT DEFAULT 'golden_noir'");
+        if (!existingPlanColumns.has('sender_name')) await pool.query('ALTER TABLE date_plans ADD COLUMN sender_name TEXT');
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -955,6 +956,7 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         const recipientName = typeof input.recipientName === 'string' && input.recipientName.trim()
             ? input.recipientName.trim().slice(0, 100)
             : 'Your Date';
+        const senderName = typeof input.senderName === 'string' ? input.senderName.trim().slice(0, 100) : '';
         const customNote = typeof input.customNote === 'string' ? input.customNote.trim().slice(0, 500) : '';
         const musicTheme = typeof input.musicTheme === 'string' && ['golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
             ? input.musicTheme.trim()
@@ -996,9 +998,9 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         }
 
         await pool.query(
-            `INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, custom_note, music_theme) 
-             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-            [planKey, planKey, userId, phone, recipientName, customNote || null, musicTheme]
+            `INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, sender_name, custom_note, music_theme) 
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme]
         );
 
         // Record the TSh 1,000 payment transaction
@@ -1103,7 +1105,7 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
     try {
         const inviteKey = req.params.inviteKey;
         const result = await pool.query(
-            'SELECT recipient_name, custom_note, music_theme FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            'SELECT recipient_name, sender_name, custom_note, music_theme FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
             [inviteKey]
         );
         if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });

@@ -6,7 +6,7 @@
   <meta name="description" content="Create a personalized luxury date invitation for someone special. Only TSh 1,000." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NOIR Date Studio" />
-  <meta property="og:title" content="Create a Date Invitation · NOIR" />
+  <meta property="og:title" content="Create an Unforgettable Date Invitation · NOIR" />
   <meta property="og:description" content="Plan a date with someone special. Personalize music, choices, and track her response live." />
   <meta property="og:image" content="https://noirdate.live/background1.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -28,11 +28,11 @@
       color: #ffffff;
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow-x: hidden;
-      padding: 24px 16px 40px;
+      padding: 24px 16px 48px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       position: relative;
     }
 
@@ -48,26 +48,26 @@
       position: absolute;
       inset: 0;
       background: url('/background1.jpg') center/cover no-repeat;
-      filter: brightness(0.28) blur(3px);
+      filter: brightness(0.24) blur(4px);
     }
     .bg-overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 20%, rgba(38, 27, 48, 0.7), rgba(11, 7, 18, 0.95) 80%);
+      background: radial-gradient(circle at 50% 15%, rgba(42, 28, 54, 0.75), rgba(11, 7, 18, 0.96) 80%);
     }
 
     .container {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
     }
 
     /* Brand Header */
     .brand-header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
     .brand-logo {
       font-size: 11px;
@@ -84,12 +84,14 @@
       font-weight: 500;
       color: #fff;
       line-height: 1.25;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .brand-subtitle {
-      font-size: 13px;
-      color: #a09cb0;
-      line-height: 1.4;
+      font-size: 14px;
+      color: #b3aebf;
+      line-height: 1.5;
+      max-width: 460px;
+      margin: 0 auto 12px;
     }
     .price-pill {
       display: inline-flex;
@@ -98,26 +100,156 @@
       background: rgba(238, 207, 143, 0.12);
       border: 1px solid rgba(238, 207, 143, 0.35);
       border-radius: 20px;
-      padding: 4px 12px;
+      padding: 5px 14px;
       font-size: 12px;
       color: #f1d59d;
       font-weight: 600;
-      margin-top: 8px;
     }
 
-    /* Main Card */
+    /* Main Card Container */
     .card {
-      background: linear-gradient(150deg, rgba(48, 32, 52, 0.85) 0%, rgba(29, 20, 36, 0.9) 100%);
+      background: linear-gradient(150deg, rgba(48, 32, 54, 0.9) 0%, rgba(27, 18, 34, 0.95) 100%);
       border: 1px solid rgba(238, 207, 143, 0.28);
       border-radius: 24px;
-      padding: 28px 24px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 30px 80px -25px rgba(0, 0, 0, 0.9), 0 0 40px rgba(232, 130, 159, 0.08);
+      padding: 28px 22px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 30px 80px -25px rgba(0, 0, 0, 0.9), 0 0 45px rgba(232, 130, 159, 0.08);
+      margin-bottom: 20px;
     }
 
+    /* Progress Stepper */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7b748a;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .step-dot.active {
+      color: #eecf8f;
+    }
+    .step-dot.done {
+      color: #4cd964;
+    }
+    .step-bullet {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: inherit;
+    }
+    .step-dot.active .step-bullet {
+      background: #eecf8f;
+      color: #1a0f18;
+      border-color: #eecf8f;
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(238, 207, 143, 0.5);
+    }
+    .step-dot.done .step-bullet {
+      background: #4cd964;
+      color: #1a0f18;
+      border-color: #4cd964;
+    }
+    .step-line {
+      width: 32px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Showcase Feature Grid (Welcome Screen) */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+    .feature-item {
+      background: rgba(20, 13, 27, 0.65);
+      border: 1px solid rgba(238, 207, 143, 0.18);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: left;
+    }
+    .feature-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .feature-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1d59d;
+      margin-bottom: 4px;
+    }
+    .feature-desc {
+      font-size: 11px;
+      color: #a49eb3;
+      line-height: 1.4;
+    }
+
+    /* How It Works Steps */
+    .how-it-works {
+      background: rgba(14, 9, 20, 0.75);
+      border: 1px dashed rgba(238, 207, 143, 0.3);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 24px;
+    }
+    .how-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #eecf8f;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .how-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #d1cbdc;
+      line-height: 1.45;
+    }
+    .how-step:last-child {
+      margin-bottom: 0;
+    }
+    .how-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(238, 207, 143, 0.2);
+      color: #f1d59d;
+      font-weight: 700;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Form Fields */
     .form-group {
       margin-bottom: 18px;
+      text-align: left;
     }
     .form-label {
       display: block;
@@ -135,8 +267,8 @@
 
     .form-input, .form-textarea {
       width: 100%;
-      background: rgba(18, 11, 26, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(16, 10, 22, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       padding: 12px 14px;
       color: #fff;
@@ -155,6 +287,104 @@
     .form-textarea {
       resize: vertical;
       min-height: 75px;
+    }
+
+    /* Payment Box */
+    .payment-box {
+      background: rgba(16, 10, 22, 0.9);
+      border: 1px solid rgba(238, 207, 143, 0.25);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+    }
+    .payment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .payment-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #eecf8f;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .payment-amount {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Channel Tabs */
+    .channel-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .channel-tab {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cfcadb;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 180ms ease;
+    }
+    .channel-tab.active {
+      background: rgba(238, 207, 143, 0.2);
+      border-color: #d9b25f;
+      color: #f1d59d;
+    }
+
+    .channel-details {
+      background: rgba(10, 6, 15, 0.65);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .channel-num-label {
+      font-size: 10px;
+      color: #8c859d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .channel-num-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f1d59d;
+      font-family: 'Courier New', monospace;
+    }
+    .channel-name {
+      font-size: 11px;
+      color: #bcaec9;
+      margin-top: 2px;
+    }
+
+    .copy-btn {
+      background: rgba(238, 207, 143, 0.15);
+      border: 1px solid rgba(238, 207, 143, 0.3);
+      color: #eecf8f;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .copy-btn:hover {
+      background: #eecf8f;
+      color: #1a0f18;
     }
 
     /* Music Theme Selector */
@@ -191,171 +421,93 @@
       display: none;
     }
 
-    /* Payment Box */
-    .payment-box {
-      background: rgba(18, 12, 25, 0.85);
-      border: 1px solid rgba(238, 207, 143, 0.2);
-      border-radius: 16px;
-      padding: 18px 16px;
-      margin-top: 22px;
-      margin-bottom: 20px;
-    }
-    .payment-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-    }
-    .payment-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #eecf8f;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .payment-amount {
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    /* Channel Tabs */
-    .channel-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .channel-tab {
-      flex: 1;
-      padding: 8px 6px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #cfcadb;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: all 180ms ease;
-    }
-    .channel-tab.active {
-      background: rgba(238, 207, 143, 0.2);
-      border-color: #d9b25f;
-      color: #f1d59d;
-    }
-
-    .channel-details {
-      background: rgba(10, 6, 15, 0.6);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .channel-num-label {
-      font-size: 10px;
-      color: #8c859d;
-      margin-bottom: 2px;
-    }
-    .channel-num-val {
-      font-family: 'Courier New', monospace;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-    }
-    .channel-name {
-      font-size: 11px;
-      color: #eecf8f;
-      margin-top: 2px;
-    }
-    .copy-btn {
-      background: rgba(238, 207, 143, 0.15);
-      border: 1px solid rgba(238, 207, 143, 0.35);
-      color: #f1d59d;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 180ms ease;
-    }
-    .copy-btn:hover {
-      background: #d9b25f;
-      color: #1a0f18;
-    }
-
-    /* Submit Button */
-    .submit-btn {
+    /* Buttons */
+    .btn-primary {
+      display: block;
       width: 100%;
-      padding: 15px 20px;
+      padding: 15px;
+      border: none;
       border-radius: 28px;
       background: linear-gradient(135deg, #d9b25f, #eecf8f);
       color: #1a0f18;
+      font-family: inherit;
       font-size: 15px;
       font-weight: 700;
-      border: none;
       cursor: pointer;
-      box-shadow: 0 6px 25px rgba(217, 178, 95, 0.35);
-      transition: transform 180ms ease, box-shadow 180ms ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      box-shadow: 0 4px 20px rgba(217, 178, 95, 0.35);
+      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+      text-decoration: none;
+      text-align: center;
     }
-    .submit-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(217, 178, 95, 0.45);
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 25px rgba(217, 178, 95, 0.45);
     }
-    .submit-btn:disabled {
+    .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      transform: none;
     }
 
-    /* Error Message */
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      background: transparent;
+      border: none;
+      color: #a09cb0;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: color 150ms ease;
+      text-align: center;
+    }
+    .btn-secondary:hover {
+      color: #eecf8f;
+    }
+
     .error-msg {
-      background: rgba(232, 130, 159, 0.15);
-      border: 1px solid rgba(232, 130, 159, 0.35);
-      color: #ff98b5;
+      background: rgba(235, 87, 87, 0.15);
+      border: 1px solid rgba(235, 87, 87, 0.4);
+      color: #ff9999;
+      border-radius: 12px;
       padding: 10px 14px;
-      border-radius: 10px;
       font-size: 12px;
       margin-bottom: 16px;
       display: none;
+      text-align: left;
     }
 
-    /* Success Result Screen */
+    /* Success Screen */
     .success-card {
       display: none;
       text-align: center;
     }
     .success-icon {
-      font-size: 50px;
+      font-size: 44px;
       margin-bottom: 12px;
       animation: heartPulse 1.8s infinite ease-in-out;
     }
     @keyframes heartPulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
+      50% { transform: scale(1.08); }
     }
     .success-title {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 26px;
+      font-size: 24px;
+      font-weight: 500;
       color: #fff;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .success-subtitle {
-      font-size: 14px;
+      font-size: 13px;
       color: #cfcadb;
       margin-bottom: 22px;
       line-height: 1.5;
     }
 
     .link-box {
-      background: rgba(19, 11, 27, 0.8);
+      background: rgba(19, 11, 27, 0.85);
       border: 1px dashed rgba(238, 207, 143, 0.4);
       border-radius: 14px;
       padding: 16px;
@@ -384,7 +536,7 @@
     .action-btn-whatsapp {
       display: block;
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border-radius: 26px;
       background: #25D366;
       color: #fff;
@@ -392,7 +544,21 @@
       font-size: 14px;
       text-decoration: none;
       box-shadow: 0 4px 18px rgba(37, 211, 102, 0.35);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .action-btn-preview {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border-radius: 26px;
+      background: rgba(238, 207, 143, 0.15);
+      border: 1px solid rgba(238, 207, 143, 0.35);
+      color: #f1d59d;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      text-align: center;
     }
     .action-btn-dashboard {
       display: block;
@@ -405,6 +571,7 @@
       font-weight: 600;
       font-size: 13px;
       text-decoration: none;
+      text-align: center;
     }
 
     .footer-note {
@@ -412,11 +579,36 @@
       margin-top: 24px;
       font-size: 11px;
       color: rgba(160, 156, 176, 0.6);
-      line-height: 1.5;
+      line-height: 1.6;
     }
     .footer-note a {
       color: #eecf8f;
       text-decoration: none;
+    }
+
+    /* View Visibility Transitions */
+    .view-section {
+      display: none;
+      animation: fadeIn 240ms ease forwards;
+    }
+    .view-section.active-view {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 22px 16px;
+      }
+      .brand-title {
+        font-size: 26px;
+      }
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -428,18 +620,186 @@
   </div>
 
   <div class="container">
+    
+    <!-- BRAND HEADER -->
     <div class="brand-header">
       <span class="brand-logo">NOIR DATE STUDIO</span>
-      <h1 class="brand-title">Create a Date Invitation</h1>
-      <p class="brand-subtitle">Make a thoughtful invitation, choose a song, and watch her response in real time.</p>
-      <div class="price-pill">✦ Lifetime Plan · TSh 1,000 only</div>
+      <h1 class="brand-title">An Unforgettable Date Invitation</h1>
+      <p class="brand-subtitle">
+        Turn a simple date question into an intimate, cinematic memory she will treasure.
+      </p>
+      <div class="price-pill">✦ Lifetime Plan · TSh 1,000 only ✦</div>
     </div>
 
-    <!-- MAIN CREATION FORM CARD -->
-    <div class="card" id="formCard">
-      <div class="error-msg" id="errorMsg"></div>
+    <!-- ============================================================ -->
+    <!--  VIEW 1: WELCOME & SHOWCASE (FOR NEW CLIENTS)                 -->
+    <!-- ============================================================ -->
+    <div id="viewWelcome" class="view-section active-view card">
+      
+      <div style="text-align: center; margin-bottom: 14px;">
+        <span style="font-size: 11px; font-weight: 700; color: #eecf8f; letter-spacing: 2px; text-transform: uppercase;">
+          HOW NOIR WORKS
+        </span>
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 500; color: #fff; margin-top: 4px;">
+          Not another boring WhatsApp text.
+        </h2>
+      </div>
 
-      <form id="createPlanForm" onsubmit="handleCreatePlan(event)">
+      <!-- Feature Grid -->
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon">🎷</div>
+          <div class="feature-title">Romantic Soundtrack</div>
+          <div class="feature-desc">Soothing music plays gently the second she opens your secret link.</div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">💌</div>
+          <div class="feature-title">Personal Letter Note</div>
+          <div class="feature-desc">Your heartfelt words revealed line-by-line with interactive magic.</div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">🥂</div>
+          <div class="feature-title">Date Choices</div>
+          <div class="feature-desc">She chooses the date vibe & place directly inside the invitation.</div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">📍</div>
+          <div class="feature-title">Real-Time Alerts</div>
+          <div class="feature-desc">Get notified the instant she opens it and says YES with live GPS.</div>
+        </div>
+      </div>
+
+      <!-- 3 Simple Steps -->
+      <div class="how-it-works">
+        <div class="how-title">How To Create In 3 Minutes</div>
+        <div class="how-step">
+          <div class="how-num">1</div>
+          <div><strong>Pay TSh 1,000</strong> via M-Pesa or NMB to unlock your private link generator.</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">2</div>
+          <div><strong>Enter names & letter</strong>, choose a soundtrack, and seal the invitation.</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">3</div>
+          <div><strong>Send to her on WhatsApp</strong> and follow her response live from your secret dashboard.</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="goToStep('payment')">
+        ✨ Start Creating · TSh 1,000 ➔
+      </button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!--  VIEW 2: PAYMENT FIRST (TSh 1,000 VERIFICATION)              -->
+    <!-- ============================================================ -->
+    <div id="viewPayment" class="view-section card">
+      
+      <!-- Stepper -->
+      <div class="step-indicator">
+        <div class="step-dot active">
+          <div class="step-bullet">1</div>
+          <span>Payment</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-dot">
+          <div class="step-bullet">2</div>
+          <span>Personalize</span>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 20px;">
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 500; color: #fff;">
+          Pay Before Creation
+        </h2>
+        <p style="font-size: 13px; color: #a49eb3; margin-top: 4px;">
+          To protect our studio from automated spam, please complete your TSh 1,000 payment first.
+        </p>
+      </div>
+
+      <div class="error-msg" id="paymentError"></div>
+
+      <!-- Payment Channels Box -->
+      <div class="payment-box">
+        <div class="payment-header">
+          <span class="payment-title">Select Payment Channel</span>
+          <span class="payment-amount">TSh 1,000</span>
+        </div>
+
+        <div class="channel-tabs">
+          <button type="button" class="channel-tab active" onclick="switchChannel('mpesa', this)">Vodacom M-Pesa</button>
+          <button type="button" class="channel-tab" onclick="switchChannel('nmb', this)">NMB Bank</button>
+        </div>
+
+        <div class="channel-details">
+          <div>
+            <div class="channel-num-label" id="channelLabel">Vodacom M-Pesa Number</div>
+            <div class="channel-num-val" id="channelNumber">0753058298</div>
+            <div class="channel-name" id="channelName">MAGRETH MAPINDA</div>
+          </div>
+          <button type="button" class="copy-btn" id="copyBtn" onclick="copyPaymentNumber()">Copy</button>
+        </div>
+
+        <!-- Sender / Client Contact Details -->
+        <div class="form-group">
+          <label class="form-label" for="clientEmail">Your Email <span>(Where your private tracking link is sent)</span></label>
+          <input type="email" id="clientEmail" class="form-input" placeholder="e.g. you@gmail.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clientPhone">Your Phone <span>(Optional · for WhatsApp alerts)</span></label>
+          <input type="tel" id="clientPhone" class="form-input" placeholder="e.g. 0753058298" autocomplete="tel" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="transactionRef">Transaction Reference / Receipt Code</label>
+          <input type="text" id="transactionRef" class="form-input" placeholder="e.g. 5K928X... (from M-Pesa / NMB SMS)" required autocomplete="off" />
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="verifyPaymentAndProceed()">
+        Verify Payment & Personalize ➔
+      </button>
+
+      <button type="button" class="btn-secondary" onclick="goToStep('welcome')">
+        ← Back to Overview
+      </button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!--  VIEW 3: PERSONALIZE INVITATION (UNLOCKED AFTER PAYMENT)     -->
+    <!-- ============================================================ -->
+    <div id="viewPersonalize" class="view-section card">
+      
+      <!-- Stepper -->
+      <div class="step-indicator">
+        <div class="step-dot done">
+          <div class="step-bullet">✓</div>
+          <span>Paid</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-dot active">
+          <div class="step-bullet">2</div>
+          <span>Personalize</span>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 20px;">
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 500; color: #fff;">
+          Personalize Her Invitation
+        </h2>
+        <p style="font-size: 13px; color: #a49eb3; margin-top: 4px;">
+          Make it personal with her name, your note, and romantic music.
+        </p>
+      </div>
+
+      <div class="error-msg" id="personalizeError"></div>
+
+      <form id="personalizeForm" onsubmit="handleFinalSubmit(event)">
         
         <!-- HER NAME -->
         <div class="form-group">
@@ -447,22 +807,16 @@
           <input type="text" id="recipientName" class="form-input" placeholder="e.g. Anna, Sarah, Neema" required autocomplete="off" />
         </div>
 
-        <!-- YOUR EMAIL -->
+        <!-- SENDER NAME -->
         <div class="form-group">
-          <label class="form-label" for="clientEmail">Your Email <span>(Where your private tracking link is sent)</span></label>
-          <input type="email" id="clientEmail" class="form-input" placeholder="e.g. you@gmail.com" required autocomplete="email" />
-        </div>
-
-        <!-- YOUR PHONE NUMBER -->
-        <div class="form-group">
-          <label class="form-label" for="clientPhone">Your Phone <span>(Optional · for WhatsApp alerts)</span></label>
-          <input type="tel" id="clientPhone" class="form-input" placeholder="e.g. 0753058298 or +255..." autocomplete="tel" />
+          <label class="form-label" for="senderName">Your Name <span>(Who is asking her out)</span></label>
+          <input type="text" id="senderName" class="form-input" placeholder="e.g. David, Ivan, or your nickname" autocomplete="off" />
         </div>
 
         <!-- PERSONAL NOTE -->
         <div class="form-group">
-          <label class="form-label" for="customNote">Personal Letter Note <span>(Optional opening message)</span></label>
-          <textarea id="customNote" class="form-textarea" placeholder="Leave blank to use our default romantic note, or write something from your heart..."></textarea>
+          <label class="form-label" for="customNote">Personal Letter Note <span>(Optional opening words)</span></label>
+          <textarea id="customNote" class="form-textarea" placeholder="Leave blank to use our default romantic note, or write something heartfelt..."></textarea>
         </div>
 
         <!-- MUSIC THEME -->
@@ -471,7 +825,7 @@
           <div class="theme-grid">
             <label class="theme-option active" onclick="selectTheme('golden_noir', this)">
               <input type="radio" name="musicTheme" value="golden_noir" checked />
-              <span>🎷 Golden Noir (Classic)</span>
+              <span>🎷 Golden Noir</span>
             </label>
             <label class="theme-option" onclick="selectTheme('midnight_piano', this)">
               <input type="radio" name="musicTheme" value="midnight_piano" />
@@ -488,70 +842,58 @@
           </div>
         </div>
 
-        <!-- PAYMENT SECTION (TSh 1,000) -->
-        <div class="payment-box">
-          <div class="payment-header">
-            <span class="payment-title">Payment Details</span>
-            <span class="payment-amount">TSh 1,000</span>
-          </div>
+        <button type="submit" class="btn-primary" id="generateBtn">
+          ✨ Seal & Generate Invitation 💛
+        </button>
 
-          <div class="channel-tabs">
-            <button type="button" class="channel-tab active" onclick="switchChannel('mpesa', this)">Vodacom M-Pesa</button>
-            <button type="button" class="channel-tab" onclick="switchChannel('nmb', this)">NMB Bank</button>
-          </div>
-
-          <div class="channel-details">
-            <div>
-              <div class="channel-num-label" id="channelLabel">Vodacom M-Pesa Number</div>
-              <div class="channel-num-val" id="channelNumber">0753058298</div>
-              <div class="channel-name" id="channelName">MAGRETH MAPINDA</div>
-            </div>
-            <button type="button" class="copy-btn" onclick="copyPaymentNumber()">Copy</button>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" for="transactionRef">Transaction Reference / Receipt Code</label>
-            <input type="text" id="transactionRef" class="form-input" placeholder="e.g. 5K928X... (from M-Pesa / NMB SMS)" required autocomplete="off" />
-          </div>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">
-          ✨ Create & Seal Invitation · TSh 1,000
+        <button type="button" class="btn-secondary" onclick="goToStep('payment')">
+          ← Back to Payment Details
         </button>
       </form>
     </div>
 
-    <!-- SUCCESS SCREEN -->
-    <div class="card success-card" id="successCard">
+    <!-- ============================================================ -->
+    <!--  VIEW 4: SUCCESS & DELIVERY SCREEN                           -->
+    <!-- ============================================================ -->
+    <div id="viewSuccess" class="view-section card success-card">
       <div class="success-icon">🎉💛</div>
-      <h2 class="success-title" id="successRecipientTitle">Your Invitation is Ready!</h2>
-      <p class="success-subtitle">
-        Your personalized date plan has been created and your confirmation receipt is confirmed. We also sent full details to your email!
+      <h2 class="success-title" id="successTitle">Your Invitation is Ready!</h2>
+      <p class="success-subtitle" id="successSubtitle">
+        Your personalized date plan has been created and sealed with love. We also sent full details to your email!
       </p>
 
       <!-- BOX 1: SEND TO DATE -->
       <div class="link-box">
-        <div class="link-box-label">💌 Link to Send to Her:</div>
+        <div class="link-box-label" id="box1Label">💌 1. Link to Send to Her:</div>
         <div class="link-box-url" id="inviteLinkDisplay">https://noirdate.live/?plan=...</div>
         <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-whatsapp">
           💬 Send to Her via WhatsApp
+        </a>
+        <a id="previewBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-preview" style="margin-top: 6px;">
+          👀 Preview Invitation
         </a>
       </div>
 
       <!-- BOX 2: PRIVATE DASHBOARD -->
       <div class="link-box">
-        <div class="link-box-label">🔒 Your Private Results Dashboard:</div>
+        <div class="link-box-label">🔒 2. Your Private Results Dashboard (Do Not Share):</div>
         <div class="link-box-url" id="customerLinkDisplay">https://noirdate.live/customer?plan=...</div>
         <a id="dashboardBtn" href="#" class="action-btn-dashboard">
           📊 Open Live Results & Location
         </a>
       </div>
+
+      <p style="font-size: 12px; color: #a49eb3; margin-top: 14px;">
+        You will receive an instant email notification the moment she opens and answers your invitation! ✦
+      </p>
     </div>
 
+    <!-- FOOTER -->
     <div class="footer-note">
       NOIR Date Studio · Made with love<br>
       Already created a plan? <a href="/admin">Admin Access</a>
     </div>
+
   </div>
 
   <script>
@@ -571,10 +913,18 @@
       }
     };
 
-    function selectTheme(theme, el) {
-      chosenMusicTheme = theme;
-      document.querySelectorAll('.theme-option').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
+    function goToStep(step) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+      if (step === 'welcome') {
+        document.getElementById('viewWelcome').classList.add('active-view');
+      } else if (step === 'payment') {
+        document.getElementById('viewPayment').classList.add('active-view');
+      } else if (step === 'personalize') {
+        document.getElementById('viewPersonalize').classList.add('active-view');
+      } else if (step === 'success') {
+        document.getElementById('viewSuccess').classList.add('active-view');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchChannel(channel, el) {
@@ -591,39 +941,62 @@
     function copyPaymentNumber() {
       const num = document.getElementById('channelNumber').textContent.trim();
       navigator.clipboard.writeText(num).then(() => {
-        const btn = document.querySelector('.copy-btn');
+        const btn = document.getElementById('copyBtn');
         btn.textContent = 'Copied!';
         setTimeout(() => btn.textContent = 'Copy', 1500);
       });
     }
 
-    async function handleCreatePlan(e) {
-      e.preventDefault();
-      const errorMsg = document.getElementById('errorMsg');
-      const submitBtn = document.getElementById('submitBtn');
-      errorMsg.style.display = 'none';
+    function selectTheme(theme, el) {
+      chosenMusicTheme = theme;
+      document.querySelectorAll('.theme-option').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
 
-      const recipientName = document.getElementById('recipientName').value.trim();
+    function verifyPaymentAndProceed() {
+      const errEl = document.getElementById('paymentError');
+      errEl.style.display = 'none';
+
       const email = document.getElementById('clientEmail').value.trim();
-      const phone = document.getElementById('clientPhone').value.trim();
-      const customNote = document.getElementById('customNote').value.trim();
       const transactionRef = document.getElementById('transactionRef').value.trim();
 
-      if (!recipientName) {
-        showError('Please enter her name.');
-        return;
-      }
-      if (!email) {
-        showError('Please enter your email so we can send you your private dashboard.');
-        return;
-      }
-      if (!transactionRef) {
-        showError('Please enter the transaction reference from your M-Pesa or NMB receipt.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = 'Please enter a valid email address so we can deliver your links.';
+        errEl.style.display = 'block';
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '✨ Sealing & Generating...';
+      if (!transactionRef || transactionRef.length < 4) {
+        errEl.textContent = 'Please enter the transaction reference code from your M-Pesa or NMB confirmation SMS.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      // Valid payment details entered -> Move to Step 3 (Personalize)
+      goToStep('personalize');
+    }
+
+    async function handleFinalSubmit(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('personalizeError');
+      const generateBtn = document.getElementById('generateBtn');
+      errEl.style.display = 'none';
+
+      const email = document.getElementById('clientEmail').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+      const transactionRef = document.getElementById('transactionRef').value.trim();
+      const recipientName = document.getElementById('recipientName').value.trim();
+      const senderName = document.getElementById('senderName').value.trim();
+      const customNote = document.getElementById('customNote').value.trim();
+
+      if (!recipientName) {
+        errEl.textContent = 'Please enter the name of your date.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '✨ Sealing & Generating...';
 
       try {
         const response = await fetch('/api/public/create-plan', {
@@ -631,6 +1004,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             recipientName,
+            senderName,
             email,
             phone,
             customNote,
@@ -642,33 +1016,28 @@
 
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.error || 'Failed to create your invitation.');
+          throw new Error(data.error || 'Failed to generate invitation.');
         }
 
-        // Show Success Card
-        document.getElementById('formCard').style.display = 'none';
-        const successCard = document.getElementById('successCard');
-        successCard.style.display = 'block';
+        // Show Success Screen
+        goToStep('success');
 
-        document.getElementById('successRecipientTitle').textContent = `Your Invitation for ${data.recipientName} is Ready! ✨`;
+        document.getElementById('successTitle').textContent = `Your Invitation for ${data.recipientName} is Ready! ✨`;
+        document.getElementById('successSubtitle').textContent = `Created with care. Your receipt (${transactionRef.toUpperCase()}) is recorded and full links were emailed to ${email}.`;
+        document.getElementById('box1Label').textContent = `💌 1. Link to Send to ${data.recipientName}:`;
         document.getElementById('inviteLinkDisplay').textContent = data.inviteLink;
         document.getElementById('customerLinkDisplay').textContent = data.customerLink;
 
         document.getElementById('whatsappShareBtn').href = data.waShareUrl;
+        document.getElementById('previewBtn').href = data.inviteLink;
         document.getElementById('dashboardBtn').href = data.customerLink;
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
-        showError(err.message);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '✨ Create & Seal Invitation · TSh 1,000';
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '✨ Seal & Generate Invitation 💛';
       }
-    }
-
-    function showError(msg) {
-      const errorMsg = document.getElementById('errorMsg');
-      errorMsg.textContent = msg;
-      errorMsg.style.display = 'block';
     }
   </script>
 </body>
