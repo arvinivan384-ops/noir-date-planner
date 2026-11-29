@@ -4383,15 +4383,6 @@ if (initialPlanKey) {
     });
 }
 
-// Automatically track invitation visit quietly without prompting
-const initialPlanKey = new URLSearchParams(window.location.search).get('plan');
-if (initialPlanKey) {
-    trackStep('page_viewed', {
-        screenWidth: window.innerWidth,
-        screenHeight: window.innerHeight
-    });
-}
-
 console.log('NOIR date invitation ready.');
 </script>
 </body>

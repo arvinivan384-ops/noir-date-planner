@@ -10,6 +10,9 @@ package-lock.json
 # Local SQLite databases & backups
 database.sqlite
 database.sqlite*
+*.sqlite
+*.sqlite*
+tests/*.sqlite*
 /backups/
 
 # Logs & temp
