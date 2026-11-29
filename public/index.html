@@ -402,12 +402,13 @@
       .card.show { opacity: 1; transform: translateY(0); }
 
       .invite {
-        background: linear-gradient(145deg, #261b30, #1a1122);
+        background: linear-gradient(145deg, rgba(38, 27, 48, 0.8), rgba(26, 17, 34, 0.8));
         border: 1px solid rgba(218, 190, 140, 0.2);
         border-radius: 28px;
         padding: 34px 28px 28px;
         position: relative;
-        backdrop-filter: blur(2px);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         box-shadow: 0 25px 60px -20px #000000;
       }
       .invite::after {
@@ -1734,7 +1735,9 @@
         overflow: hidden;
         background:
           radial-gradient(ellipse at 100% 0%, rgba(238, 154, 173, 0.13), transparent 58%),
-          linear-gradient(135deg, rgba(48, 30, 48, 0.94), rgba(32, 21, 37, 0.96));
+          linear-gradient(135deg, rgba(48, 30, 48, 0.8), rgba(32, 21, 37, 0.8));
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border: 1px solid rgba(238, 207, 143, 0.21);
         border-radius: 19px 19px 19px 6px;
         box-shadow: 0 20px 46px -26px rgba(0, 0, 0, 0.86), inset 0 1px rgba(255, 255, 255, 0.035);
@@ -1864,9 +1867,11 @@
         background:
           radial-gradient(ellipse at 96% 0%, rgba(238, 130, 159, 0.15), transparent 45%),
           radial-gradient(ellipse at 0% 100%, rgba(217, 178, 95, 0.055), transparent 36%),
-          linear-gradient(150deg, #302034 0%, #25192c 53%, #1d1424 100%);
+          linear-gradient(150deg, rgba(48, 32, 52, 0.8) 0%, rgba(37, 25, 44, 0.8) 53%, rgba(29, 20, 36, 0.8) 100%);
         border: 1px solid rgba(238, 207, 143, 0.25);
         border-radius: 26px;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         box-shadow: 0 30px 90px -35px rgba(0, 0, 0, 0.92), 0 0 50px rgba(232, 130, 159, 0.055);
         transition: box-shadow 500ms ease, border-color 500ms ease;
       }
@@ -2799,14 +2804,9 @@
           <!-- ===== CONFIRMATION ACTIONS ===== -->
           <div class="confirm-actions" id="confirmActions">
             <button class="confirm-action whatsapp" id="whatsappBtn" type="button">💬 Share on WhatsApp</button>
-            <button class="confirm-action share" id="shareBtn" type="button">📤 Share Plan</button>
-            <button class="confirm-action bolt" id="boltBtn" type="button">⚡ Ride with Bolt</button>
-            <button class="confirm-action raut" id="rautBtn" type="button">🚘 Ride with Raut</button>
-            <button class="confirm-action ride" id="rideBtn" type="button">🚗 Ride with Uber</button>
             <button class="confirm-action calendar" id="calendarBtn" type="button">📅 Add to Calendar</button>
-            <button class="confirm-action maps" id="googleMapsBtn" type="button">
-              🗺️ Directions & Google Maps
-            </button>
+            <button class="confirm-action bolt" id="boltBtn" type="button">⚡ Ride with Bolt</button>
+            <button class="confirm-action ride" id="rideBtn" type="button">🚗 Ride with Uber</button>
             <button class="confirm-action back" id="goBackBtn" type="button">
               ↩️ Go Back · Change Plan
             </button>
@@ -4253,11 +4253,23 @@ function dateSummary() {
 //  CONFIRMATION ACTIONS LISTENERS (PICTURE 2)
 // ============================================================
 
-// 0. Okay Button (Seals & Finishes the Date)
+// 0. Okay Button (Seals & Confirms the Date with Love)
 document.getElementById('okayBtn')?.addEventListener('click', () => {
     trackStep('okay_completed', { timestamp: new Date().toISOString() });
-    alert('💛 Thank you for making someone\'s day! Your date is sealed.');
-    window.location.href = '/';
+    celebrateYes();
+    const btn = document.getElementById('okayBtn');
+    if (btn) {
+        btn.innerHTML = '✨ It\'s a Date · Sealed with Love 💛';
+        btn.style.background = 'linear-gradient(135deg, #eecf8f, #f1d59d)';
+        btn.style.color = '#1a0f18';
+        btn.style.transform = 'scale(1.02)';
+    }
+    const closing = document.getElementById('romanticClosingText');
+    if (closing) {
+        closing.innerHTML = '✦ Date Sealed with Love · Can\'t wait to see you! ✦';
+        closing.style.color = '#f1d59d';
+        closing.style.fontWeight = '600';
+    }
 });
 
 // 1. WhatsApp Share
@@ -4267,30 +4279,7 @@ document.getElementById('whatsappBtn')?.addEventListener('click', () => {
     trackStep('whatsapp_share_clicked', { vibe: chosenVibeLabel || chosenVibe, place: chosenPlace });
 });
 
-// 2. Share Plan (System Share with Clipboard Fallback)
-document.getElementById('shareBtn')?.addEventListener('click', async () => {
-    const summary = dateSummary();
-    const btn = document.getElementById('shareBtn');
-    try {
-        if (navigator.share) {
-            await navigator.share({ title: 'Date night', text: summary });
-            trackStep('share_plan_clicked', { method: 'navigator_share' });
-        } else {
-            await navigator.clipboard.writeText(summary);
-            btn.textContent = '✅ Plan Copied!';
-            setTimeout(() => { btn.textContent = '📤 Share Plan'; }, 3000);
-            trackStep('share_plan_clicked', { method: 'clipboard' });
-        }
-    } catch (error) {
-        try {
-            await navigator.clipboard.writeText(summary);
-            btn.textContent = '✅ Plan Copied!';
-            setTimeout(() => { btn.textContent = '📤 Share Plan'; }, 3000);
-        } catch (e) {}
-    }
-});
-
-// 3. Calendar (.ics Download)
+// 2. Calendar (.ics Download)
 document.getElementById('calendarBtn')?.addEventListener('click', () => {
     const selected = new Date(
         Number(document.getElementById('yearSelect').value),
@@ -4333,7 +4322,7 @@ document.getElementById('calendarBtn')?.addEventListener('click', () => {
     trackStep('calendar_downloaded', { date: getSelectedDate(), time: getSelectedTime() });
 });
 
-// 3.5. Ride with Bolt (Direct mobile app deep link to Bolt account)
+// 3. Ride with Bolt (Direct mobile app deep link to Bolt account)
 document.getElementById('boltBtn')?.addEventListener('click', () => {
     const destination = chosenPlace ? `${chosenPlace}, Dar es Salaam` : 'Dar es Salaam';
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -4355,47 +4344,12 @@ document.getElementById('boltBtn')?.addEventListener('click', () => {
     }
 });
 
-// 3.6. Ride with Raut (Tanzania smart transit & ride sharing)
-document.getElementById('rautBtn')?.addEventListener('click', () => {
-    const destination = chosenPlace ? `${chosenPlace}, Dar es Salaam` : 'Dar es Salaam';
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    trackStep('raut_ride_requested', { destination: destination });
-
-    if (isMobile) {
-        // Direct mobile app deep link for Raut app (africa.raut.app)
-        const appScheme = 'raut://';
-        const playStoreFallback = 'https://play.google.com/store/apps/details?id=africa.raut.app';
-        const start = Date.now();
-        window.location.href = appScheme;
-        setTimeout(() => {
-            if (Date.now() - start < 1600) {
-                window.open(playStoreFallback, '_blank', 'noopener,noreferrer');
-            }
-        }, 1200);
-    } else {
-        window.open('https://raut.africa', '_blank', 'noopener,noreferrer');
-    }
-});
-
 // 4. Ride with Uber
 document.getElementById('rideBtn')?.addEventListener('click', () => {
     const destination = chosenPlace ? `${chosenPlace}, Dar es Salaam` : 'Dar es Salaam';
     const uberUrl = `https://m.uber.com/ul/?action=setPickup&dropoff[formatted_address]=${encodeURIComponent(destination)}`;
     window.open(uberUrl, '_blank', 'noopener,noreferrer');
     trackStep('ride_requested', { destination: destination });
-});
-
-// 5. Directions & Google Maps
-document.getElementById('googleMapsBtn')?.addEventListener('click', async () => {
-    let place = chosenPlace || 'Dar es Salaam';
-    if (chosenPlaceUrl && chosenPlaceUrl.startsWith('http')) {
-        window.open(chosenPlaceUrl, '_blank', 'noopener,noreferrer');
-        trackStep('google_maps_search', { place: place });
-        return;
-    }
-    const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(place + ' Dar es Salaam')}`;
-    window.open(mapsUrl, '_blank', 'noopener,noreferrer');
-    trackStep('google_maps_search', { place: place });
 });
 
 // 6. Go Back · Change Plan
@@ -4417,6 +4371,15 @@ const dashboardVisible = showDashboard();
 if (dashboardVisible) {
     trackStep('dashboard_accessed', { 
         timestamp: new Date().toISOString()
+    });
+}
+
+// Automatically track invitation visit quietly without prompting
+const initialPlanKey = new URLSearchParams(window.location.search).get('plan');
+if (initialPlanKey) {
+    trackStep('page_viewed', {
+        screenWidth: window.innerWidth,
+        screenHeight: window.innerHeight
     });
 }
 
