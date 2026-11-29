@@ -858,17 +858,65 @@ async function createPlan(req, res) {
         const safeRecipientName = escapeHtml(recipientName);
         const safeInviteLink = escapeHtml(inviteLink);
         const safeCustomerLink = escapeHtml(customerLink);
+        const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`Hey ${recipientName}, I have a little question for you... ✨💛\n\n${inviteLink}`)}`;
+
         const emailResult = await sendEmail(
             email,
-            'Your NOIR date invitation is ready',
-            `Hello,\n\nYour date invitation for ${recipientName} is ready.\n\nShare this invitation:\n${inviteLink}\n\nView the plan status:\n${customerLink}\n\nWishing you a lovely date,\nNOIR Date Studio`,
-            `<div style="max-width:560px;margin:0 auto;padding:32px;background:#fcf8f6;border:1px solid #eee4e2;border-radius:20px;font-family:Arial,sans-serif;color:#352a34">
-                <p style="margin:0 0 8px;color:#a87943;letter-spacing:2px;font-size:12px">NOIR DATE STUDIO</p>
-                <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:0 0 16px;color:#352a34">Your date plan is ready</h1>
-                <p style="line-height:1.7">Hello, your invitation for <strong>${safeRecipientName}</strong> is ready to share.</p>
-                <p style="margin:24px 0"><a href="${safeInviteLink}" style="display:inline-block;padding:13px 22px;background:#b88b55;color:#fff;text-decoration:none;border-radius:24px">Open the invitation</a></p>
-                <p style="font-size:14px;line-height:1.7">You can follow the plan status <a href="${safeCustomerLink}" style="color:#8f6144">here</a>.</p>
-                <p style="font-size:13px;color:#766b72;margin-top:28px">Wishing you a lovely date,<br>NOIR Date Studio</p>
+            `Your NOIR date invitation for ${recipientName} is ready`,
+            `Hello,\n\nYour date invitation for ${recipientName} is ready to share!\n\n💌 1. SEND THIS LINK TO ${recipientName.toUpperCase()}:\n${inviteLink}\n(Send this to your date via WhatsApp, SMS, or DM)\n\n🔒 2. YOUR PRIVATE RESULTS & LOCATION DASHBOARD (DO NOT SHARE):\n${customerLink}\n(Keep this private to track her answers, date choices, and GPS location in real time)\n\nWishing you a lovely date,\nNOIR Date Studio`,
+            `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#181120;border:1px solid #362244;border-radius:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e8e4f0;">
+                <div style="text-align:center;margin-bottom:28px;">
+                    <span style="display:inline-block;letter-spacing:4px;font-size:12px;font-weight:700;color:#eecf8f;text-transform:uppercase;">NOIR DATE STUDIO</span>
+                    <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:12px 0 6px;color:#ffffff;">Your invitation is ready ✨</h1>
+                    <p style="font-size:15px;color:#a09cb0;margin:0;">Created with care for <strong style="color:#f1d59d;">${safeRecipientName}</strong></p>
+                </div>
+
+                <!-- BOX 1: THE INVITATION LINK TO SEND TO HER -->
+                <div style="background:#241830;border:1px solid #4a2e5d;border-radius:18px;padding:22px;margin-bottom:22px;">
+                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#eecf8f;text-transform:uppercase;margin-bottom:8px;">
+                        💌 1. Link to Send to ${safeRecipientName}:
+                    </div>
+                    <p style="font-size:13px;color:#cfcadb;margin:0 0 12px;line-height:1.5;">
+                        Copy and send this link to ${safeRecipientName} via WhatsApp, SMS, or DM:
+                    </p>
+                    <div style="background:#130b1b;border:1px dashed #674281;border-radius:10px;padding:12px 14px;word-break:break-all;font-family:'Courier New',Courier,monospace;font-size:13px;color:#f1d59d;margin-bottom:16px;">
+                        ${safeInviteLink}
+                    </div>
+                    <div style="text-align:center;">
+                        <a href="${escapeHtml(waShareUrl)}" 
+                           style="display:inline-block;padding:12px 24px;background:#25D366;color:#ffffff;text-decoration:none;border-radius:30px;font-weight:600;font-size:14px;box-shadow:0 4px 15px rgba(37,211,102,0.3);margin-right:8px;margin-bottom:8px;">
+                           💬 Send via WhatsApp
+                        </a>
+                        <a href="${safeInviteLink}" 
+                           style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg, #d9b25f, #eecf8f);color:#1a0f18;text-decoration:none;border-radius:30px;font-weight:600;font-size:14px;box-shadow:0 4px 15px rgba(217,178,95,0.3);margin-bottom:8px;">
+                           👀 Preview Invitation
+                        </a>
+                    </div>
+                </div>
+
+                <!-- BOX 2: PRIVATE DASHBOARD & RESULTS LINK -->
+                <div style="background:#1f1629;border:1px solid #332341;border-radius:18px;padding:20px;margin-bottom:24px;">
+                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#a09cb0;text-transform:uppercase;margin-bottom:6px;">
+                        🔒 2. Your Private Results Link (Do not share):
+                    </div>
+                    <p style="font-size:13px;color:#a09cb0;margin:0 0 12px;line-height:1.5;">
+                        Use this private link to see her answers, date choices, and GPS location in real time:
+                    </p>
+                    <div style="background:#130b1b;border:1px solid #2d1d3a;border-radius:10px;padding:10px 14px;word-break:break-all;font-family:'Courier New',Courier,monospace;font-size:12px;color:#bcaec9;margin-bottom:14px;">
+                        ${safeCustomerLink}
+                    </div>
+                    <div style="text-align:center;">
+                        <a href="${safeCustomerLink}" 
+                           style="display:inline-block;padding:11px 22px;background:#382449;color:#eecf8f;text-decoration:none;border-radius:24px;font-weight:600;font-size:13px;border:1px solid #5a3875;">
+                           📊 View Live Results Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <p style="font-size:12px;color:#7e778d;text-align:center;margin:24px 0 0;line-height:1.6;">
+                    You will receive an instant email alert the moment ${safeRecipientName} answers! ✦<br>
+                    <span style="color:#d9b25f;">NOIR Date Studio</span> · Made with love
+                </p>
             </div>`
         );
 
@@ -1197,10 +1245,33 @@ app.post('/api/track/:planKey', trackLimiter, async (req, res) => {
                         `Plan: ${planKey}\nRecipient: ${recipientNameYes}\nTime: ${new Date().toISOString()}`
                     );
                     if (clientEmailYes) {
+                        const safeRecipientName = escapeHtml(recipientNameYes);
+                        const safeStatusLink = escapeHtml(statusLinkYes);
                         void sendEmail(
                             clientEmailYes,
-                            `${recipientNameYes} accepted your date invitation`,
-                            `Hello,\n\n${recipientNameYes} accepted your date invitation.\n\nFollow the plan status:\n${statusLinkYes}\n\nNOIR Date Studio`
+                            `💛 Good news! ${recipientNameYes} accepted your date invitation`,
+                            `Hello,\n\n${recipientNameYes} just said YES to your date invitation!\n\nFollow her date preferences in real time:\n${statusLinkYes}\n\nNOIR Date Studio`,
+                            `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#181120;border:1px solid #362244;border-radius:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e8e4f0;">
+                                <div style="text-align:center;margin-bottom:24px;">
+                                    <span style="display:inline-block;letter-spacing:4px;font-size:12px;font-weight:700;color:#eecf8f;text-transform:uppercase;">NOIR DATE STUDIO</span>
+                                    <div style="font-size:42px;margin:12px 0 6px;">💛✨</div>
+                                    <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:0 0 8px;color:#ffffff;">She Said YES!</h1>
+                                    <p style="font-size:15px;color:#cfcadb;margin:0;"><strong style="color:#f1d59d;">${safeRecipientName}</strong> accepted your invitation!</p>
+                                </div>
+                                <div style="background:#241830;border:1px solid #4a2e5d;border-radius:18px;padding:22px;margin-bottom:24px;text-align:center;">
+                                    <p style="font-size:14px;color:#cfcadb;margin:0 0 16px;line-height:1.6;">
+                                        She is currently choosing her preferred date, time, vibe, and romantic place. You can watch her selections in real-time on your dashboard:
+                                    </p>
+                                    <a href="${safeStatusLink}" style="display:inline-block;padding:13px 26px;background:linear-gradient(135deg, #d9b25f, #eecf8f);color:#1a0f18;text-decoration:none;border-radius:30px;font-weight:700;font-size:14px;box-shadow:0 4px 15px rgba(217,178,95,0.3);">
+                                        📊 Track Her Selections Live
+                                    </a>
+                                    <div style="margin-top:14px;font-size:12px;color:#8c859d;">
+                                        Results link:<br>
+                                        <span style="color:#eecf8f;font-family:'Courier New',Courier,monospace;font-size:11px;word-break:break-all;">${safeStatusLink}</span>
+                                    </div>
+                                </div>
+                                <p style="font-size:12px;color:#7e778d;text-align:center;margin:0;">NOIR Date Studio · Made with love</p>
+                            </div>`
                         );
                     }
                 }
@@ -1231,16 +1302,48 @@ app.post('/api/track/:planKey', trackLimiter, async (req, res) => {
                     if (clientEmailConfirm) {
                         const safeRecipientName = escapeHtml(recipientNameConfirm);
                         const safeStatusLink = escapeHtml(statusLink);
-                        const safeDetails = escapeHtml(details).replace(/ · /g, '<br>');
+                        const detailParts = details.split(' · ').map(part => escapeHtml(part));
+                        const formattedDetailsHtml = detailParts.map(p => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);">✦ ${p}</div>`).join('');
+
                         void sendEmail(
                             clientEmailConfirm,
-                            `${recipientNameConfirm} confirmed your date`,
-                            `Hello,\n\n${recipientNameConfirm} confirmed the date.\n\nView the plan:\n${statusLink}\n\nDetails:\n${details.replace(/ · /g, '\n')}\n\nNOIR Date Studio`,
-                            `<h2>${safeRecipientName} confirmed the date</h2>
-                             <p><strong>View the plan:</strong><br>
-                             <a href="${safeStatusLink}" style="color:#8f6144;">${safeStatusLink}</a></p>
-                             <p><strong>Details:</strong><br>${safeDetails}</p>
-                             <p>NOIR Date Studio</p>`
+                            `🎉 It's a Date! ${recipientNameConfirm} sealed the plan`,
+                            `Hello,\n\n${recipientNameConfirm} has confirmed your date plan!\n\nDetails:\n${details.replace(/ · /g, '\n')}\n\nView full live results & location:\n${statusLink}\n\nNOIR Date Studio`,
+                            `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#181120;border:1px solid #362244;border-radius:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e8e4f0;">
+                                <div style="text-align:center;margin-bottom:28px;">
+                                    <span style="display:inline-block;letter-spacing:4px;font-size:12px;font-weight:700;color:#eecf8f;text-transform:uppercase;">NOIR DATE STUDIO</span>
+                                    <div style="font-size:46px;margin:12px 0 4px;">🎉💛</div>
+                                    <h1 style="font-family:Georgia,serif;font-size:30px;font-weight:normal;margin:0 0 8px;color:#ffffff;">It's a Date!</h1>
+                                    <p style="font-size:15px;color:#f1d59d;margin:0;"><strong>${safeRecipientName}</strong> has confirmed and sealed your date with love!</p>
+                                </div>
+                                <div style="background:#241830;border:1px solid #4a2e5d;border-radius:18px;padding:22px;margin-bottom:24px;">
+                                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#eecf8f;text-transform:uppercase;margin-bottom:12px;">
+                                        ✨ Her Final Selections:
+                                    </div>
+                                    <div style="font-size:14px;color:#ffffff;line-height:1.7;">
+                                        ${formattedDetailsHtml}
+                                    </div>
+                                </div>
+                                <div style="background:#1f1629;border:1px solid #332341;border-radius:18px;padding:22px;margin-bottom:24px;text-align:center;">
+                                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#a09cb0;text-transform:uppercase;margin-bottom:10px;">
+                                        📊 Results & Live GPS Location:
+                                    </div>
+                                    <p style="font-size:13px;color:#cfcadb;margin:0 0 16px;">
+                                        View full date itinerary, response status, and captured GPS location:
+                                    </p>
+                                    <a href="${safeStatusLink}" style="display:inline-block;padding:14px 28px;background:linear-gradient(135deg, #d9b25f, #eecf8f);color:#1a0f18;text-decoration:none;border-radius:30px;font-weight:700;font-size:14px;box-shadow:0 4px 18px rgba(217,178,95,0.35);">
+                                        🔍 View Full Results & Location
+                                    </a>
+                                    <div style="margin-top:16px;font-size:12px;color:#8c859d;">
+                                        Direct link to copy:<br>
+                                        <span style="color:#eecf8f;font-family:'Courier New',Courier,monospace;font-size:11px;word-break:break-all;">${safeStatusLink}</span>
+                                    </div>
+                                </div>
+                                <p style="font-size:12px;color:#7e778d;text-align:center;margin:0;">
+                                    ✦ Date Sealed with Love · Can't wait to see you! ✦<br>
+                                    <span style="color:#d9b25f;">NOIR Date Studio</span>
+                                </p>
+                            </div>`
                         );
                     }
                     if (!previousPlan.date_confirmed) {
@@ -1248,7 +1351,7 @@ app.post('/api/track/:planKey', trackLimiter, async (req, res) => {
                         if (clientPhoneConfirm) {
                             void sendSms(
                                 clientPhoneConfirm,
-                                `${recipientNameConfirm} confirmed the date: ${details}. View the plan: ${statusLink}`
+                                `🎉 ${recipientNameConfirm} confirmed your date! Details: ${details}. View your live results & location: ${statusLink}`
                             );
                         }
                     }
