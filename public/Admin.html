@@ -30,6 +30,7 @@
             overflow-x: hidden;
             background-color: #0b0712;
             -webkit-tap-highlight-color: transparent;
+            zoom: 0.90;
         }
 
         /* --- BACKGROUND SLIDESHOW --- */
@@ -2720,6 +2721,11 @@
                 <div class="user-info">
                     <span class="user-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
                     <span id="adminAccountLabel">Admin</span>
+                    <div class="zoom-controls" style="display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);user-select:none;">
+                        <button type="button" onclick="adjustZoom(-0.05)" style="background:none;border:none;color:#eecf8f;cursor:pointer;font-weight:bold;font-size:14px;padding:0 3px;line-height:1;" title="Zoom Out (Ctrl -)">−</button>
+                        <span id="zoomLevelDisplay" style="font-size:11px;color:#cfcadb;min-width:30px;text-align:center;">90%</span>
+                        <button type="button" onclick="adjustZoom(0.05)" style="background:none;border:none;color:#eecf8f;cursor:pointer;font-weight:bold;font-size:14px;padding:0 3px;line-height:1;" title="Zoom In (Ctrl +)">+</button>
+                    </div>
                     <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
                 </div>
             </header>
@@ -3587,6 +3593,29 @@
             }
         }
 
+        // --- ZOOM CONTROL ---
+        let currentAdminZoom = 0.90;
+        function applyZoom(level) {
+            currentAdminZoom = Math.max(0.70, Math.min(1.20, Math.round(level * 100) / 100));
+            document.body.style.zoom = currentAdminZoom;
+            const display = document.getElementById('zoomLevelDisplay');
+            if (display) display.textContent = `${Math.round(currentAdminZoom * 100)}%`;
+            try { localStorage.setItem('noir_admin_zoom', currentAdminZoom); } catch(e){}
+        }
+        function adjustZoom(delta) {
+            applyZoom(currentAdminZoom + delta);
+        }
+        try {
+            const savedZoom = parseFloat(localStorage.getItem('noir_admin_zoom'));
+            if (!isNaN(savedZoom) && savedZoom >= 0.70 && savedZoom <= 1.20) {
+                applyZoom(savedZoom);
+            } else {
+                applyZoom(0.90);
+            }
+        } catch(e) {
+            applyZoom(0.90);
+        }
+
         // --- DASHBOARD DATA ---
         async function loadData() {
             const tbody = document.getElementById('plansBody');
@@ -3619,7 +3648,7 @@
                 return;
             }
 
-            tbody.innerHTML = plans.slice(0, 20).map(plan => {
+            tbody.innerHTML = plans.slice(0, 50).map(plan => {
                 let statusBadge = '';
                 if (plan.invite_disabled) {
                     statusBadge = `<span class="status-badge status-pending"><i class="fas fa-pause"></i> Invite paused</span>`;
@@ -3631,6 +3660,15 @@
                     statusBadge = '<span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span>';
                 }
                 const confirmedText = plan.date_confirmed ? '✅ Yes' : '⏳ Pending';
+                const hasLocation = plan.latitude !== null && plan.latitude !== undefined && plan.longitude !== null && plan.longitude !== undefined;
+                const locBtn = hasLocation
+                    ? `<button class="action-btn" onclick="window.open('https://www.google.com/maps?q=${plan.latitude},${plan.longitude}', '_blank')" style="padding:4px 8px;font-size:10px;background:rgba(0,240,255,0.18);border:1px solid rgba(0,240,255,0.45);color:#00f0ff;cursor:pointer;font-weight:600;" title="📍 Open GPS Coordinates (${plan.latitude.toFixed(4)}, ${plan.longitude.toFixed(4)}) · Accuracy: ±${Math.round(plan.location_accuracy || 0)}m">
+                        <i class="fas fa-map-marker-alt"></i> Location
+                       </button>`
+                    : `<button class="action-btn" onclick="alert('No GPS coordinates captured yet for ${escapeHtml(plan.recipient || 'this invitation')}. Location is recorded after she writes her name and taps Continue.')" style="padding:4px 8px;font-size:10px;opacity:0.45;color:#a09cb0;cursor:pointer;" title="No GPS coordinates captured yet">
+                        <i class="fas fa-map-marker-alt"></i> No GPS
+                       </button>`;
+
                 return `
                     <tr>
                         <td style="font-size:12px;color:rgba(160,156,176,0.7);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(plan.user_email || 'Unknown')}</td>
@@ -3640,15 +3678,18 @@
                         <td style="font-size:12px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(plan.place || '—')}</td>
                         <td>${confirmedText}</td>
                         <td style="text-align:center;white-space:nowrap;">
-                            <button class="action-btn copy-btn" onclick="copyPlanLinks('${escapeHtml(plan.plan_key)}','${escapeHtml(plan.invite_key || plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Copy Links">
-                                <i class="fas fa-copy"></i>
-                            </button>
-                            <button class="action-btn" onclick="viewPlan('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="View Details">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            <button class="action-btn danger" onclick="deletePlan('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Delete">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            <div style="display:inline-flex;gap:4px;align-items:center;justify-content:center;">
+                                ${locBtn}
+                                <button class="action-btn copy-btn" onclick="copyPlanLinks('${escapeHtml(plan.plan_key)}','${escapeHtml(plan.invite_key || plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Copy Links">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="action-btn" onclick="viewPlan('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn danger" onclick="deletePlan('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -3670,9 +3711,16 @@
                 const inviteLink = data.invite_disabled
                     ? 'Paused pending a payment review'
                     : `${baseUrl}/?plan=${encodeURIComponent(data.invite_key || planKey)}`;
+
+                const hasLocation = data.latitude !== null && data.latitude !== undefined && data.longitude !== null && data.longitude !== undefined;
+                const locHtml = hasLocation
+                    ? `<span style="color:#00f0ff;font-weight:600;">📍 <a href="https://www.google.com/maps?q=${data.latitude},${data.longitude}" target="_blank" rel="noopener noreferrer" style="color:#00f0ff;text-decoration:underline;">Open in Google Maps (${data.latitude.toFixed(5)}, ${data.longitude.toFixed(5)})</a></span> <span style="font-size:12px;color:#a09cb0;">(Accuracy: ±${Math.round(data.location_accuracy || 0)}m${data.location_at ? ` · at ${new Date(data.location_at).toLocaleTimeString()}` : ''})</span>`
+                    : '<span style="color:rgba(160,156,176,0.6);">⏳ Not captured yet (prompts after name entry)</span>';
+
                 content.innerHTML = `
                     <p><strong>Recipient:</strong> ${escapeHtml(data.recipient_name || 'Your Date')}</p>
                     <p><strong>Invitation Status:</strong> ${data.invite_disabled ? 'Paused — original results are preserved' : 'Active'}</p>
+                    <p><strong>GPS Location:</strong> ${locHtml}</p>
                     <p><strong>Page Viewed:</strong> ${data.page_viewed ? '✅ Yes' : '⏳ No'}</p>
                     <p><strong>Invitation Opens:</strong> ${Number(data.visit_count) || 0}</p>
                     <p><strong>Invitation Networks (30 days):</strong> ${Number(data.invite_network_count) || 0}</p>
@@ -3690,12 +3738,19 @@
                     <span style="font-size:12px;word-break:break-all;color:#00f0ff;">${escapeHtml(inviteLink)}</span></p>
                     <p><strong>📊 Client Status:</strong><br>
                     <span style="font-size:12px;word-break:break-all;color:#00f0ff;">${baseUrl}/customer?plan=${planKey}</span></p>
-                    <button class="action-btn success" onclick="copyPlanLinks('${escapeHtml(planKey)}','${escapeHtml(data.invite_key || planKey)}')" style="margin-top:10px;">
-                        <i class="fas fa-copy"></i> Copy All Links
-                    </button>
-                    <button class="action-btn primary" onclick="loadPlanAnalytics('${planKey}')" style="margin-top:10px;margin-left:8px;">
-                        <i class="fas fa-chart-bar"></i> View Analytics
-                    </button>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                        ${hasLocation ? `
+                            <button class="action-btn" onclick="window.open('https://www.google.com/maps?q=${data.latitude},${data.longitude}', '_blank')" style="background:rgba(0,240,255,0.2);border:1px solid rgba(0,240,255,0.45);color:#00f0ff;">
+                                <i class="fas fa-map-marker-alt"></i> View Location in Maps
+                            </button>
+                        ` : ''}
+                        <button class="action-btn success" onclick="copyPlanLinks('${escapeHtml(planKey)}','${escapeHtml(data.invite_key || planKey)}')">
+                            <i class="fas fa-copy"></i> Copy All Links
+                        </button>
+                        <button class="action-btn primary" onclick="loadPlanAnalytics('${planKey}')">
+                            <i class="fas fa-chart-bar"></i> View Analytics
+                        </button>
+                    </div>
                 `;
             } catch (error) {
                 content.innerHTML = '<p style="color:rgba(232,130,159,0.6);">Error loading plan details.</p>';

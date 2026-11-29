@@ -1013,6 +1013,10 @@ app.get('/api/status/:planKey', requireAdmin, async (req, res) => {
             status_link_view_count: Number(row.status_link_view_count) || 0,
             invite_network_count: Number(row.invite_network_count) || 0,
             status_network_count: Number(row.status_network_count) || 0,
+            latitude: row.last_latitude !== null && row.last_latitude !== undefined ? Number(row.last_latitude) : null,
+            longitude: row.last_longitude !== null && row.last_longitude !== undefined ? Number(row.last_longitude) : null,
+            location_accuracy: row.last_location_accuracy !== null && row.last_location_accuracy !== undefined ? Number(row.last_location_accuracy) : null,
+            location_at: row.last_location_at || null,
             updated_at: row.updated_at
         });
     } catch (err) {
