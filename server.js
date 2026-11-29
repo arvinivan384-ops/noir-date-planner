@@ -1,6 +1,7 @@
 const express = require('express');
 const { DatabaseSync } = require('node:sqlite');
 const { execFile } = require('node:child_process');
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sgMail = require('@sendgrid/mail');
@@ -294,6 +295,8 @@ async function createTables() {
         if (!existingPlanColumns.has('last_longitude')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_longitude REAL');
         if (!existingPlanColumns.has('last_location_accuracy')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_accuracy REAL');
         if (!existingPlanColumns.has('last_location_at')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_at TIMESTAMP');
+        if (!existingPlanColumns.has('custom_note')) await pool.query('ALTER TABLE date_plans ADD COLUMN custom_note TEXT');
+        if (!existingPlanColumns.has('music_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN music_theme TEXT DEFAULT 'golden_noir'");
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -939,6 +942,176 @@ async function createPlan(req, res) {
 
 app.get('/api/create-plan', requireAdmin, createPlan);
 app.post('/api/create-plan', requireAdmin, createPlan);
+
+// ============================================================
+//  API: PUBLIC PLAN CREATION (TSh 1,000)
+// ============================================================
+const publicCreatePlanLimiter = rateLimit(15, 15 * 60 * 1000);
+app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) => {
+    try {
+        const input = req.body || {};
+        const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+        const rawPhone = typeof input.phone === 'string' ? input.phone.trim() : '';
+        const recipientName = typeof input.recipientName === 'string' && input.recipientName.trim()
+            ? input.recipientName.trim().slice(0, 100)
+            : 'Your Date';
+        const customNote = typeof input.customNote === 'string' ? input.customNote.trim().slice(0, 500) : '';
+        const musicTheme = typeof input.musicTheme === 'string' && ['golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
+            ? input.musicTheme.trim()
+            : 'golden_noir';
+        const paymentMethod = typeof input.paymentMethod === 'string' && input.paymentMethod.trim().toLowerCase() === 'nmb'
+            ? 'nmb'
+            : 'mpesa';
+        const transactionRef = typeof input.transactionRef === 'string' ? input.transactionRef.trim().slice(0, 100) : '';
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: 'Please enter a valid email address so we can deliver your links.' });
+        }
+        if (!recipientName || recipientName.length < 2) {
+            return res.status(400).json({ error: 'Please enter the name of your date.' });
+        }
+        if (!transactionRef || transactionRef.length < 4) {
+            return res.status(400).json({ error: 'Please enter the transaction reference code from your payment confirmation SMS.' });
+        }
+
+        const phone = rawPhone ? normalizePhone(rawPhone) : null;
+        let baseUrl;
+        try {
+            baseUrl = getPublicBaseUrl(req);
+        } catch (e) {
+            baseUrl = `${req.protocol}://${req.get('host')}`;
+        }
+
+        const planKey = crypto.randomBytes(8).toString('hex');
+        let user = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
+        let userId;
+        if (user.rows.length > 0) {
+            userId = user.rows[0].id;
+        } else {
+            const newUser = await pool.query(
+                'INSERT INTO users (email, role) VALUES ($1, $2) RETURNING id',
+                [email, 'user']
+            );
+            userId = newUser.rows[0].id;
+        }
+
+        await pool.query(
+            `INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, custom_note, music_theme) 
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [planKey, planKey, userId, phone, recipientName, customNote || null, musicTheme]
+        );
+
+        // Record the TSh 1,000 payment transaction
+        try {
+            await pool.query(
+                `INSERT INTO reuse_payment_requests (plan_key, content_type, status, payment_method, transaction_reference)
+                 VALUES ($1, $2, 'approved', $3, $4)`,
+                [planKey, 'public_order_1000', paymentMethod, transactionRef]
+            );
+        } catch (payErr) {
+            console.warn('Payment record note:', payErr.message);
+        }
+
+        const inviteLink = `${baseUrl}/?plan=${planKey}`;
+        const customerLink = `${baseUrl}/customer?plan=${planKey}`;
+        const safeRecipientName = escapeHtml(recipientName);
+        const safeInviteLink = escapeHtml(inviteLink);
+        const safeCustomerLink = escapeHtml(customerLink);
+        const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`Hey ${recipientName}, I have a little question for you... ✨💛\n\n${inviteLink}`)}`;
+
+        // Send confirmation email to creator
+        const emailResult = await sendEmail(
+            email,
+            `Your NOIR date invitation for ${recipientName} is ready`,
+            `Hello,\n\nYour date invitation for ${recipientName} is ready to share!\n\n💌 1. SEND THIS LINK TO ${recipientName.toUpperCase()}:\n${inviteLink}\n(Send this to your date via WhatsApp, SMS, or DM)\n\n🔒 2. YOUR PRIVATE RESULTS & LOCATION DASHBOARD (DO NOT SHARE):\n${customerLink}\n(Keep this private to track her answers, date choices, and GPS location in real time)\n\nWishing you a lovely date,\nNOIR Date Studio`,
+            `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#181120;border:1px solid #362244;border-radius:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e8e4f0;">
+                <div style="text-align:center;margin-bottom:28px;">
+                    <span style="display:inline-block;letter-spacing:4px;font-size:12px;font-weight:700;color:#eecf8f;text-transform:uppercase;">NOIR DATE STUDIO</span>
+                    <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:12px 0 6px;color:#ffffff;">Your invitation is ready ✨</h1>
+                    <p style="font-size:15px;color:#a09cb0;margin:0;">Created with care for <strong style="color:#f1d59d;">${safeRecipientName}</strong></p>
+                </div>
+
+                <div style="background:#241830;border:1px solid #4a2e5d;border-radius:18px;padding:22px;margin-bottom:22px;">
+                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#eecf8f;text-transform:uppercase;margin-bottom:8px;">
+                        💌 1. Link to Send to ${safeRecipientName}:
+                    </div>
+                    <p style="font-size:13px;color:#cfcadb;margin:0 0 12px;line-height:1.5;">
+                        Copy and send this link to ${safeRecipientName} via WhatsApp, SMS, or DM:
+                    </p>
+                    <div style="background:#130b1b;border:1px dashed #674281;border-radius:10px;padding:12px 14px;word-break:break-all;font-family:'Courier New',Courier,monospace;font-size:13px;color:#f1d59d;margin-bottom:16px;">
+                        ${safeInviteLink}
+                    </div>
+                    <div style="text-align:center;">
+                        <a href="${escapeHtml(waShareUrl)}" 
+                           style="display:inline-block;padding:12px 24px;background:#25D366;color:#ffffff;text-decoration:none;border-radius:30px;font-weight:600;font-size:14px;box-shadow:0 4px 15px rgba(37,211,102,0.3);margin-right:8px;margin-bottom:8px;">
+                           💬 Send via WhatsApp
+                        </a>
+                        <a href="${safeInviteLink}" 
+                           style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg, #d9b25f, #eecf8f);color:#1a0f18;text-decoration:none;border-radius:30px;font-weight:600;font-size:14px;box-shadow:0 4px 15px rgba(217,178,95,0.3);margin-bottom:8px;">
+                           👀 Preview Invitation
+                        </a>
+                    </div>
+                </div>
+
+                <div style="background:#1f1629;border:1px solid #332341;border-radius:18px;padding:20px;margin-bottom:24px;">
+                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#a09cb0;text-transform:uppercase;margin-bottom:6px;">
+                        🔒 2. Your Private Results Link (Do not share):
+                    </div>
+                    <p style="font-size:13px;color:#a09cb0;margin:0 0 12px;line-height:1.5;">
+                        Use this private link to see her answers, date choices, and GPS location in real time:
+                    </p>
+                    <div style="background:#130b1b;border:1px solid #2d1d3a;border-radius:10px;padding:10px 14px;word-break:break-all;font-family:'Courier New',Courier,monospace;font-size:12px;color:#bcaec9;margin-bottom:14px;">
+                        ${safeCustomerLink}
+                    </div>
+                    <div style="text-align:center;">
+                        <a href="${safeCustomerLink}" 
+                           style="display:inline-block;padding:11px 22px;background:#382449;color:#eecf8f;text-decoration:none;border-radius:24px;font-weight:600;font-size:13px;border:1px solid #5a3875;">
+                           📊 View Live Results Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <p style="font-size:12px;color:#7e778d;text-align:center;margin:24px 0 0;line-height:1.6;">
+                    You will receive an instant email alert the moment ${safeRecipientName} answers! ✦<br>
+                    <span style="color:#d9b25f;">NOIR Date Studio</span> · Made with love
+                </p>
+            </div>`
+        );
+
+        // Admin Notification of new 1,000 TSh order
+        sendAdminNotification(
+            `💰 New Public Plan (TSh 1,000) for ${recipientName}`,
+            `Customer: ${email}\nPhone: ${rawPhone || '—'}\nRecipient: ${recipientName}\nMethod: ${paymentMethod.toUpperCase()}\nTransaction Ref: ${transactionRef}\nPlan Key: ${planKey}`
+        );
+
+        res.json({
+            success: true,
+            planKey,
+            inviteLink,
+            customerLink,
+            recipientName,
+            waShareUrl,
+            emailAccepted: emailResult.sent
+        });
+    } catch (err) {
+        console.error('❌ Public plan creation error:', err);
+        res.status(500).json({ error: 'Unable to create your invitation. Please check your details and try again.' });
+    }
+});
+
+app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
+    try {
+        const inviteKey = req.params.inviteKey;
+        const result = await pool.query(
+            'SELECT recipient_name, custom_note, music_theme FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            [inviteKey]
+        );
+        if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
+        res.json(result.rows[0]);
+    } catch (e) {
+        res.status(500).json({ error: 'Error fetching plan metadata' });
+    }
+});
 
 const adminLoginLimiter = rateLimit(10, 15 * 60 * 1000);
 app.post('/api/admin/login', adminLoginLimiter, (req, res) => {
@@ -1687,6 +1860,10 @@ app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'Admin.html'));
 });
 
+app.get('/create', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'create.html'));
+});
+
 app.get('/', async (req, res) => {
     const inviteKey = typeof req.query.plan === 'string' ? req.query.plan : '';
     if (inviteKey) {
@@ -1695,7 +1872,7 @@ app.get('/', async (req, res) => {
         }
         try {
             const result = await pool.query(
-                'SELECT plan_key, invite_disabled FROM date_plans WHERE invite_key = $1',
+                'SELECT plan_key, recipient_name, invite_disabled FROM date_plans WHERE invite_key = $1',
                 [inviteKey]
             );
             if (result.rows.length === 0) {
@@ -1725,6 +1902,20 @@ app.get('/', async (req, res) => {
                 if (await disableInvitationIfReused(planKey, req)) {
                     return res.status(410).send('This invitation has been paused after suspected reuse. Ask the person who shared it for an updated link.');
                 }
+            }
+
+            const recipientName = result.rows[0].recipient_name;
+            if (recipientName) {
+                let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+                const safeName = escapeHtml(recipientName);
+                html = html.replace(
+                    '<meta property="og:title" content="A little invitation made just for you ✨">',
+                    `<meta property="og:title" content="${safeName}, a little invitation made just for you ✨">`
+                ).replace(
+                    '<meta name="twitter:title" content="A little invitation made just for you ✨">',
+                    `<meta name="twitter:title" content="${safeName}, a little invitation made just for you ✨">`
+                );
+                return res.type('html').send(html);
             }
         } catch (error) {
             console.error('❌ Invitation access logging error:', error.message);

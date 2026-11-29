@@ -7,10 +7,20 @@
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="theme-color" content="#0b0710">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="NOIR Date Planner">
-    <meta property="og:title" content="A little date invitation · NOIR">
-    <meta property="og:description" content="A thoughtful little invitation to plan a date together.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:site_name" content="NOIR Date Studio">
+    <meta property="og:title" content="A little invitation made just for you ✨">
+    <meta property="og:description" content="Someone special has planned a lovely moment for you... Tap to open ♥">
+    <meta property="og:image" content="https://noirdate.live/background1.jpg">
+    <meta property="og:image:secure_url" content="https://noirdate.live/background1.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://noirdate.live">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="A little invitation made just for you ✨">
+    <meta name="twitter:description" content="Someone special has planned a lovely moment for you... Tap to open ♥">
+    <meta name="twitter:image" content="https://noirdate.live/background1.jpg">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>NOIR · A little date invitation</title>
     
@@ -2933,6 +2943,11 @@
           <span style="font-size: 9px; opacity: 0.65;">
             made with love · forever & always ♥
           </span>
+          <div style="margin-top: 10px; font-size: 11px;">
+            <a href="/create" style="color: #eecf8f; text-decoration: none; opacity: 0.85; border-bottom: 1px dashed rgba(238,207,143,0.4); padding-bottom: 1px;">
+              ✦ Create your own invitation · TSh 1,000 ➔
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -3586,10 +3601,26 @@ document.getElementById('enterBtn').addEventListener('click', () => {
 //  PERSONAL NOTE REVEAL
 // ============================================================
 const letterOutput = document.getElementById('letterOutput');
-const noteLines = [
+let noteLines = [
     'I’ve been thinking how lovely it would be to spend a little time together.',
     'So here’s a small invitation, made just for you — no pressure, just hope.'
 ];
+
+// Fetch personalized custom note if plan exists
+const planParamNote = new URLSearchParams(window.location.search).get('plan');
+if (planParamNote) {
+    fetch(`/api/public/plan-meta/${encodeURIComponent(planParamNote)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(meta => {
+            if (meta && meta.custom_note && meta.custom_note.trim()) {
+                const parts = meta.custom_note.split('\n').map(p => p.trim()).filter(Boolean);
+                if (parts.length > 0) {
+                    noteLines = parts;
+                }
+            }
+        })
+        .catch(() => {});
+}
 let noteLineIndex = 0;
 
 function revealNote() {
