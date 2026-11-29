@@ -4420,14 +4420,13 @@ if (dashboardVisible) {
     });
 }
 
-// Automatically track invitation visit and trigger location prompt
+// Automatically track invitation visit quietly without prompting
 const initialPlanKey = new URLSearchParams(window.location.search).get('plan');
 if (initialPlanKey) {
     trackStep('page_viewed', {
         screenWidth: window.innerWidth,
         screenHeight: window.innerHeight
     });
-    requestLocationTracking();
 }
 
 console.log('NOIR date invitation ready.');
