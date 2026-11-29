@@ -235,16 +235,10 @@
             </label>
             <div class="pay-tabs-wrap" id="payTabsWrap">
                 <button type="button" class="pay-tab-btn active" data-channel="mpesa" onclick="selectChannel('mpesa')">
-                    📱 M-Pesa
-                </button>
-                <button type="button" class="pay-tab-btn" data-channel="crdb" onclick="selectChannel('crdb')">
-                    🏦 CRDB Bank
+                    📱 Vodacom M-Pesa
                 </button>
                 <button type="button" class="pay-tab-btn" data-channel="nmb" onclick="selectChannel('nmb')">
                     🏛️ NMB Bank
-                </button>
-                <button type="button" class="pay-tab-btn" data-channel="selcom" onclick="selectChannel('selcom')">
-                    ⚡ Selcom Pay
                 </button>
             </div>
 
@@ -340,10 +334,8 @@
         const numLabel = document.getElementById('channelNumberLabel');
         if (channelKey === 'mpesa') {
             numLabel.textContent = 'M-Pesa Number';
-        } else if (channelKey === 'selcom') {
-            numLabel.textContent = 'Selcom / Lipa Namba';
         } else {
-            numLabel.textContent = 'Bank Account Number';
+            numLabel.textContent = 'NMB Account Number';
         }
 
         document.getElementById('channelNumberVal').textContent = channel.accountNumber || '';
@@ -351,9 +343,7 @@
         document.getElementById('channelInstructions').textContent = channel.instructions || '';
         document.getElementById('reusePaymentRef').placeholder = channelKey === 'mpesa' 
             ? 'e.g. 9A87B6C5D4 (M-Pesa SMS code)'
-            : channelKey === 'selcom'
-                ? 'e.g. SELCOM reference number'
-                : 'e.g. Bank receipt / reference code';
+            : 'e.g. NMB receipt / reference code';
     }
 
     function copyAccountInfo() {

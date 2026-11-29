@@ -596,9 +596,8 @@ function getReusePaymentDetails() {
     const amount = Number.isSafeInteger(configuredAmount) && configuredAmount > 0 ? configuredAmount : 2000;
     const defaultName = process.env.REUSE_PAYMENT_NAME || 'MAGRETH MAPINDA';
     const mpesaNumber = process.env.REUSE_PAYMENT_NUMBER || '0753058298';
-    const crdbAccount = process.env.REUSE_PAYMENT_CRDB_ACCOUNT || '0152829800000';
-    const nmbAccount = process.env.REUSE_PAYMENT_NMB_ACCOUNT || '20110023456';
-    const selcomNumber = process.env.REUSE_PAYMENT_SELCOM_NUMBER || '7892345';
+    const nmbAccount = process.env.REUSE_PAYMENT_NMB_ACCOUNT || '31010108809';
+    const nmbName = process.env.REUSE_PAYMENT_NMB_NAME || 'IVAN MARINYA';
 
     return {
         amount,
@@ -615,32 +614,14 @@ function getReusePaymentDetails() {
                 accountName: defaultName,
                 instructions: 'Lipa kwa M-Pesa au tuma pesa kwa namba hii (Piga *150*00#).'
             },
-            crdb: {
-                id: 'crdb',
-                name: 'CRDB Bank (SimBanking)',
-                badge: 'CRDB Bank',
-                icon: '🏦',
-                accountNumber: crdbAccount,
-                accountName: process.env.REUSE_PAYMENT_CRDB_NAME || defaultName,
-                instructions: 'Tuma kwa akaunti kupitia SimBanking App au piga *150*03#.'
-            },
             nmb: {
                 id: 'nmb',
                 name: 'NMB Bank (NMB Mkononi)',
                 badge: 'NMB Bank',
                 icon: '🏛️',
                 accountNumber: nmbAccount,
-                accountName: process.env.REUSE_PAYMENT_NMB_NAME || defaultName,
-                instructions: 'Tuma kwa akaunti kupitia NMB Mkononi (*150*66#) au NMB App.'
-            },
-            selcom: {
-                id: 'selcom',
-                name: 'Selcom Pay / Lipa Namba',
-                badge: 'Selcom Pay',
-                icon: '⚡',
-                accountNumber: selcomNumber,
-                accountName: process.env.REUSE_PAYMENT_SELCOM_NAME || 'NOIR STUDIO / ' + defaultName,
-                instructions: 'Lipa kwa Lipa Namba / Selcom Pay kutoka mtandao wowote wa simu au benki.'
+                accountName: nmbName,
+                instructions: 'Tuma kwa akaunti ya NMB kupitia NMB Mkononi (*150*66#) au NMB App.'
             }
         }
     };
@@ -1377,7 +1358,7 @@ app.post('/api/customer/reuse-payment/:planKey', customerStatusLimiter, reusePay
     }
 
     const rawMethod = (req.get('x-payment-method') || 'mpesa').trim().toLowerCase();
-    const paymentMethod = ['mpesa', 'crdb', 'nmb', 'selcom'].includes(rawMethod) ? rawMethod : 'mpesa';
+    const paymentMethod = ['mpesa', 'nmb'].includes(rawMethod) ? rawMethod : 'mpesa';
 
     let transactionRef = (req.get('x-transaction-reference') || '').trim().replace(/[\s-]/g, '').toUpperCase();
     if (transactionRef) {
