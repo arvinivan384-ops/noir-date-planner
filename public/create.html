@@ -8,37 +8,37 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NOIR Date Studio" />
   <meta property="og:title" content="An Unforgettable Date Invitation · NOIR Date Studio" />
-  <meta property="og:description" content="Turn a simple date question into an intimate, cinematic memory she will treasure. Music, custom letter notes, and real-time alerts." />
+  <meta property="og:description" content="Plan an unforgettable date. Romantic music, personal letters, choices, and real-time live response tracking." />
   <meta property="og:image" content="https://noirdate.live/pic/couple-love.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <title>An Unforgettable Date Invitation · NOIR Date Studio</title>
+  <title>NOIR Date Studio · An Unforgettable Date Invitation</title>
 
-  <!-- Google Fonts: DM Sans & Playfair Display -->
+  <!-- Google Fonts: Plus Jakarta Sans, DM Sans & Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     /* ============================================================ */
-    /*  NOIR DARK LUXURY DESIGN SYSTEM (OBSIDIAN, WARM GOLD & GLASS)  */
+    /*  RAUT FORMAT + NOIR DARK LUXURY DESIGN SYSTEM               */
     /* ============================================================ */
     :root {
-      --bg-dark: #0b0712;
-      --bg-card: linear-gradient(150deg, rgba(46, 30, 52, 0.92) 0%, rgba(24, 15, 30, 0.96) 100%);
-      --bg-card-subtle: rgba(20, 13, 27, 0.85);
+      --bg-dark: #07040a;
+      --card-bg: linear-gradient(150deg, rgba(38, 24, 46, 0.90) 0%, rgba(18, 11, 24, 0.95) 100%);
+      --card-bg-subtle: rgba(22, 14, 28, 0.85);
+      --card-border: rgba(238, 207, 143, 0.25);
+      --card-border-hover: rgba(238, 207, 143, 0.5);
       --gold-primary: #eecf8f;
-      --gold-light: #f1d59d;
+      --gold-bright: #f8dfaa;
       --gold-deep: #d9b25f;
-      --gold-border: rgba(238, 207, 143, 0.28);
-      --gold-border-bright: rgba(238, 207, 143, 0.5);
       --text-main: #ffffff;
       --text-muted: #bcaec9;
       --text-dim: #8b8398;
       --accent-green: #25D366;
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 24px;
-      --shadow-card: 0 30px 80px -25px rgba(0, 0, 0, 0.9), 0 0 45px rgba(232, 130, 159, 0.08);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --shadow-card: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(232, 130, 159, 0.08);
       --shadow-gold: 0 4px 22px rgba(217, 178, 95, 0.35);
     }
 
@@ -56,20 +56,17 @@
       min-height: 100vh;
       background: var(--bg-dark);
       color: var(--text-main);
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', -apple-system, sans-serif;
       overflow-x: hidden;
-      padding: 24px 16px 56px;
+      padding: 16px 16px 60px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
       position: relative;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ============================================================ */
-    /*  AMBIENT PHOTO BACKGROUND (FROM FOLDER)                     */
-    /* ============================================================ */
+    /* Ambient Background Layer with Photo */
     #slideshow-container {
       position: fixed;
       inset: 0;
@@ -84,322 +81,487 @@
       background-position: center 25%;
       background-size: cover;
       background-repeat: no-repeat;
-      filter: brightness(0.35) contrast(1.15) saturate(1.1);
+      filter: brightness(0.32) contrast(1.15) saturate(1.1);
       transform: scale(1.02);
       transition: background-image 800ms ease-in-out;
     }
     .bg-overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 12%, rgba(42, 28, 54, 0.68) 0%, rgba(11, 7, 18, 0.93) 80%);
+      background: radial-gradient(circle at 50% 12%, rgba(42, 28, 54, 0.72) 0%, rgba(7, 4, 10, 0.94) 80%);
     }
 
-    .container {
+    /* Outer Wrapper in Raut.africa Layout Scale */
+    .page-wrap {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 540px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
     /* ============================================================ */
-    /*  BRAND HEADER                                               */
+    /*  1. STICKY GLASSMORPHIC NAVBAR (RAUT FORMAT)                */
     /* ============================================================ */
-    .brand-header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .brand-logo-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 3.5px;
-      color: var(--gold-primary);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    .brand-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 32px;
-      font-weight: 600;
-      color: #fff;
-      line-height: 1.22;
-      margin-bottom: 8px;
-      letter-spacing: -0.5px;
-    }
-    .brand-subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      max-width: 460px;
-      margin: 0 auto 12px;
-    }
-    .price-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(238, 207, 143, 0.12);
-      border: 1px solid var(--gold-border-bright);
+    .navbar {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      background: rgba(19, 12, 26, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
       border-radius: 9999px;
-      padding: 5px 16px;
-      font-size: 12.5px;
-      color: var(--gold-light);
-      font-weight: 600;
-      letter-spacing: 0.3px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
     }
-
-    /* Scan QR Quick Access Button */
-    .qr-quick-btn {
-      margin-top: 10px;
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .nav-logo-icon {
+      font-size: 16px;
+      color: var(--gold-primary);
+    }
+    .nav-logo-text {
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+    .nav-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--gold-primary);
+      background: rgba(238, 207, 143, 0.15);
+      border: 1px solid rgba(238, 207, 143, 0.35);
+      padding: 2px 7px;
+      border-radius: 12px;
+      letter-spacing: 1px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 150ms ease;
+    }
+    .nav-link:hover {
+      color: var(--gold-bright);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn-qr {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--gold-border);
+      border: 1px solid var(--card-border);
       border-radius: 20px;
-      padding: 6px 15px;
+      padding: 6px 14px;
       font-size: 11.5px;
-      color: var(--gold-light);
+      font-weight: 700;
+      color: var(--gold-bright);
       cursor: pointer;
       transition: all 180ms ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .qr-quick-btn:hover {
-      background: rgba(238, 207, 143, 0.18);
-      border-color: var(--gold-deep);
+    .nav-btn-qr:hover {
+      background: rgba(238, 207, 143, 0.2);
+      border-color: var(--gold-primary);
+    }
+    .nav-btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold-bright));
+      color: #170d1d;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 15px rgba(217, 178, 95, 0.35);
+      transition: all 180ms ease;
+    }
+    .nav-btn-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(217, 178, 95, 0.5);
     }
 
     /* ============================================================ */
-    /*  GLASS CARD CONTAINERS                                       */
+    /*  2. HERO SECTION (RAUT FORMAT)                              */
     /* ============================================================ */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--gold-border);
-      border-radius: var(--radius-lg);
-      padding: 26px 20px;
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      box-shadow: var(--shadow-card);
+    .hero {
+      text-align: center;
+      padding: 10px 0 40px;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      background: rgba(238, 207, 143, 0.12);
+      border: 1px solid rgba(238, 207, 143, 0.35);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       margin-bottom: 20px;
     }
-
-    /* View Visibility Transitions */
-    .view-section {
-      display: none;
-      animation: fadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(34px, 5.5vw, 54px);
+      font-weight: 600;
+      line-height: 1.18;
+      color: #fff;
+      margin-bottom: 18px;
+      letter-spacing: -0.5px;
     }
-    .view-section.active-view {
-      display: block;
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fff 20%, var(--gold-bright) 70%, var(--gold-deep) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .hero-subtitle {
+      font-size: clamp(15px, 2vw, 17px);
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 620px;
+      margin: 0 auto 30px;
+    }
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 32px;
+      border-radius: 36px;
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold-bright));
+      color: #170d1d;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 30px rgba(217, 178, 95, 0.4);
+      transition: all 200ms ease;
+    }
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(217, 178, 95, 0.55);
+    }
+    .btn-hero-concierge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 36px;
+      background: rgba(37, 211, 102, 0.12);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: var(--accent-green);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 200ms ease;
+    }
+    .btn-hero-concierge:hover {
+      background: rgba(37, 211, 102, 0.22);
+      border-color: var(--accent-green);
+      transform: translateY(-2px);
     }
 
     /* ============================================================ */
-    /*  HERO SLIDESHOW (FULL WIDTH, NO BLACK SIDEBARS)             */
+    /*  3. HERO VISUAL SHOWCASE (FULL HD SLIDESHOW BANNER)         */
     /* ============================================================ */
-    .hero-slideshow-container {
-      width: 100%;
-      margin-bottom: 24px;
-    }
-    .hero-slide-wrap {
+    .hero-showcase {
       position: relative;
       width: 100%;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       overflow: hidden;
-      border: 1px solid var(--gold-border);
-      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      margin-bottom: 60px;
       background: #000;
     }
-    .hero-slide-img {
+    .hero-showcase-img {
       width: 100%;
       height: auto;
       display: block;
-      transition: opacity 300ms ease;
+      transition: opacity 350ms ease;
     }
-    .hero-slide-overlay {
+    .hero-showcase-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(14, 8, 20, 0.88) 90%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(7, 4, 10, 0.9) 88%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 18px 16px;
+      padding: 26px 24px;
       text-align: left;
     }
-    .hero-slide-tag {
-      font-size: 10.5px;
+    .showcase-floating-badge {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      background: rgba(19, 12, 26, 0.88);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
       font-weight: 700;
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+    .showcase-tag {
+      font-size: 11px;
+      font-weight: 800;
       letter-spacing: 2px;
       color: var(--gold-primary);
       text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
-    .hero-slide-caption {
+    .showcase-caption {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 18px;
-      color: #fff;
+      font-size: clamp(20px, 3.5vw, 28px);
       font-weight: 600;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      color: #fff;
     }
-    .hero-slide-dots {
+    .showcase-controls {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
       display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
     }
-    .hero-dot {
-      width: 7px;
-      height: 7px;
+    .showcase-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.25);
       cursor: pointer;
       transition: all 200ms ease;
     }
-    .hero-dot.active {
+    .showcase-dot.active {
       background: var(--gold-primary);
-      width: 18px;
+      width: 22px;
       border-radius: 10px;
     }
 
     /* ============================================================ */
-    /*  SEPARATE STORY PARAGRAPHS (EACH WITH ITS OWN HD PICTURE)    */
+    /*  4. RAUT BENTO GRID: THE NOIR EXPERIENCE                    */
     /* ============================================================ */
-    .story-section-title {
+    .section-header {
       text-align: center;
-      margin: 10px 0 20px;
+      margin-bottom: 36px;
     }
-    .story-eyebrow {
+    .section-eyebrow {
       font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-primary);
-      letter-spacing: 2px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
-      display: block;
-      margin-bottom: 4px;
+      color: var(--gold-primary);
+      margin-bottom: 8px;
+      display: inline-block;
     }
-    .story-main-heading {
+    .section-title {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 22px;
+      font-size: clamp(26px, 4vw, 38px);
       font-weight: 600;
       color: #fff;
+      line-height: 1.25;
+      margin-bottom: 8px;
     }
-    .story-intro-text {
-      font-size: 13px;
+    .section-desc {
+      font-size: 14.5px;
       color: var(--text-muted);
-      margin-top: 6px;
-      line-height: 1.5;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.55;
     }
 
-    .story-card {
-      background: var(--bg-card-subtle);
-      border: 1px solid var(--gold-border);
-      border-radius: var(--radius-md);
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
       padding: 16px;
-      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       text-align: left;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+    .bento-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-border-hover);
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85);
     }
     /* FULL HD PICTURE WITH ZERO BLACK SIDEBARS (100% WIDTH OF CARD) */
-    .story-card-img {
+    .bento-visual {
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(238, 207, 143, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      background: #000;
+    }
+    .bento-img {
       width: 100%;
       height: auto;
       display: block;
-      border-radius: 12px;
-      border: 1px solid rgba(238, 207, 143, 0.2);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-      margin-bottom: 14px;
+      transition: transform 500ms ease;
     }
-    .story-card-badge {
+    .bento-card:hover .bento-img {
+      transform: scale(1.025);
+    }
+    .bento-body {
+      padding: 4px 6px 8px;
+    }
+    .bento-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 1.5px;
       color: var(--gold-primary);
       text-transform: uppercase;
-      letter-spacing: 1.2px;
       margin-bottom: 6px;
     }
-    .story-card-title {
+    .bento-title {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 600;
       color: #fff;
       margin-bottom: 8px;
       line-height: 1.3;
     }
-    .story-card-desc {
-      font-size: 13px;
+    .bento-text {
+      font-size: 13.5px;
       color: var(--text-muted);
       line-height: 1.55;
     }
 
     /* ============================================================ */
-    /*  HOW IT WORKS STEPS                                         */
+    /*  5. HOW IT WORKS (3 SIMPLE STEPS)                           */
     /* ============================================================ */
-    .how-it-works {
+    .steps-section {
+      background: linear-gradient(150deg, rgba(32, 20, 38, 0.82) 0%, rgba(16, 10, 22, 0.90) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 26px;
+      backdrop-filter: blur(20px);
+      margin-bottom: 60px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 28px;
+    }
+    .step-item {
       background: rgba(14, 9, 20, 0.75);
-      border: 1px dashed var(--gold-border);
-      border-radius: var(--radius-md);
-      padding: 18px 16px;
-      margin-bottom: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: left;
+      transition: border-color 200ms ease;
     }
-    .how-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: var(--gold-primary);
-      text-transform: uppercase;
-      margin-bottom: 12px;
-      text-align: center;
+    .step-item:hover {
+      border-color: rgba(238, 207, 143, 0.35);
     }
-    .how-step {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-      color: #d8d2e2;
-      line-height: 1.45;
-    }
-    .how-step:last-child {
-      margin-bottom: 0;
-    }
-    .how-num {
-      width: 20px;
-      height: 20px;
+    .step-number {
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: rgba(238, 207, 143, 0.2);
-      color: var(--gold-light);
-      font-weight: 700;
-      font-size: 11px;
+      background: rgba(238, 207, 143, 0.15);
+      border: 1px solid rgba(238, 207, 143, 0.4);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
+      margin-bottom: 14px;
+    }
+    .step-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .step-detail {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
     /* ============================================================ */
-    /*  STEPPER INDICATOR                                          */
+    /*  6. CREATION STUDIO CARD (#createSection)                   */
     /* ============================================================ */
+    .create-card {
+      background: linear-gradient(150deg, rgba(38, 24, 46, 0.96) 0%, rgba(18, 11, 24, 0.98) 100%);
+      border: 1px solid rgba(238, 207, 143, 0.35);
+      border-radius: 30px;
+      padding: 36px 26px;
+      max-width: 580px;
+      margin: 0 auto 50px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(232, 130, 159, 0.08);
+      text-align: left;
+    }
+
+    /* Stepper Bar */
     .step-indicator {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 26px;
     }
     .step-dot {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-dim);
+      font-weight: 700;
+      color: #7b748a;
       letter-spacing: 0.5px;
       text-transform: uppercase;
     }
@@ -419,18 +581,17 @@
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      color: inherit;
     }
     .step-dot.active .step-bullet {
       background: var(--gold-primary);
-      color: #1a0f18;
+      color: #170d1d;
       border-color: var(--gold-primary);
-      font-weight: 700;
-      box-shadow: 0 0 10px rgba(238, 207, 143, 0.5);
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(238, 207, 143, 0.5);
     }
     .step-dot.done .step-bullet {
       background: #4cd964;
-      color: #1a0f18;
+      color: #170d1d;
       border-color: #4cd964;
     }
     .step-line {
@@ -439,9 +600,7 @@
       background: rgba(255, 255, 255, 0.15);
     }
 
-    /* ============================================================ */
-    /*  FORM ELEMENTS                                              */
-    /* ============================================================ */
+    /* Forms */
     .form-group {
       margin-bottom: 18px;
       text-align: left;
@@ -449,144 +608,134 @@
     .form-label {
       display: block;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.5px;
       color: var(--gold-primary);
       margin-bottom: 7px;
     }
     .form-label span {
-      color: var(--text-dim);
+      color: var(--text-muted);
       font-weight: 400;
       font-size: 11px;
     }
-
     .form-input, .form-textarea {
       width: 100%;
-      background: rgba(16, 10, 22, 0.85);
+      background: rgba(13, 8, 18, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 13px 15px;
       color: #fff;
       font-size: 14px;
       font-family: inherit;
       outline: none;
-      transition: border-color 200ms ease, box-shadow 200ms ease;
+      transition: all 200ms ease;
     }
     .form-input:focus, .form-textarea:focus {
-      border-color: var(--gold-deep);
-      box-shadow: 0 0 0 2px rgba(217, 178, 95, 0.28);
-    }
-    .form-input::placeholder, .form-textarea::placeholder {
-      color: rgba(188, 174, 201, 0.45);
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 2px rgba(217, 178, 95, 0.25);
     }
     .form-textarea {
       resize: vertical;
       min-height: 80px;
     }
 
-    /* ============================================================ */
-    /*  PAYMENT BOX                                                */
-    /* ============================================================ */
+    /* Payment Box */
     .payment-box {
-      background: rgba(16, 10, 22, 0.9);
-      border: 1px solid var(--gold-border);
-      border-radius: var(--radius-md);
-      padding: 18px 16px;
-      margin-bottom: 20px;
+      background: rgba(14, 9, 20, 0.92);
+      border: 1px solid rgba(238, 207, 143, 0.25);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 22px;
     }
     .payment-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
     }
     .payment-title {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold-primary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .payment-amount {
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 800;
       color: #fff;
     }
 
-    /* Channel Tabs */
+    /* Tabs */
     .channel-tabs {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .channel-tab {
       flex: 1;
-      padding: 10px 6px;
-      border-radius: 10px;
+      padding: 10px 8px;
+      border-radius: 12px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: #cfcadb;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
       transition: all 180ms ease;
     }
     .channel-tab.active {
       background: rgba(238, 207, 143, 0.2);
-      border-color: var(--gold-deep);
-      color: var(--gold-light);
+      border-color: var(--gold-primary);
+      color: var(--gold-bright);
     }
-
     .channel-details {
-      background: rgba(10, 6, 15, 0.7);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      background: rgba(9, 5, 13, 0.7);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .channel-num-label {
-      font-size: 10.5px;
-      color: var(--text-dim);
+      font-size: 10px;
+      color: #8c859d;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 2px;
     }
     .channel-num-val {
       font-size: 17px;
-      font-weight: 700;
-      color: var(--gold-light);
+      font-weight: 800;
+      color: var(--gold-bright);
       font-family: 'Courier New', monospace;
     }
     .channel-name {
-      font-size: 11.5px;
-      color: var(--text-muted);
+      font-size: 11px;
+      color: #bcaec9;
       margin-top: 2px;
     }
-
     .copy-btn {
       background: rgba(238, 207, 143, 0.15);
-      border: 1px solid var(--gold-border);
+      border: 1px solid rgba(238, 207, 143, 0.35);
       color: var(--gold-primary);
       border-radius: 8px;
       padding: 7px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       transition: all 150ms ease;
     }
     .copy-btn:hover {
       background: var(--gold-primary);
-      color: #1a0f18;
+      color: #170d1d;
     }
 
-    /* ============================================================ */
-    /*  SOUNDTRACK THEME SELECTOR                                   */
-    /* ============================================================ */
+    /* Music Selector */
     .theme-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -594,7 +743,7 @@
       margin-top: 4px;
     }
     .theme-option {
-      background: rgba(20, 14, 28, 0.7);
+      background: rgba(18, 11, 24, 0.7);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 11px 12px;
@@ -611,110 +760,76 @@
       border-color: rgba(238, 207, 143, 0.4);
     }
     .theme-option.active {
-      border-color: var(--gold-deep);
+      border-color: var(--gold-primary);
       background: rgba(217, 178, 95, 0.18);
-      color: var(--gold-light);
-      font-weight: 600;
+      color: var(--gold-bright);
+      font-weight: 700;
     }
-    .theme-option input {
-      display: none;
-    }
+    .theme-option input { display: none; }
 
-    /* ============================================================ */
-    /*  BUTTONS                                                    */
-    /* ============================================================ */
-    .btn-primary {
+    /* Action Buttons */
+    .btn-submit {
       display: block;
       width: 100%;
-      padding: 15px;
+      padding: 16px;
       border: none;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, var(--gold-deep), var(--gold-primary));
-      color: #1a0f18;
+      border-radius: 30px;
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold-bright));
+      color: #170d1d;
       font-family: inherit;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: var(--shadow-gold);
-      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
-      text-decoration: none;
+      box-shadow: 0 4px 25px rgba(217, 178, 95, 0.4);
+      transition: all 180ms ease;
       text-align: center;
+      text-decoration: none;
     }
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 28px rgba(217, 178, 95, 0.48);
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(217, 178, 95, 0.55);
     }
-    .btn-primary:disabled {
+    .btn-submit:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
-
-    .btn-secondary {
+    .btn-back {
       display: block;
       width: 100%;
-      padding: 11px;
+      padding: 12px;
       background: transparent;
       border: none;
-      color: var(--text-dim);
-      font-size: 12.5px;
-      font-weight: 500;
+      color: #a09cb0;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       margin-top: 8px;
-      transition: color 150ms ease;
       text-align: center;
+      transition: color 150ms ease;
     }
-    .btn-secondary:hover {
+    .btn-back:hover {
       color: var(--gold-primary);
     }
-
-    .concierge-box {
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px dashed rgba(238, 207, 143, 0.22);
-      text-align: center;
-    }
-    .concierge-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 20px;
-      background: rgba(37, 211, 102, 0.12);
-      border: 1px solid rgba(37, 211, 102, 0.4);
-      border-radius: 9999px;
-      color: var(--accent-green);
-      font-size: 12.5px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 180ms ease;
-    }
-    .concierge-link:hover {
-      background: rgba(37, 211, 102, 0.2);
-      transform: translateY(-1px);
-    }
-
     .error-msg {
-      background: rgba(235, 87, 87, 0.16);
-      border: 1px solid rgba(235, 87, 87, 0.45);
+      background: rgba(235, 87, 87, 0.15);
+      border: 1px solid rgba(235, 87, 87, 0.4);
       color: #ff9999;
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 12px;
       margin-bottom: 16px;
       display: none;
       text-align: left;
     }
 
-    /* ============================================================ */
-    /*  SUCCESS DELIVERY SCREEN                                     */
-    /* ============================================================ */
+    /* Success Card */
     .success-card {
       display: none;
       text-align: center;
     }
     .success-icon {
-      font-size: 44px;
-      margin-bottom: 12px;
+      font-size: 46px;
+      margin-bottom: 10px;
       animation: heartPulse 1.8s infinite ease-in-out;
     }
     @keyframes heartPulse {
@@ -730,22 +845,21 @@
     }
     .success-subtitle {
       font-size: 13px;
-      color: var(--text-muted);
+      color: #cfcadb;
       margin-bottom: 22px;
       line-height: 1.5;
     }
-
     .link-box {
-      background: rgba(19, 11, 27, 0.9);
-      border: 1px dashed var(--gold-border);
-      border-radius: var(--radius-md);
-      padding: 16px;
+      background: rgba(14, 9, 20, 0.88);
+      border: 1px dashed rgba(238, 207, 143, 0.4);
+      border-radius: 16px;
+      padding: 18px;
       margin-bottom: 16px;
       text-align: left;
     }
     .link-box-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold-primary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -754,22 +868,21 @@
     .link-box-url {
       font-family: 'Courier New', monospace;
       font-size: 12px;
-      color: var(--gold-light);
+      color: var(--gold-bright);
       word-break: break-all;
       margin-bottom: 12px;
       background: rgba(0, 0, 0, 0.45);
       padding: 8px 10px;
       border-radius: 8px;
     }
-
     .action-btn-whatsapp {
       display: block;
       width: 100%;
       padding: 13px;
-      border-radius: 9999px;
+      border-radius: 26px;
       background: var(--accent-green);
       color: #fff;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       text-decoration: none;
       box-shadow: 0 4px 18px rgba(37, 211, 102, 0.35);
@@ -777,81 +890,56 @@
       text-align: center;
       transition: transform 180ms ease;
     }
-    .action-btn-whatsapp:hover {
-      transform: translateY(-1px);
-    }
+    .action-btn-whatsapp:hover { transform: translateY(-1px); }
     .action-btn-preview {
-      display: block;
+      display: inline-block;
       width: 100%;
       padding: 11px;
-      border-radius: 9999px;
+      border-radius: 26px;
       background: rgba(238, 207, 143, 0.15);
-      border: 1px solid var(--gold-border);
-      color: var(--gold-light);
-      font-weight: 600;
+      border: 1px solid rgba(238, 207, 143, 0.35);
+      color: var(--gold-bright);
+      font-weight: 700;
       font-size: 13px;
       text-decoration: none;
       text-align: center;
       transition: all 180ms ease;
     }
-    .action-btn-preview:hover {
-      background: rgba(238, 207, 143, 0.25);
-    }
+    .action-btn-preview:hover { background: rgba(238, 207, 143, 0.25); }
     .action-btn-dashboard {
       display: block;
       width: 100%;
       padding: 12px;
-      border-radius: 9999px;
+      border-radius: 26px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: var(--gold-primary);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
       text-decoration: none;
       text-align: center;
       transition: all 180ms ease;
     }
-    .action-btn-dashboard:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
+    .action-btn-dashboard:hover { background: rgba(255, 255, 255, 0.14); }
 
-    .footer-note {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 11.5px;
-      color: rgba(188, 174, 201, 0.65);
-      line-height: 1.6;
-    }
-    .footer-note a {
-      color: var(--gold-primary);
-      text-decoration: none;
-    }
-    .footer-note a:hover {
-      text-decoration: underline;
-    }
-
-    /* ============================================================ */
-    /*  STUDIO QR MODAL                                            */
-    /* ============================================================ */
+    /* Studio QR Modal */
     .qr-modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: rgba(11, 7, 18, 0.88);
+      background: rgba(7, 4, 10, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .qr-modal.show {
-      display: flex;
-    }
+    .qr-modal.show { display: flex; }
     .qr-modal-content {
-      background: linear-gradient(150deg, rgba(48, 32, 54, 0.98) 0%, rgba(24, 16, 30, 0.98) 100%);
-      border: 1px solid var(--gold-border-bright);
-      border-radius: var(--radius-lg);
+      background: linear-gradient(150deg, rgba(42, 28, 50, 0.98) 0%, rgba(20, 13, 26, 0.98) 100%);
+      border: 1px solid rgba(238, 207, 143, 0.4);
+      border-radius: 24px;
       padding: 28px 22px;
       max-width: 360px;
       width: 100%;
@@ -876,15 +964,46 @@
       justify-content: center;
     }
 
-    @media (max-width: 480px) {
-      .card {
-        padding: 20px 14px;
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 30px 10px;
+      font-size: 12px;
+      color: rgba(160, 156, 176, 0.65);
+      line-height: 1.6;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .footer a {
+      color: var(--gold-primary);
+      text-decoration: none;
+    }
+
+    .form-step-view {
+      display: none;
+      animation: fadeIn 220ms ease forwards;
+    }
+    .form-step-view.active-step {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
       }
-      .brand-title {
-        font-size: 26px;
+      .steps-grid {
+        grid-template-columns: 1fr;
       }
-      .story-card {
-        padding: 14px;
+      .nav-links {
+        display: none;
+      }
+      .create-card {
+        padding: 24px 18px;
       }
     }
   </style>
@@ -897,364 +1016,405 @@
     <div class="bg-overlay"></div>
   </div>
 
-  <div class="container">
-    
-    <!-- BRAND HEADER -->
-    <div class="brand-header">
-      <div class="brand-logo-pill">✦ NOIR DATE STUDIO ✦</div>
-      <h1 class="brand-title">An Unforgettable Date Invitation</h1>
-      <p class="brand-subtitle">
-        Turn a simple date question into an intimate, cinematic memory she will treasure.
-      </p>
-      <div class="price-pill">✦ Lifetime Plan · TSh 1,000 only ✦</div>
-      <div>
-        <button type="button" class="qr-quick-btn" onclick="openStudioQrModal()">
-          📲 Scan QR to Open on Phone
+  <div class="page-wrap">
+
+    <!-- ============================================================ -->
+    <!--  1. STICKY GLASSMORPHIC NAVBAR (RAUT FORMAT)                -->
+    <!-- ============================================================ -->
+    <nav class="navbar">
+      <a href="/" class="nav-logo">
+        <span class="nav-logo-icon">✦</span>
+        <span class="nav-logo-text">NOIR</span>
+        <span class="nav-badge">STUDIO</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#howItWorks" class="nav-link">How It Works</a>
+        <a href="#createSection" class="nav-link">Pricing (TSh 1,000)</a>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-btn-qr" onclick="openStudioQrModal()">
+          <span>📲</span> <span>QR</span>
         </button>
+        <a href="#createSection" class="nav-btn-cta">Create ➔</a>
       </div>
-    </div>
+    </nav>
 
     <!-- ============================================================ -->
-    <!--  VIEW 1: WELCOME & INTRODUCTION (SEPARATE PARAGRAPH PHOTOS)   -->
+    <!--  2. HERO SECTION (RAUT FORMAT)                              -->
     <!-- ============================================================ -->
-    <div id="viewWelcome" class="view-section active-view card">
-      
-      <!-- HERO SLIDESHOW BANNER (FULL WIDTH, ZERO SIDEBARS) -->
-      <div class="hero-slideshow-container">
-        <div class="hero-slide-wrap">
-          <img id="heroSlideImg" src="/pic/couple-love.jpg" alt="Unforgettable Romance" class="hero-slide-img" />
-          <div class="hero-slide-overlay">
-            <span class="hero-slide-tag">✦ NOIR EXPERIENCE ✦</span>
-            <div class="hero-slide-caption" id="heroSlideCaption">A date she will never forget</div>
-          </div>
-        </div>
-        <div class="hero-slide-dots" id="heroSlideDots">
-          <span class="hero-dot active" onclick="switchHeroSlide(0)"></span>
-          <span class="hero-dot" onclick="switchHeroSlide(1)"></span>
-          <span class="hero-dot" onclick="switchHeroSlide(2)"></span>
-          <span class="hero-dot" onclick="switchHeroSlide(3)"></span>
-        </div>
+    <section class="hero">
+      <div class="hero-pill">
+        <span>✨</span> <span>The Most Romantic Way to Ask Her Out · TSh 1,000</span> <span>✦</span>
       </div>
 
-      <!-- SECTION HEADER -->
-      <div class="story-section-title">
-        <span class="story-eyebrow">HOW NOIR WORKS</span>
-        <h2 class="story-main-heading">Not another boring WhatsApp text.</h2>
-        <p class="story-intro-text">
-          A plain text message gets lost in the chat. A NOIR Date invitation creates a breathtaking personal moment she will keep in her heart.
-        </p>
-      </div>
+      <h1 class="hero-title">
+        Ask Her on a Date<br />
+        <span class="gold-gradient-text">She Will Never Forget.</span>
+      </h1>
 
-      <!-- ============================================================ -->
-      <!--  PARAGRAPH 1: ROMANTIC SOUNDTRACK                            -->
-      <!-- ============================================================ -->
-      <div class="story-card">
-        <img src="/pic/date-night.jpg" alt="Romantic Atmosphere" class="story-card-img" />
-        <span class="story-card-badge">🎷 Intimate Atmosphere</span>
-        <h3 class="story-card-title">Music Plays The Second She Opens It</h3>
-        <p class="story-card-desc">
-          As soon as she taps your secret invitation link, a soothing acoustic soundtrack begins playing automatically in the background. Before she even reads a word, the romantic mood is set and her heart skips a beat.
-        </p>
-      </div>
-
-      <!-- ============================================================ -->
-      <!--  PARAGRAPH 2: PERSONAL LETTER NOTE                           -->
-      <!-- ============================================================ -->
-      <div class="story-card">
-        <img src="/pic/holding-hands.jpg" alt="Heartfelt Connection" class="story-card-img" />
-        <span class="story-card-badge">💌 Heartfelt Words</span>
-        <h3 class="story-card-title">Your Personal Letter Revealed Line by Line</h3>
-        <p class="story-card-desc">
-          Express how you truly feel with an intimate love note. Your words reveal themselves with gentle, elegant animations, making her feel cherished, respected, and genuinely excited.
-        </p>
-      </div>
-
-      <!-- ============================================================ -->
-      <!--  PARAGRAPH 3: CURATED DATE CHOICES                           -->
-      <!-- ============================================================ -->
-      <div class="story-card">
-        <img src="/pic/dinner-table.jpg" alt="Curated Dining Setup" class="story-card-img" />
-        <span class="story-card-badge">🥂 Interactive Choices</span>
-        <h3 class="story-card-title">She Chooses The Vibe & Setting</h3>
-        <p class="story-card-desc">
-          Give her the thrill of deciding her ideal date. She can select between a cozy candlelit dinner, sunset drinks, or a relaxed scenic walk right on her phone screen.
-        </p>
-      </div>
-
-      <!-- ============================================================ -->
-      <!--  PARAGRAPH 4: THE YES MOMENT & REAL-TIME ALERTS              -->
-      <!-- ============================================================ -->
-      <div class="story-card">
-        <img src="/pic/ring.jpg" alt="The Moment She Says Yes" class="story-card-img" />
-        <span class="story-card-badge">📍 Real-Time Notifications</span>
-        <h3 class="story-card-title">Instant Alerts When She Says Yes</h3>
-        <p class="story-card-desc">
-          No awkward waiting or guessing. The instant she opens your invitation and says YES, you receive real-time notifications on your secret tracking dashboard, complete with her chosen date vibe and live location updates.
-        </p>
-      </div>
-
-      <!-- 3 SIMPLE STEPS -->
-      <div class="how-it-works">
-        <div class="how-title">How To Create In 3 Minutes</div>
-        <div class="how-step">
-          <div class="how-num">1</div>
-          <div><strong>Pay TSh 1,000</strong> via M-Pesa or NMB to unlock your private link generator.</div>
-        </div>
-        <div class="how-step">
-          <div class="how-num">2</div>
-          <div><strong>Enter names & note</strong>, choose a soundtrack, and seal the invitation.</div>
-        </div>
-        <div class="how-step">
-          <div class="how-num">3</div>
-          <div><strong>Send to her on WhatsApp</strong> and follow her response live from your secret dashboard.</div>
-        </div>
-      </div>
-
-      <button type="button" class="btn-primary" onclick="goToStep('payment')">
-        ✨ Start Creating · TSh 1,000 ➔
-      </button>
-
-      <!-- Concierge Link to NOIR Studio -->
-      <div class="concierge-box">
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-          Prefer our team to set up and customize everything for you?
-        </p>
-        <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20would%20like%20you%20to%20personally%20set%20up%20a%20date%20invitation%20for%20me" 
-           target="_blank" rel="noopener noreferrer"
-           class="concierge-link">
-          💬 Reach NOIR Studio on WhatsApp (+255 753 058 298) ➔
-        </a>
-      </div>
-    </div>
-
-    <!-- ============================================================ -->
-    <!--  VIEW 2: PAYMENT FIRST (TSh 1,000 VERIFICATION)              -->
-    <!-- ============================================================ -->
-    <div id="viewPayment" class="view-section card">
-      
-      <!-- Stepper -->
-      <div class="step-indicator">
-        <div class="step-dot active">
-          <div class="step-bullet">1</div>
-          <span>Payment</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-dot">
-          <div class="step-bullet">2</div>
-          <span>Personalize</span>
-        </div>
-      </div>
-
-      <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 600; color: #fff;">
-          Pay Before Creation
-        </h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-          To protect our studio from automated spam, please complete your TSh 1,000 payment first.
-        </p>
-      </div>
-
-      <div class="error-msg" id="paymentError"></div>
-
-      <!-- Payment Channels Box -->
-      <div class="payment-box">
-        <div class="payment-header">
-          <span class="payment-title">Select Payment Channel</span>
-          <span class="payment-amount">TSh 1,000</span>
-        </div>
-
-        <div class="channel-tabs">
-          <button type="button" class="channel-tab active" onclick="switchChannel('mpesa', this)">Vodacom M-Pesa</button>
-          <button type="button" class="channel-tab" onclick="switchChannel('nmb', this)">NMB Bank</button>
-        </div>
-
-        <div class="channel-details">
-          <div>
-            <div class="channel-num-label" id="channelLabel">Vodacom M-Pesa Number</div>
-            <div class="channel-num-val" id="channelNumber">0753058298</div>
-            <div class="channel-name" id="channelName">MAGRETH MAPINDA</div>
-          </div>
-          <button type="button" class="copy-btn" id="copyBtn" onclick="copyPaymentNumber()">Copy</button>
-        </div>
-
-        <!-- Sender / Client Contact Details -->
-        <div class="form-group">
-          <label class="form-label" for="clientEmail">Your Email <span>(Where your private tracking link is sent)</span></label>
-          <input type="email" id="clientEmail" class="form-input" placeholder="e.g. you@gmail.com" required autocomplete="email" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="clientPhone">Your Phone <span>(Optional · for WhatsApp alerts)</span></label>
-          <input type="tel" id="clientPhone" class="form-input" placeholder="e.g. 0753058298" autocomplete="tel" />
-        </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label" for="transactionRef">Transaction Reference / Receipt Code</label>
-          <input type="text" id="transactionRef" class="form-input" placeholder="e.g. 5K928X... (from M-Pesa / NMB SMS)" required autocomplete="off" />
-        </div>
-      </div>
-
-      <button type="button" class="btn-primary" onclick="verifyPaymentAndProceed()">
-        Verify Payment & Personalize ➔
-      </button>
-
-      <button type="button" class="btn-secondary" onclick="goToStep('welcome')">
-        ← Back to Overview
-      </button>
-    </div>
-
-    <!-- ============================================================ -->
-    <!--  VIEW 3: PERSONALIZE INVITATION (UNLOCKED AFTER PAYMENT)     -->
-    <!-- ============================================================ -->
-    <div id="viewPersonalize" class="view-section card">
-      
-      <!-- Stepper -->
-      <div class="step-indicator">
-        <div class="step-dot done">
-          <div class="step-bullet">✓</div>
-          <span>Paid</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-dot active">
-          <div class="step-bullet">2</div>
-          <span>Personalize</span>
-        </div>
-      </div>
-
-      <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 600; color: #fff;">
-          Personalize Her Invitation
-        </h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-          Make it personal with her name, your note, and romantic music.
-        </p>
-      </div>
-
-      <div class="error-msg" id="personalizeError"></div>
-
-      <form id="personalizeForm" onsubmit="handleFinalSubmit(event)">
-        
-        <!-- HER NAME -->
-        <div class="form-group">
-          <label class="form-label" for="recipientName">Her Name <span>(The special person)</span></label>
-          <input type="text" id="recipientName" class="form-input" placeholder="e.g. Anna, Sarah, Neema" required autocomplete="off" />
-        </div>
-
-        <!-- SENDER NAME -->
-        <div class="form-group">
-          <label class="form-label" for="senderName">Your Name <span>(Who is asking her out)</span></label>
-          <input type="text" id="senderName" class="form-input" placeholder="e.g. David, Eric, or your nickname" autocomplete="off" />
-        </div>
-
-        <!-- PERSONAL NOTE -->
-        <div class="form-group">
-          <label class="form-label" for="customNote">Personal Letter Note <span>(Optional opening words)</span></label>
-          <textarea id="customNote" class="form-textarea" placeholder="Leave blank to use our default romantic note, or write something heartfelt..."></textarea>
-        </div>
-
-        <!-- MUSIC THEME -->
-        <div class="form-group">
-          <label class="form-label">Music Soundtrack <span>(Plays when she opens the invite)</span></label>
-          <div class="theme-grid">
-            <label class="theme-option active" onclick="selectTheme('golden_noir', this)">
-              <input type="radio" name="musicTheme" value="golden_noir" checked />
-              <span>🎷 Golden Noir</span>
-            </label>
-            <label class="theme-option" onclick="selectTheme('midnight_piano', this)">
-              <input type="radio" name="musicTheme" value="midnight_piano" />
-              <span>🎹 Midnight Piano</span>
-            </label>
-            <label class="theme-option" onclick="selectTheme('acoustic_sunset', this)">
-              <input type="radio" name="musicTheme" value="acoustic_sunset" />
-              <span>🎸 Acoustic Sunset</span>
-            </label>
-            <label class="theme-option" onclick="selectTheme('lofi_romance', this)">
-              <input type="radio" name="musicTheme" value="lofi_romance" />
-              <span>☕ Lo-Fi Romance</span>
-            </label>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-primary" id="generateBtn">
-          ✨ Seal & Generate Invitation 💛
-        </button>
-
-        <button type="button" class="btn-secondary" onclick="goToStep('payment')">
-          ← Back to Payment Details
-        </button>
-      </form>
-    </div>
-
-    <!-- ============================================================ -->
-    <!--  VIEW 4: SUCCESS & DELIVERY SCREEN                           -->
-    <!-- ============================================================ -->
-    <div id="viewSuccess" class="view-section card success-card">
-      <div class="success-icon">🎉💛</div>
-      <h2 class="success-title" id="successTitle">Your Invitation is Ready!</h2>
-      <p class="success-subtitle" id="successSubtitle">
-        Your personalized date plan has been created and sealed with love. We also sent full details to your email!
+      <p class="hero-subtitle">
+        No boring WhatsApp texts. Create an intimate, cinematic invitation tailored with romantic music, your personal letter note, interactive date choices, and real-time live response alerts.
       </p>
 
-      <!-- BOX 1: SEND TO DATE -->
-      <div class="link-box">
-        <div class="link-box-label" id="box1Label">💌 1. Link to Send to Her:</div>
-        <div class="link-box-url" id="inviteLinkDisplay">https://noirdate.live/?plan=...</div>
-        <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-whatsapp">
-          💬 Send to Her via WhatsApp
+      <div class="hero-cta-row">
+        <a href="#createSection" class="btn-hero-primary">
+          ✨ Create Your Invitation · TSh 1,000 ➔
         </a>
-        <a id="previewBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-preview" style="margin-top: 6px;">
-          👀 Preview Invitation
+        <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20would%20like%20you%20to%20personally%20set%20up%20a%20date%20invitation%20for%20me" target="_blank" rel="noopener noreferrer" class="btn-hero-concierge">
+          💬 Reach NOIR Studio on WhatsApp
         </a>
       </div>
 
-      <!-- BOX 2: SURPRISE QR CODE (PRINT / GIFT) -->
-      <div class="link-box" style="text-align: center;">
-        <div class="link-box-label" id="qrBoxLabel" style="text-align: left;">🎁 2. Surprise Her with a Luxury QR Code:</div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; text-align: left; line-height: 1.45;">
-          Download or print this QR code and attach it to flowers, chocolate, or a handwritten card. When she scans it with her phone camera, your date invitation opens like magic!
-        </p>
-        <div style="display: inline-block; padding: 10px; background: rgba(19, 11, 27, 0.95); border: 1px solid var(--gold-border-bright); border-radius: 16px; margin-bottom: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-          <img id="successQrImg" src="" alt="Invitation QR Code" style="width: 170px; height: 170px; display: block; border-radius: 10px;" />
+      <!-- ============================================================ -->
+      <!--  3. HERO VISUAL SHOWCASE (FULL HD SLIDESHOW BANNER)         -->
+      <!-- ============================================================ -->
+      <div class="hero-showcase">
+        <div class="showcase-floating-badge">
+          <span>🎷</span> <span>Playing Golden Noir · Sax</span>
         </div>
-        <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-          <a id="downloadQrBtn" href="#" download="noir-date-invitation-qr.png" class="action-btn-preview" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; width: auto; font-size: 12px;">
-            📥 Download QR (PNG)
-          </a>
-          <button type="button" onclick="printQrCard()" class="action-btn-preview" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; width: auto; font-size: 12px; cursor: pointer;">
-            🖨️ Print QR Card
+        <img id="showcaseImg" src="/pic/couple-love.jpg" alt="NOIR Moments" class="hero-showcase-img" />
+        <div class="hero-showcase-overlay">
+          <span class="showcase-tag">✦ NOIR INVITATION EXPERIENCE ✦</span>
+          <h2 class="showcase-caption" id="showcaseCaption">A date she will never forget</h2>
+        </div>
+        <div class="showcase-controls">
+          <span class="showcase-dot active" onclick="switchShowcase(0)"></span>
+          <span class="showcase-dot" onclick="switchShowcase(1)"></span>
+          <span class="showcase-dot" onclick="switchShowcase(2)"></span>
+          <span class="showcase-dot" onclick="switchShowcase(3)"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!--  4. RAUT BENTO GRID: THE NOIR EXPERIENCE                    -->
+    <!-- ============================================================ -->
+    <section id="experience">
+      <div class="section-header">
+        <span class="section-eyebrow">THE NOIR EXPERIENCE</span>
+        <h2 class="section-title">Designed for Unforgettable Moments</h2>
+        <p class="section-desc">Every touchpoint is designed to make her heart skip a beat.</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1: Music -->
+        <div class="bento-card">
+          <div class="bento-visual">
+            <img src="/pic/date-night.jpg" alt="Romantic Music" class="bento-img" />
+          </div>
+          <div class="bento-body">
+            <span class="bento-badge">🎷 Intimate Atmosphere</span>
+            <h3 class="bento-title">Romantic Soundtrack</h3>
+            <p class="bento-text">
+              As soon as she opens your secret link, a soft, romantic soundtrack begins playing automatically in the background, transforming a question into a cinematic memory.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 2: Letter -->
+        <div class="bento-card">
+          <div class="bento-visual">
+            <img src="/pic/holding-hands.jpg" alt="Personal Letter" class="bento-img" />
+          </div>
+          <div class="bento-body">
+            <span class="bento-badge">💌 Heartfelt Words</span>
+            <h3 class="bento-title">Personal Letter Reveal</h3>
+            <p class="bento-text">
+              Express how you truly feel with an intimate love note. Your heartfelt words unfold line-by-line with gentle animations, making her feel truly cherished.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 3: Choices -->
+        <div class="bento-card">
+          <div class="bento-visual">
+            <img src="/pic/dinner-table.jpg" alt="Date Choices" class="bento-img" />
+          </div>
+          <div class="bento-body">
+            <span class="bento-badge">🥂 Interactive Choices</span>
+            <h3 class="bento-title">She Chooses The Vibe & Setting</h3>
+            <p class="bento-text">
+              Give her the thrill of deciding her ideal date. She can select between a cozy candlelit dinner, sunset drinks, or a relaxed scenic walk right on her phone screen.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 4: GPS Tracking & The Yes Moment -->
+        <div class="bento-card">
+          <div class="bento-visual">
+            <img src="/pic/ring.jpg" alt="The Moment She Says Yes" class="bento-img" />
+          </div>
+          <div class="bento-body">
+            <span class="bento-badge">📍 Real-Time Notifications</span>
+            <h3 class="bento-title">Real-Time Alerts & Live GPS</h3>
+            <p class="bento-text">
+              No awkward waiting or guessing. The instant she opens your invitation and says YES, you receive immediate live response notifications on your private dashboard with GPS updates.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!--  5. HOW IT WORKS (3 SIMPLE STEPS)                           -->
+    <!-- ============================================================ -->
+    <section id="howItWorks" class="steps-section">
+      <div class="section-header" style="margin-bottom: 0;">
+        <span class="section-eyebrow">EFFORTLESS & FAST</span>
+        <h2 class="section-title">How To Create In 3 Minutes</h2>
+        <p class="section-desc">Create, seal, and deliver your private date invitation in minutes.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-number">1</div>
+          <h3 class="step-heading">Pay TSh 1,000</h3>
+          <p class="step-detail">Complete your TSh 1,000 payment via Vodacom M-Pesa or NMB Bank to unlock your private link generator.</p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">2</div>
+          <h3 class="step-heading">Personalize Her Invite</h3>
+          <p class="step-detail">Enter her name, your letter note, and choose her favorite music theme (Sax, Piano, Acoustic, or Lo-Fi).</p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">3</div>
+          <h3 class="step-heading">Send & Follow Live</h3>
+          <p class="step-detail">Send via WhatsApp or surprise her with a luxury printable QR card, and follow her response live from your secret dashboard.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!--  6. CREATION STUDIO (INTERACTIVE FORM CARD)                 -->
+    <!-- ============================================================ -->
+    <div id="createSection" class="create-card">
+      
+      <!-- VIEW A: PAYMENT FIRST -->
+      <div id="stepPaymentView" class="form-step-view active-step">
+        <div class="step-indicator">
+          <div class="step-dot active">
+            <div class="step-bullet">1</div>
+            <span>Payment</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-dot">
+            <div class="step-bullet">2</div>
+            <span>Personalize</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 22px;">
+          <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 600; color: #fff;">
+            Pay Before Creation
+          </h2>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+            To protect our studio from automated spam, please complete your TSh 1,000 payment first.
+          </p>
+        </div>
+
+        <div class="error-msg" id="paymentError"></div>
+
+        <div class="payment-box">
+          <div class="payment-header">
+            <span class="payment-title">Select Payment Channel</span>
+            <span class="payment-amount">TSh 1,000</span>
+          </div>
+
+          <div class="channel-tabs">
+            <button type="button" class="channel-tab active" onclick="switchChannel('mpesa', this)">Vodacom M-Pesa</button>
+            <button type="button" class="channel-tab" onclick="switchChannel('nmb', this)">NMB Bank</button>
+          </div>
+
+          <div class="channel-details">
+            <div>
+              <div class="channel-num-label" id="channelLabel">Vodacom M-Pesa Number</div>
+              <div class="channel-num-val" id="channelNumber">0753058298</div>
+              <div class="channel-name" id="channelName">MAGRETH MAPINDA</div>
+            </div>
+            <button type="button" class="copy-btn" id="copyBtn" onclick="copyPaymentNumber()">Copy</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="clientEmail">Your Email <span>(Where your private tracking link is sent)</span></label>
+            <input type="email" id="clientEmail" class="form-input" placeholder="e.g. you@gmail.com" required autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="clientPhone">Your Phone <span>(Optional · for WhatsApp alerts)</span></label>
+            <input type="tel" id="clientPhone" class="form-input" placeholder="e.g. 0753058298" autocomplete="tel" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="transactionRef">Transaction Reference / Receipt Code</label>
+            <input type="text" id="transactionRef" class="form-input" placeholder="e.g. 5K928X... (from M-Pesa / NMB SMS)" required autocomplete="off" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="verifyPaymentAndProceed()">
+          Verify Payment & Personalize ➔
+        </button>
+      </div>
+
+      <!-- VIEW B: PERSONALIZE INVITATION -->
+      <div id="stepPersonalizeView" class="form-step-view">
+        <div class="step-indicator">
+          <div class="step-dot done">
+            <div class="step-bullet">✓</div>
+            <span>Paid</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-dot active">
+            <div class="step-bullet">2</div>
+            <span>Personalize</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 22px;">
+          <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 600; color: #fff;">
+            Personalize Her Invitation
+          </h2>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+            Make it personal with her name, your note, and romantic music.
+          </p>
+        </div>
+
+        <div class="error-msg" id="personalizeError"></div>
+
+        <form id="personalizeForm" onsubmit="handleFinalSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="recipientName">Her Name <span>(The special person)</span></label>
+            <input type="text" id="recipientName" class="form-input" placeholder="e.g. Anna, Sarah, Neema" required autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="senderName">Your Name <span>(Who is asking her out)</span></label>
+            <input type="text" id="senderName" class="form-input" placeholder="e.g. David, Eric, or your nickname" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="customNote">Personal Letter Note <span>(Optional opening words)</span></label>
+            <textarea id="customNote" class="form-textarea" placeholder="Leave blank to use our default romantic note, or write something heartfelt..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Music Soundtrack <span>(Plays when she opens the invite)</span></label>
+            <div class="theme-grid">
+              <label class="theme-option active" onclick="selectTheme('golden_noir', this)">
+                <input type="radio" name="musicTheme" value="golden_noir" checked />
+                <span>🎷 Golden Noir</span>
+              </label>
+              <label class="theme-option" onclick="selectTheme('midnight_piano', this)">
+                <input type="radio" name="musicTheme" value="midnight_piano" />
+                <span>🎹 Midnight Piano</span>
+              </label>
+              <label class="theme-option" onclick="selectTheme('acoustic_sunset', this)">
+                <input type="radio" name="musicTheme" value="acoustic_sunset" />
+                <span>🎸 Acoustic Sunset</span>
+              </label>
+              <label class="theme-option" onclick="selectTheme('lofi_romance', this)">
+                <input type="radio" name="musicTheme" value="lofi_romance" />
+                <span>☕ Lo-Fi Romance</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="generateBtn">
+            ✨ Seal & Generate Invitation 💛
           </button>
-        </div>
+
+          <button type="button" class="btn-back" onclick="switchFormStep('payment')">
+            ← Back to Payment Details
+          </button>
+        </form>
       </div>
 
-      <!-- BOX 3: PRIVATE GPS TRACKING DASHBOARD -->
-      <div class="link-box">
-        <div class="link-box-label">📍 3. Your Secret Live Tracking Dashboard:</div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.45;">
-          Keep this link private! Follow her live answer, see which date vibe she chose, and view real-time GPS location updates.
+      <!-- VIEW C: SUCCESS & DELIVERY SCREEN -->
+      <div id="stepSuccessView" class="form-step-view success-card">
+        <div class="success-icon">🎉💛</div>
+        <h2 class="success-title" id="successTitle">Your Invitation is Ready!</h2>
+        <p class="success-subtitle" id="successSubtitle">
+          Your personalized date plan has been created and sealed with love. We also sent full details to your email!
         </p>
-        <div class="link-box-url" id="customerLinkDisplay">https://noirdate.live/date?c=...</div>
-        <a id="dashboardBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-dashboard">
-          📍 Open Live Tracking Dashboard ➔
-        </a>
+
+        <!-- BOX 1: SEND TO HER -->
+        <div class="link-box">
+          <div class="link-box-label" id="box1Label">💌 1. Link to Send to Her:</div>
+          <div class="link-box-url" id="inviteLinkDisplay">https://noirdate.live/?plan=...</div>
+          <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-whatsapp">
+            💬 Send to Her via WhatsApp
+          </a>
+          <a id="previewBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-preview" style="margin-top: 6px;">
+            👀 Preview Invitation
+          </a>
+        </div>
+
+        <!-- BOX 2: SURPRISE QR GIFT CARD -->
+        <div class="link-box" style="text-align: center;">
+          <div class="link-box-label" id="qrBoxLabel" style="text-align: left;">🎁 2. Surprise Her with a Luxury QR Code:</div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; text-align: left; line-height: 1.45;">
+            Download or print this QR code and attach it to flowers, chocolate, or a handwritten card. When she scans it with her phone camera, your date invitation opens like magic!
+          </p>
+          <div style="display: inline-block; padding: 10px; background: rgba(14, 9, 20, 0.95); border: 1px solid rgba(238, 207, 143, 0.4); border-radius: 16px; margin-bottom: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+            <img id="successQrImg" src="" alt="Invitation QR Code" style="width: 170px; height: 170px; display: block; border-radius: 10px;" />
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            <a id="downloadQrBtn" href="#" download="noir-date-invitation-qr.png" class="action-btn-preview" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; width: auto; font-size: 12px;">
+              📥 Download QR (PNG)
+            </a>
+            <button type="button" onclick="printQrCard()" class="action-btn-preview" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; width: auto; font-size: 12px; cursor: pointer;">
+              🖨️ Print QR Card
+            </button>
+          </div>
+        </div>
+
+        <!-- BOX 3: PRIVATE GPS TRACKING DASHBOARD -->
+        <div class="link-box">
+          <div class="link-box-label">📍 3. Your Secret Live Tracking Dashboard:</div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.45;">
+            Keep this link private! Follow her live answer, see which date vibe she chose, and view real-time GPS location updates.
+          </p>
+          <div class="link-box-url" id="customerLinkDisplay">https://noirdate.live/date?c=...</div>
+          <a id="dashboardBtn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn-dashboard">
+            📍 Open Live Tracking Dashboard ➔
+          </a>
+        </div>
+
+        <button type="button" class="btn-back" onclick="resetToNewCreation()">
+          + Create Another Invitation
+        </button>
       </div>
 
-      <button type="button" class="btn-secondary" onclick="resetToNewCreation()">
-        + Create Another Invitation
-      </button>
     </div>
 
-    <!-- FOOTER NOTE -->
-    <div class="footer-note">
-      <p>
-        Questions or need custom VIP arrangements? 
-        <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20have%20a%20question%20about%20my%20date%20invitation" target="_blank" rel="noopener noreferrer">
-          Reach NOIR Studio on WhatsApp
-        </a>
+    <!-- CONCIERGE CALLOUT -->
+    <div style="text-align: center; margin-bottom: 40px;">
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+        Prefer our concierge team to set up and customize everything for you personally?
       </p>
-      <p style="margin-top: 6px; opacity: 0.65;">
+      <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20would%20like%20you%20to%20personally%20set%20up%20a%20date%20invitation%20for%20me" 
+         target="_blank" rel="noopener noreferrer" 
+         style="display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 24px; background: rgba(37, 211, 102, 0.12); border: 1px solid rgba(37, 211, 102, 0.45); border-radius: 30px; color: var(--accent-green); font-size: 13px; font-weight: 700; text-decoration: none; transition: all 180ms ease;">
+        💬 Reach NOIR Studio on WhatsApp (+255 753 058 298) ➔
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>
+        <a href="#experience">Experience</a> · 
+        <a href="#howItWorks">How It Works</a> · 
+        <a href="#createSection">Pricing (TSh 1,000)</a> · 
+        <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20have%20a%20question%20about%20my%20date%20invitation" target="_blank" rel="noopener noreferrer">Contact NOIR Studio</a>
+      </p>
+      <p style="margin-top: 8px; opacity: 0.6;">
         © 2026 NOIR Date Studio · Every Date, Every Memory
       </p>
-    </div>
+    </footer>
 
   </div>
 
@@ -1262,7 +1422,7 @@
   <div id="studioQrModal" class="qr-modal" onclick="if(event.target===this) closeStudioQrModal()">
     <div class="qr-modal-content">
       <button type="button" class="qr-modal-close" onclick="closeStudioQrModal()">✕</button>
-      <span style="font-size: 11px; font-weight: 700; color: var(--gold-primary); letter-spacing: 2px; text-transform: uppercase;">
+      <span style="font-size: 11px; font-weight: 800; color: var(--gold-primary); letter-spacing: 2px; text-transform: uppercase;">
         NOIR DATE STUDIO
       </span>
       <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #fff; margin: 6px 0 10px;">
@@ -1271,11 +1431,11 @@
       <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
         Scan with your camera to open NOIR Date Studio on mobile or share with a friend.
       </p>
-      <div style="display: inline-block; padding: 10px; background: rgba(19, 11, 27, 0.95); border: 1px solid var(--gold-border-bright); border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+      <div style="display: inline-block; padding: 10px; background: rgba(14, 9, 20, 0.95); border: 1px solid rgba(238, 207, 143, 0.4); border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
         <img id="studioQrImg" src="" alt="Studio QR Code" style="width: 170px; height: 170px; display: block; border-radius: 10px;" />
       </div>
       <div>
-        <button type="button" onclick="closeStudioQrModal()" class="action-btn-preview" style="display: inline-block; padding: 8px 22px; width: auto; font-size: 12px; cursor: pointer;">
+        <button type="button" onclick="closeStudioQrModal()" class="action-btn-preview" style="display: inline-block; padding: 8px 24px; width: auto; font-size: 12px; cursor: pointer;">
           Done
         </button>
       </div>
@@ -1285,9 +1445,9 @@
   <!-- SCRIPT LOGIC -->
   <script>
     // ============================================================
-    //  HERO SLIDESHOW LOGIC (FULL WIDTH, ZERO BLACK SIDEBARS)
+    //  HERO SHOWCASE LOGIC (FULL HD SLIDESHOW)
     // ============================================================
-    const HERO_SLIDES = [
+    const SHOWCASE_ITEMS = [
       {
         src: '/pic/couple-love.jpg',
         caption: 'A date she will never forget'
@@ -1298,7 +1458,7 @@
       },
       {
         src: '/pic/ring.jpg',
-        caption: 'A milestone moment she will cherish'
+        caption: 'A milestone moment she will cherish forever'
       },
       {
         src: '/pic/romance-sunset.jpg',
@@ -1306,17 +1466,17 @@
       }
     ];
 
-    let heroSlideIdx = 0;
-    let heroTimer = null;
+    let showcaseIdx = 0;
+    let showcaseTimer = null;
 
-    function switchHeroSlide(idx) {
-      if (idx < 0) idx = HERO_SLIDES.length - 1;
-      if (idx >= HERO_SLIDES.length) idx = 0;
-      heroSlideIdx = idx;
+    function switchShowcase(idx) {
+      if (idx < 0) idx = SHOWCASE_ITEMS.length - 1;
+      if (idx >= SHOWCASE_ITEMS.length) idx = 0;
+      showcaseIdx = idx;
 
-      const item = HERO_SLIDES[idx];
-      const img = document.getElementById('heroSlideImg');
-      const caption = document.getElementById('heroSlideCaption');
+      const item = SHOWCASE_ITEMS[idx];
+      const img = document.getElementById('showcaseImg');
+      const caption = document.getElementById('showcaseCaption');
       const bgPhoto = document.getElementById('bgPhoto');
 
       if (img) {
@@ -1331,42 +1491,40 @@
         }, 140);
       }
 
-      // Update dots
-      document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+      document.querySelectorAll('.showcase-dot').forEach((dot, i) => {
         dot.classList.toggle('active', i === idx);
       });
     }
 
-    function startHeroTimer() {
-      if (heroTimer) clearInterval(heroTimer);
-      heroTimer = setInterval(() => {
-        switchHeroSlide(heroSlideIdx + 1);
+    function startShowcaseTimer() {
+      if (showcaseTimer) clearInterval(showcaseTimer);
+      showcaseTimer = setInterval(() => {
+        switchShowcase(showcaseIdx + 1);
       }, 5500);
     }
 
-    startHeroTimer();
+    startShowcaseTimer();
 
     // ============================================================
-    //  STEP NAVIGATION & CREATION STATE
+    //  CREATION STUDIO STATE & INTERACTION
     // ============================================================
     let chosenPaymentMethod = 'mpesa';
     let chosenMusicTheme = 'golden_noir';
 
-    function goToStep(step) {
+    function switchFormStep(step) {
       const views = {
-        welcome: document.getElementById('viewWelcome'),
-        payment: document.getElementById('viewPayment'),
-        personalize: document.getElementById('viewPersonalize'),
-        success: document.getElementById('viewSuccess')
+        payment: document.getElementById('stepPaymentView'),
+        personalize: document.getElementById('stepPersonalizeView'),
+        success: document.getElementById('stepSuccessView')
       };
 
       Object.values(views).forEach(v => {
-        if (v) v.classList.remove('active-view');
+        if (v) v.classList.remove('active-step');
       });
 
       if (views[step]) {
-        views[step].classList.add('active-view');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        views[step].classList.add('active-step');
+        document.getElementById('createSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -1397,7 +1555,7 @@
         const orig = btn.textContent;
         btn.textContent = 'Copied!';
         btn.style.background = '#4cd964';
-        btn.style.color = '#1a0f18';
+        btn.style.color = '#170d1d';
         setTimeout(() => {
           btn.textContent = orig;
           btn.style.background = '';
@@ -1433,7 +1591,7 @@
         return;
       }
 
-      goToStep('personalize');
+      switchFormStep('personalize');
     }
 
     async function handleFinalSubmit(e) {
@@ -1480,7 +1638,7 @@
         }
 
         // Show Success Screen
-        goToStep('success');
+        switchFormStep('success');
 
         document.getElementById('successTitle').textContent = `Your Invitation for ${data.recipientName} is Ready! ✨`;
         document.getElementById('successSubtitle').textContent = `Created with care. Your receipt (${transactionRef.toUpperCase()}) is recorded and full links were emailed to ${email}.`;
@@ -1608,7 +1766,7 @@
       document.getElementById('clientEmail').value = '';
       document.getElementById('clientPhone').value = '';
       document.getElementById('transactionRef').value = '';
-      goToStep('welcome');
+      switchFormStep('payment');
     }
 
     function openStudioQrModal() {
