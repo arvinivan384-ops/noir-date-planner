@@ -1919,11 +1919,17 @@ app.get('/', async (req, res) => {
                 );
                 return res.type('html').send(html);
             }
+            return res.sendFile(path.join(__dirname, 'public', 'index.html'));
         } catch (error) {
             console.error('❌ Invitation access logging error:', error.message);
             return res.status(500).send('Unable to record this invitation visit. Please try again.');
         }
     }
+    // Public visitors landing on root without a ?plan= see the Unforgettable Public Invitation Studio first:
+    res.sendFile(path.join(__dirname, 'public', 'create.html'));
+});
+
+app.get(['/date', '/invite'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
