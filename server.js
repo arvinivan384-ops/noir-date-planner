@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sgMail = require('@sendgrid/mail');
+const QRCode = require('qrcode');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -897,6 +898,13 @@ async function createPlan(req, res) {
                            👀 Preview Invitation
                         </a>
                     </div>
+                    <div style="text-align:center;margin:14px 0 4px;">
+                        <img src="${baseUrl}/api/qr?text=${encodeURIComponent(inviteLink)}&format=png" 
+                             alt="QR Code" 
+                             width="140" height="140" 
+                             style="display:inline-block;border-radius:14px;border:1px solid #5a3875;box-shadow:0 4px 15px rgba(0,0,0,0.5);" />
+                        <p style="font-size:11px;color:#a09cb0;margin:6px 0 0;">✦ Scan to open or save to gift card ✦</p>
+                    </div>
                 </div>
 
                 <!-- BOX 2: PRIVATE DASHBOARD & RESULTS LINK -->
@@ -1053,6 +1061,13 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
                            👀 Preview Invitation
                         </a>
                     </div>
+                    <div style="text-align:center;margin:14px 0 4px;">
+                        <img src="${baseUrl}/api/qr?text=${encodeURIComponent(inviteLink)}&format=png" 
+                             alt="QR Code" 
+                             width="140" height="140" 
+                             style="display:inline-block;border-radius:14px;border:1px solid #5a3875;box-shadow:0 4px 15px rgba(0,0,0,0.5);" />
+                        <p style="font-size:11px;color:#a09cb0;margin:6px 0 0;">✦ Scan to open or save to gift card ✦</p>
+                    </div>
                 </div>
 
                 <div style="background:#1f1629;border:1px solid #332341;border-radius:18px;padding:20px;margin-bottom:24px;">
@@ -1112,6 +1127,55 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
         res.json(result.rows[0]);
     } catch (e) {
         res.status(500).json({ error: 'Error fetching plan metadata' });
+    }
+});
+
+// ============================================================
+//  API: QR CODE GENERATOR (PNG & SVG)
+// ============================================================
+app.get('/api/qr', async (req, res) => {
+    try {
+        const text = typeof req.query.text === 'string' ? req.query.text.trim().slice(0, 500) : '';
+        if (!text) {
+            return res.status(400).send('Missing text parameter');
+        }
+        const format = req.query.format === 'png' ? 'png' : 'svg';
+        const colorRegex = /^#[0-9a-fA-F]{6}$/;
+        const colorDark = typeof req.query.dark === 'string' && colorRegex.test(req.query.dark)
+            ? req.query.dark
+            : '#eecf8f'; // Warm NOIR gold
+        const colorLight = typeof req.query.light === 'string' && colorRegex.test(req.query.light)
+            ? req.query.light
+            : '#130b1b'; // Dark luxury purple
+
+        if (format === 'png') {
+            const buffer = await QRCode.toBuffer(text, {
+                width: 420,
+                margin: 2,
+                color: {
+                    dark: colorDark,
+                    light: colorLight
+                }
+            });
+            res.type('image/png')
+               .set('Cache-Control', 'public, max-age=86400, s-maxage=86400')
+               .send(buffer);
+        } else {
+            const svg = await QRCode.toString(text, {
+                type: 'svg',
+                margin: 2,
+                color: {
+                    dark: colorDark,
+                    light: colorLight
+                }
+            });
+            res.type('image/svg+xml')
+               .set('Cache-Control', 'public, max-age=86400, s-maxage=86400')
+               .send(svg);
+        }
+    } catch (err) {
+        console.error('QR generation error:', err);
+        res.status(500).send('Error generating QR code');
     }
 });
 

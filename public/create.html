@@ -611,6 +611,50 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Studio QR Modal */
+    .qr-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(11, 7, 18, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .qr-modal.show {
+      display: flex;
+    }
+    .qr-modal-content {
+      background: linear-gradient(150deg, rgba(48, 32, 54, 0.98) 0%, rgba(24, 16, 30, 0.98) 100%);
+      border: 1px solid rgba(238, 207, 143, 0.4);
+      border-radius: 24px;
+      padding: 28px 22px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+    .qr-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
@@ -630,6 +674,11 @@
         Turn a simple date question into an intimate, cinematic memory she will treasure.
       </p>
       <div class="price-pill">✦ Lifetime Plan · TSh 1,000 only ✦</div>
+      <div style="margin-top: 10px;">
+        <button type="button" onclick="openStudioQrModal()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(238,207,143,0.3); border-radius: 18px; padding: 5px 14px; font-size: 11px; color: #f1d59d; cursor: pointer; transition: all 180ms ease; display: inline-flex; align-items: center; gap: 6px;">
+          📲 Scan QR to Open on Phone
+        </button>
+      </div>
     </div>
 
     <!-- ============================================================ -->
@@ -886,9 +935,25 @@
         </a>
       </div>
 
-      <!-- BOX 2: PRIVATE DASHBOARD -->
+      <!-- BOX 2: SURPRISE QR CODE (PRINT / GIFT) -->
+      <div class="link-box" style="text-align: center;">
+        <div class="link-box-label" id="qrBoxLabel" style="text-align: left;">🎁 2. Surprise Her with a Luxury QR Code:</div>
+        <p style="font-size: 12px; color: #cfcadb; margin-bottom: 12px; text-align: left; line-height: 1.45;">
+          Download or print this QR code and attach it to flowers, chocolate, or a card. When she scans it with her phone, your date invitation opens like magic!
+        </p>
+        <div style="display: inline-block; padding: 10px; background: rgba(19, 11, 27, 0.95); border: 1px solid rgba(238, 207, 143, 0.35); border-radius: 16px; margin-bottom: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+          <img id="successQrImg" src="" alt="Invitation QR Code" style="width: 170px; height: 170px; display: block; border-radius: 10px;" />
+        </div>
+        <div>
+          <a id="downloadQrBtn" href="#" class="action-btn-preview" style="display: inline-block; padding: 10px 22px; width: auto; font-size: 13px;">
+            📥 Download QR Gift Card
+          </a>
+        </div>
+      </div>
+
+      <!-- BOX 3: PRIVATE DASHBOARD -->
       <div class="link-box">
-        <div class="link-box-label">🔒 2. Your Private Results Dashboard (Do Not Share):</div>
+        <div class="link-box-label">🔒 3. Your Private Results Dashboard (Do Not Share):</div>
         <div class="link-box-url" id="customerLinkDisplay">https://noirdate.live/customer?plan=...</div>
         <a id="dashboardBtn" href="#" class="action-btn-dashboard">
           📊 Open Live Results & Location
@@ -1044,6 +1109,13 @@
         document.getElementById('previewBtn').href = data.inviteLink;
         document.getElementById('dashboardBtn').href = data.customerLink;
 
+        // QR Code links
+        const qrSvgUrl = `/api/qr?text=${encodeURIComponent(data.inviteLink)}&format=svg`;
+        const qrPngUrl = `/api/qr?text=${encodeURIComponent(data.inviteLink)}&format=png`;
+        document.getElementById('successQrImg').src = qrSvgUrl;
+        document.getElementById('downloadQrBtn').href = qrPngUrl;
+        document.getElementById('downloadQrBtn').setAttribute('download', `noir-invitation-${(data.recipientName || 'date').replace(/\s+/g, '_')}.png`);
+
       } catch (err) {
         errEl.textContent = err.message;
         errEl.style.display = 'block';
@@ -1051,6 +1123,38 @@
         generateBtn.innerHTML = '✨ Seal & Generate Invitation 💛';
       }
     }
+
+    function openStudioQrModal() {
+      document.getElementById('studioQrImg').src = `/api/qr?text=${encodeURIComponent(window.location.origin)}&format=svg`;
+      document.getElementById('studioQrModal').classList.add('show');
+    }
+    function closeStudioQrModal() {
+      document.getElementById('studioQrModal').classList.remove('show');
+    }
   </script>
+
+  <!-- STUDIO QR CODE MODAL -->
+  <div id="studioQrModal" class="qr-modal" onclick="if(event.target===this) closeStudioQrModal()">
+    <div class="qr-modal-content">
+      <button type="button" class="qr-modal-close" onclick="closeStudioQrModal()">✕</button>
+      <span style="font-size: 11px; font-weight: 700; color: #eecf8f; letter-spacing: 2px; text-transform: uppercase;">
+        NOIR DATE STUDIO
+      </span>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #fff; margin: 6px 0 10px;">
+        Scan to Open on Phone
+      </h3>
+      <p style="font-size: 12px; color: #a49eb3; margin-bottom: 14px;">
+        Scan with your camera to open NOIR Date Studio on mobile or share with a friend.
+      </p>
+      <div style="display: inline-block; padding: 10px; background: rgba(19, 11, 27, 0.95); border: 1px solid rgba(238, 207, 143, 0.35); border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+        <img id="studioQrImg" src="" alt="Studio QR Code" style="width: 170px; height: 170px; display: block; border-radius: 10px;" />
+      </div>
+      <div>
+        <button type="button" onclick="closeStudioQrModal()" class="action-btn-preview" style="display: inline-block; padding: 8px 22px; width: auto; font-size: 12px; cursor: pointer;">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
