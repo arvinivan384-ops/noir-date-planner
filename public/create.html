@@ -25,7 +25,7 @@
     :root {
       --bg-dark: #0b0712;
       --bg-card: linear-gradient(150deg, rgba(46, 30, 52, 0.92) 0%, rgba(24, 15, 30, 0.96) 100%);
-      --bg-card-subtle: rgba(20, 13, 27, 0.82);
+      --bg-card-subtle: rgba(20, 13, 27, 0.85);
       --gold-primary: #eecf8f;
       --gold-light: #f1d59d;
       --gold-deep: #d9b25f;
@@ -177,7 +177,7 @@
       background: var(--bg-card);
       border: 1px solid var(--gold-border);
       border-radius: var(--radius-lg);
-      padding: 28px 22px;
+      padding: 26px 20px;
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       box-shadow: var(--shadow-card);
@@ -198,21 +198,81 @@
     }
 
     /* ============================================================ */
-    /*  ROMANTIC MOMENTS SHOWCASE (UNCROPPED NATURAL SIZES)        */
+    /*  HERO SLIDESHOW (FULL WIDTH, NO BLACK SIDEBARS)             */
     /* ============================================================ */
-    .gallery-showcase {
+    .hero-slideshow-container {
+      width: 100%;
       margin-bottom: 24px;
-      background: rgba(16, 10, 22, 0.7);
-      border: 1px solid var(--gold-border);
+    }
+    .hero-slide-wrap {
+      position: relative;
+      width: 100%;
       border-radius: var(--radius-md);
-      padding: 14px;
+      overflow: hidden;
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7);
+      background: #000;
     }
-    .gallery-header {
-      text-align: center;
-      margin-bottom: 12px;
+    .hero-slide-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 300ms ease;
     }
-    .gallery-badge {
+    .hero-slide-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(14, 8, 20, 0.88) 90%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 16px;
+      text-align: left;
+    }
+    .hero-slide-tag {
       font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .hero-slide-caption {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18px;
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    }
+    .hero-slide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+    .hero-dot.active {
+      background: var(--gold-primary);
+      width: 18px;
+      border-radius: 10px;
+    }
+
+    /* ============================================================ */
+    /*  SEPARATE STORY PARAGRAPHS (EACH WITH ITS OWN HD PICTURE)    */
+    /* ============================================================ */
+    .story-section-title {
+      text-align: center;
+      margin: 10px 0 20px;
+    }
+    .story-eyebrow {
+      font-size: 11px;
       font-weight: 700;
       color: var(--gold-primary);
       letter-spacing: 2px;
@@ -220,155 +280,61 @@
       display: block;
       margin-bottom: 4px;
     }
-    .gallery-lead {
-      font-size: 12.5px;
+    .story-main-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .story-intro-text {
+      font-size: 13px;
       color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
     }
 
-    /* Frame displaying uncropped photos */
-    .photo-frame {
-      position: relative;
-      width: 100%;
+    .story-card {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--gold-border);
       border-radius: var(--radius-md);
-      overflow: hidden;
-      background: rgba(10, 6, 14, 0.95);
-      border: 1px solid rgba(238, 207, 143, 0.22);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: left;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
-    .uncropped-img {
+    /* FULL HD PICTURE WITH ZERO BLACK SIDEBARS (100% WIDTH OF CARD) */
+    .story-card-img {
       width: 100%;
       height: auto;
-      max-height: 480px;
-      object-fit: contain;
       display: block;
-      border-radius: var(--radius-md) var(--radius-md) 0 0;
-      transition: opacity 280ms ease, transform 280ms ease;
+      border-radius: 12px;
+      border: 1px solid rgba(238, 207, 143, 0.2);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      margin-bottom: 14px;
     }
-    .photo-caption {
-      width: 100%;
-      padding: 10px 14px;
-      background: rgba(22, 14, 28, 0.96);
-      border-top: 1px solid rgba(238, 207, 143, 0.18);
-      color: var(--gold-light);
-      font-size: 12px;
-      font-weight: 500;
-      text-align: center;
-    }
-
-    /* Gallery Controls */
-    .gallery-controls {
-      display: flex;
+    .story-card-badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-      padding: 0 4px;
-    }
-    .gallery-arrow {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--gold-border);
-      color: var(--gold-light);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 180ms ease;
-    }
-    .gallery-arrow:hover {
-      background: var(--gold-primary);
-      color: #1a0f18;
-      border-color: var(--gold-primary);
-    }
-    .gallery-dots {
-      display: flex;
-      gap: 6px;
-    }
-    .gallery-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-      cursor: pointer;
-      transition: all 200ms ease;
-    }
-    .gallery-dot.active {
-      background: var(--gold-primary);
-      width: 18px;
-      border-radius: 10px;
-    }
-
-    /* Gallery Thumbnails Strip */
-    .gallery-thumbs {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
-    .thumb-item {
-      flex: 0 0 54px;
-      height: 72px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      cursor: pointer;
-      background: #000;
-      transition: all 180ms ease;
-      padding: 0;
-    }
-    .thumb-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      opacity: 0.65;
-      transition: opacity 180ms ease;
-    }
-    .thumb-item.active {
-      border-color: var(--gold-primary);
-      box-shadow: 0 0 10px rgba(238, 207, 143, 0.5);
-    }
-    .thumb-item.active img, .thumb-item:hover img {
-      opacity: 1;
-    }
-
-    /* ============================================================ */
-    /*  FEATURE GRID                                               */
-    /* ============================================================ */
-    .feature-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 20px 0 24px;
-    }
-    .feature-item {
-      background: var(--bg-card-subtle);
-      border: 1px solid rgba(238, 207, 143, 0.18);
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: left;
-    }
-    .feature-icon {
-      font-size: 22px;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
       margin-bottom: 6px;
     }
-    .feature-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold-light);
-      margin-bottom: 4px;
+    .story-card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+      line-height: 1.3;
     }
-    .feature-desc {
-      font-size: 11.5px;
+    .story-card-desc {
+      font-size: 13px;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.55;
     }
 
     /* ============================================================ */
@@ -912,13 +878,13 @@
 
     @media (max-width: 480px) {
       .card {
-        padding: 22px 16px;
+        padding: 20px 14px;
       }
       .brand-title {
         font-size: 26px;
       }
-      .feature-grid {
-        grid-template-columns: 1fr;
+      .story-card {
+        padding: 14px;
       }
     }
   </style>
@@ -949,96 +915,85 @@
     </div>
 
     <!-- ============================================================ -->
-    <!--  VIEW 1: WELCOME & SHOWCASE (FOR NEW CLIENTS)                 -->
+    <!--  VIEW 1: WELCOME & INTRODUCTION (SEPARATE PARAGRAPH PHOTOS)   -->
     <!-- ============================================================ -->
     <div id="viewWelcome" class="view-section active-view card">
       
-      <!-- ROMANTIC MOMENTS GALLERY (DISPLAYED IN NATURAL FULL SIZE) -->
-      <div class="gallery-showcase">
-        <div class="gallery-header">
-          <span class="gallery-badge">✦ INSPIRING MEMORIES ✦</span>
-          <p class="gallery-lead">Real moments created with NOIR Date invitations</p>
-        </div>
-
-        <div class="photo-frame">
-          <img id="featuredPhoto" src="/pic/couple-love.jpg" alt="Unforgettable Romance" class="uncropped-img" />
-          <div class="photo-caption" id="photoCaption">Intimate Couple Romance · An evening to remember</div>
-        </div>
-
-        <!-- Controls -->
-        <div class="gallery-controls">
-          <button type="button" class="gallery-arrow" onclick="prevPhoto()" aria-label="Previous photo">‹</button>
-          <div class="gallery-dots" id="galleryDots">
-            <span class="gallery-dot active" onclick="showPhoto(0)"></span>
-            <span class="gallery-dot" onclick="showPhoto(1)"></span>
-            <span class="gallery-dot" onclick="showPhoto(2)"></span>
-            <span class="gallery-dot" onclick="showPhoto(3)"></span>
-            <span class="gallery-dot" onclick="showPhoto(4)"></span>
-            <span class="gallery-dot" onclick="showPhoto(5)"></span>
+      <!-- HERO SLIDESHOW BANNER (FULL WIDTH, ZERO SIDEBARS) -->
+      <div class="hero-slideshow-container">
+        <div class="hero-slide-wrap">
+          <img id="heroSlideImg" src="/pic/couple-love.jpg" alt="Unforgettable Romance" class="hero-slide-img" />
+          <div class="hero-slide-overlay">
+            <span class="hero-slide-tag">✦ NOIR EXPERIENCE ✦</span>
+            <div class="hero-slide-caption" id="heroSlideCaption">A date she will never forget</div>
           </div>
-          <button type="button" class="gallery-arrow" onclick="nextPhoto()" aria-label="Next photo">›</button>
         </div>
-
-        <!-- Thumbnails Strip -->
-        <div class="gallery-thumbs">
-          <button type="button" class="thumb-item active" onclick="showPhoto(0)" title="Couple Love">
-            <img src="/pic/couple-love.jpg" alt="Couple" />
-          </button>
-          <button type="button" class="thumb-item" onclick="showPhoto(1)" title="Candlelit Dinner">
-            <img src="/pic/dinner-table.jpg" alt="Dinner" />
-          </button>
-          <button type="button" class="thumb-item" onclick="showPhoto(2)" title="Ring Photoshoot">
-            <img src="/pic/ring.jpg" alt="Ring" />
-          </button>
-          <button type="button" class="thumb-item" onclick="showPhoto(3)" title="Sunset Romance">
-            <img src="/pic/romance-sunset.jpg" alt="Sunset" />
-          </button>
-          <button type="button" class="thumb-item" onclick="showPhoto(4)" title="Holding Hands">
-            <img src="/pic/holding-hands.jpg" alt="Hands" />
-          </button>
-          <button type="button" class="thumb-item" onclick="showPhoto(5)" title="Date Night">
-            <img src="/pic/date-night.jpg" alt="Date" />
-          </button>
+        <div class="hero-slide-dots" id="heroSlideDots">
+          <span class="hero-dot active" onclick="switchHeroSlide(0)"></span>
+          <span class="hero-dot" onclick="switchHeroSlide(1)"></span>
+          <span class="hero-dot" onclick="switchHeroSlide(2)"></span>
+          <span class="hero-dot" onclick="switchHeroSlide(3)"></span>
         </div>
       </div>
 
-      <div style="text-align: center; margin-bottom: 14px;">
-        <span style="font-size: 11px; font-weight: 700; color: var(--gold-primary); letter-spacing: 2px; text-transform: uppercase;">
-          HOW NOIR WORKS
-        </span>
-        <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 600; color: #fff; margin-top: 4px;">
-          Not another boring WhatsApp text.
-        </h2>
+      <!-- SECTION HEADER -->
+      <div class="story-section-title">
+        <span class="story-eyebrow">HOW NOIR WORKS</span>
+        <h2 class="story-main-heading">Not another boring WhatsApp text.</h2>
+        <p class="story-intro-text">
+          A plain text message gets lost in the chat. A NOIR Date invitation creates a breathtaking personal moment she will keep in her heart.
+        </p>
       </div>
 
-      <!-- Feature Grid -->
-      <div class="feature-grid">
-        <div class="feature-item">
-          <div class="feature-icon">🎷</div>
-          <div class="feature-title">Romantic Soundtrack</div>
-          <div class="feature-desc">Soothing music plays gently the second she opens your secret link.</div>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">💌</div>
-          <div class="feature-title">Personal Letter Note</div>
-          <div class="feature-desc">Your heartfelt words revealed line-by-line with interactive magic.</div>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">🥂</div>
-          <div class="feature-title">Date Choices</div>
-          <div class="feature-desc">She chooses the date vibe & place directly inside the invitation.</div>
-        </div>
-
-        <div class="feature-item">
-          <div class="feature-icon">📍</div>
-          <div class="feature-title">Real-Time Alerts</div>
-          <div class="feature-desc">Get notified the instant she opens it and says YES with live GPS.</div>
-        </div>
+      <!-- ============================================================ -->
+      <!--  PARAGRAPH 1: ROMANTIC SOUNDTRACK                            -->
+      <!-- ============================================================ -->
+      <div class="story-card">
+        <img src="/pic/date-night.jpg" alt="Romantic Atmosphere" class="story-card-img" />
+        <span class="story-card-badge">🎷 Intimate Atmosphere</span>
+        <h3 class="story-card-title">Music Plays The Second She Opens It</h3>
+        <p class="story-card-desc">
+          As soon as she taps your secret invitation link, a soothing acoustic soundtrack begins playing automatically in the background. Before she even reads a word, the romantic mood is set and her heart skips a beat.
+        </p>
       </div>
 
-      <!-- 3 Simple Steps -->
+      <!-- ============================================================ -->
+      <!--  PARAGRAPH 2: PERSONAL LETTER NOTE                           -->
+      <!-- ============================================================ -->
+      <div class="story-card">
+        <img src="/pic/holding-hands.jpg" alt="Heartfelt Connection" class="story-card-img" />
+        <span class="story-card-badge">💌 Heartfelt Words</span>
+        <h3 class="story-card-title">Your Personal Letter Revealed Line by Line</h3>
+        <p class="story-card-desc">
+          Express how you truly feel with an intimate love note. Your words reveal themselves with gentle, elegant animations, making her feel cherished, respected, and genuinely excited.
+        </p>
+      </div>
+
+      <!-- ============================================================ -->
+      <!--  PARAGRAPH 3: CURATED DATE CHOICES                           -->
+      <!-- ============================================================ -->
+      <div class="story-card">
+        <img src="/pic/dinner-table.jpg" alt="Curated Dining Setup" class="story-card-img" />
+        <span class="story-card-badge">🥂 Interactive Choices</span>
+        <h3 class="story-card-title">She Chooses The Vibe & Setting</h3>
+        <p class="story-card-desc">
+          Give her the thrill of deciding her ideal date. She can select between a cozy candlelit dinner, sunset drinks, or a relaxed scenic walk right on her phone screen.
+        </p>
+      </div>
+
+      <!-- ============================================================ -->
+      <!--  PARAGRAPH 4: THE YES MOMENT & REAL-TIME ALERTS              -->
+      <!-- ============================================================ -->
+      <div class="story-card">
+        <img src="/pic/ring.jpg" alt="The Moment She Says Yes" class="story-card-img" />
+        <span class="story-card-badge">📍 Real-Time Notifications</span>
+        <h3 class="story-card-title">Instant Alerts When She Says Yes</h3>
+        <p class="story-card-desc">
+          No awkward waiting or guessing. The instant she opens your invitation and says YES, you receive real-time notifications on your secret tracking dashboard, complete with her chosen date vibe and live location updates.
+        </p>
+      </div>
+
+      <!-- 3 SIMPLE STEPS -->
       <div class="how-it-works">
         <div class="how-title">How To Create In 3 Minutes</div>
         <div class="how-step">
@@ -1047,7 +1002,7 @@
         </div>
         <div class="how-step">
           <div class="how-num">2</div>
-          <div><strong>Enter names & letter</strong>, choose a soundtrack, and seal the invitation.</div>
+          <div><strong>Enter names & note</strong>, choose a soundtrack, and seal the invitation.</div>
         </div>
         <div class="how-step">
           <div class="how-num">3</div>
@@ -1330,95 +1285,66 @@
   <!-- SCRIPT LOGIC -->
   <script>
     // ============================================================
-    //  ROMANTIC MOMENTS GALLERY LOGIC (UNCROPPED NATURAL SIZES)
+    //  HERO SLIDESHOW LOGIC (FULL WIDTH, ZERO BLACK SIDEBARS)
     // ============================================================
-    const GALLERY_ITEMS = [
+    const HERO_SLIDES = [
       {
         src: '/pic/couple-love.jpg',
-        caption: 'Intimate Couple Romance · An evening to remember'
+        caption: 'A date she will never forget'
       },
       {
         src: '/pic/dinner-table.jpg',
-        caption: 'Candlelit Dining Setup · Curated table atmosphere'
+        caption: 'Candlelit dining curated for romance'
       },
       {
         src: '/pic/ring.jpg',
-        caption: 'The Engagement Ring · Milestones she will cherish forever'
+        caption: 'A milestone moment she will cherish'
       },
       {
         src: '/pic/romance-sunset.jpg',
-        caption: 'Golden Sunset Walk · Golden hour romantic strolls'
-      },
-      {
-        src: '/pic/holding-hands.jpg',
-        caption: 'Tender Connection · A love that holds tight'
-      },
-      {
-        src: '/pic/date-night.jpg',
-        caption: 'Night Under The City Lights · Romantic evening date'
+        caption: 'Golden sunsets & timeless memories'
       }
     ];
 
-    let currentPhotoIdx = 0;
-    let autoRotateInterval = null;
+    let heroSlideIdx = 0;
+    let heroTimer = null;
 
-    function showPhoto(idx) {
-      if (idx < 0) idx = GALLERY_ITEMS.length - 1;
-      if (idx >= GALLERY_ITEMS.length) idx = 0;
-      currentPhotoIdx = idx;
+    function switchHeroSlide(idx) {
+      if (idx < 0) idx = HERO_SLIDES.length - 1;
+      if (idx >= HERO_SLIDES.length) idx = 0;
+      heroSlideIdx = idx;
 
-      const item = GALLERY_ITEMS[idx];
-      const img = document.getElementById('featuredPhoto');
-      const caption = document.getElementById('photoCaption');
+      const item = HERO_SLIDES[idx];
+      const img = document.getElementById('heroSlideImg');
+      const caption = document.getElementById('heroSlideCaption');
       const bgPhoto = document.getElementById('bgPhoto');
 
-      img.style.opacity = '0.3';
-      setTimeout(() => {
-        img.src = item.src;
-        caption.textContent = item.caption;
-        img.style.opacity = '1';
-        // Also update ambient background photo subtly
-        if (bgPhoto) {
-          bgPhoto.style.backgroundImage = `url('${item.src}')`;
-        }
-      }, 150);
+      if (img) {
+        img.style.opacity = '0.35';
+        setTimeout(() => {
+          img.src = item.src;
+          if (caption) caption.textContent = item.caption;
+          img.style.opacity = '1';
+          if (bgPhoto) {
+            bgPhoto.style.backgroundImage = `url('${item.src}')`;
+          }
+        }, 140);
+      }
 
       // Update dots
-      const dots = document.querySelectorAll('.gallery-dot');
-      dots.forEach((dot, i) => {
+      document.querySelectorAll('.hero-dot').forEach((dot, i) => {
         dot.classList.toggle('active', i === idx);
       });
-
-      // Update thumbnails
-      const thumbs = document.querySelectorAll('.thumb-item');
-      thumbs.forEach((thumb, i) => {
-        thumb.classList.toggle('active', i === idx);
-      });
     }
 
-    function nextPhoto() {
-      showPhoto(currentPhotoIdx + 1);
-      resetAutoRotate();
+    function startHeroTimer() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        switchHeroSlide(heroSlideIdx + 1);
+      }, 5500);
     }
 
-    function prevPhoto() {
-      showPhoto(currentPhotoIdx - 1);
-      resetAutoRotate();
-    }
-
-    function startAutoRotate() {
-      if (autoRotateInterval) clearInterval(autoRotateInterval);
-      autoRotateInterval = setInterval(() => {
-        showPhoto(currentPhotoIdx + 1);
-      }, 6000);
-    }
-
-    function resetAutoRotate() {
-      startAutoRotate();
-    }
-
-    // Initialize gallery on load
-    startAutoRotate();
+    startHeroTimer();
 
     // ============================================================
     //  STEP NAVIGATION & CREATION STATE
