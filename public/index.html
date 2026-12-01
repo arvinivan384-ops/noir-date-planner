@@ -623,21 +623,23 @@
       .moment-photo {
         position: relative;
         width: 100%;
-        max-width: 220px;
+        max-width: 100%;
         height: auto;
-        margin: 0 auto 20px;
+        margin: 0 0 20px;
         overflow: hidden;
         border: 1px solid rgba(238, 207, 143, 0.32);
-        border-radius: 16px;
+        border-radius: 18px;
         background: #140d1b;
         box-shadow: 0 18px 40px -24px #000, 0 0 20px rgba(238, 207, 143, 0.08);
       }
       .moment-photo img {
         width: 100%;
-        height: auto;
+        height: clamp(240px, 60vw, 295px);
+        object-fit: cover;
+        object-position: center 72%;
         display: block;
         opacity: 1;
-        transition: opacity 400ms ease;
+        transition: opacity 350ms ease;
       }
       .moment-photo {
         animation: photoReveal 0.9s ease both;
@@ -657,9 +659,9 @@
       }
       .vibe-preview-card {
         width: 100%;
-        max-width: 210px;
-        margin: 12px auto 16px;
-        border-radius: 14px;
+        max-width: 100%;
+        margin: 14px 0 18px;
+        border-radius: 16px;
         overflow: hidden;
         border: 1px solid rgba(238, 207, 143, 0.34);
         background: #140d1b;
@@ -671,7 +673,9 @@
       }
       .vibe-preview-card img {
         width: 100%;
-        height: auto;
+        height: clamp(235px, 58vw, 285px);
+        object-fit: cover;
+        object-position: center 42%;
         display: block;
         transition: opacity 280ms ease;
       }
@@ -2041,6 +2045,8 @@
       }
 
       .moment-photo {
+        width: 100%;
+        max-width: 100%;
         height: auto;
         border-color: rgba(239, 211, 154, 0.35);
         border-radius: 18px;
@@ -2050,7 +2056,8 @@
       .moment-photo img {
         opacity: 1;
         width: 100%;
-        height: auto;
+        height: clamp(240px, 60vw, 295px);
+        object-fit: cover;
         display: block;
       }
 
@@ -4444,23 +4451,24 @@ document.getElementById('regionSelect')?.addEventListener('change', (e) => {
 //  VIBE MOMENT PHOTOS & AMBIENT SLIDESHOW
 // ============================================================
 const vibePhotos = {
-    dinner: { img: '/pic/date-night.jpg', tag: 'Dinner Date', caption: 'Roses, candlelight, and an evening made for two.' },
-    coffee: { img: '/pic/engagement.jpg', tag: 'Coffee Date', caption: 'Warm smiles, unhurried talk, and a sweet surprise.' },
-    walk: { img: '/pic/court-date.jpg', tag: 'Walk & Hangout', caption: 'Unplanned laughs, fresh air, and hanging out together.' },
-    beach: { img: '/pic/moon-heart.jpg', tag: 'Beach & Moonlight', caption: 'Palm silhouettes, night breezes, and moonlight together.' },
-    icecream: { img: '/pic/holding-hands.jpg', tag: 'Sweet Treats', caption: 'Sweet treats, small promises, and easy smiles.' },
-    library: { img: '/pic/window-embrace.jpg', tag: 'Quiet Library', caption: 'Soft window light, quiet corners, and peaceful company.' },
-    cinema: { img: '/pic/warm-embrace.jpg', tag: 'Cinema Night', caption: 'Dim lights, close company, and a night out together.' },
-    rooftop: { img: '/pic/city-lights.jpg', tag: 'Rooftop Lights', caption: 'Golden city lights under the night sky, just the two of us.' },
-    art: { img: '/pic/couple-love.jpg', tag: 'Art & Culture', caption: 'Quiet spaces, thoughtful details, and unhurried time.' },
-    island: { img: '/pic/water-heart.jpg', tag: 'Island Escape', caption: 'By the water, calm skies, and nowhere else to be.' },
-    picnic: { img: '/pic/hands-heart.jpg', tag: 'Picnic Date', caption: 'Simple moments, warm company, and time outdoors.' },
-    market: { img: '/pic/ring.jpg', tag: 'Market Stroll', caption: 'Fresh flowers, local spots, and wandering side by side.' },
-    home: { img: '/pic/cozy-phone.jpg', tag: 'Cozy Night In', caption: 'Dim lighting, cozy comfort, and staying in together.' }
+    dinner: { img: '/pic/date-night.jpg', pos: 'center 38%', tag: 'Dinner Date', caption: 'Roses, candlelight, and an evening made for two.' },
+    coffee: { img: '/pic/engagement.jpg', pos: 'center 45%', tag: 'Coffee Date', caption: 'Warm smiles, unhurried talk, and a sweet surprise.' },
+    walk: { img: '/pic/court-date.jpg', pos: 'center 28%', tag: 'Walk & Hangout', caption: 'Unplanned laughs, fresh air, and hanging out together.' },
+    beach: { img: '/pic/moon-heart.jpg', pos: 'center 60%', tag: 'Beach & Moonlight', caption: 'Palm silhouettes, night breezes, and moonlight together.' },
+    icecream: { img: '/pic/holding-hands.jpg', pos: 'center 50%', tag: 'Sweet Treats', caption: 'Sweet treats, small promises, and easy smiles.' },
+    library: { img: '/pic/window-embrace.jpg', pos: 'center 35%', tag: 'Quiet Library', caption: 'Soft window light, quiet corners, and peaceful company.' },
+    cinema: { img: '/pic/warm-embrace.jpg', pos: 'center 25%', tag: 'Cinema Night', caption: 'Dim lights, close company, and a night out together.' },
+    rooftop: { img: '/pic/city-lights.jpg', pos: 'center 72%', tag: 'Rooftop Lights', caption: 'Golden city lights under the night sky, just the two of us.' },
+    art: { img: '/pic/couple-love.jpg', pos: 'center 48%', tag: 'Art & Culture', caption: 'Quiet spaces, thoughtful details, and unhurried time.' },
+    island: { img: '/pic/water-heart.jpg', pos: 'center 52%', tag: 'Island Escape', caption: 'By the water, calm skies, and nowhere else to be.' },
+    picnic: { img: '/pic/hands-heart.jpg', pos: 'center 45%', tag: 'Picnic Date', caption: 'Simple moments, warm company, and time outdoors.' },
+    market: { img: '/pic/ring.jpg', pos: 'center 42%', tag: 'Market Stroll', caption: 'Fresh flowers, local spots, and wandering side by side.' },
+    home: { img: '/pic/cozy-phone.jpg', pos: 'center 42%', tag: 'Cozy Night In', caption: 'Dim lighting, cozy comfort, and staying in together.' }
 };
 
 function updateMomentPhoto(vibeKey) {
-    const photo = vibePhotos[vibeKey] || { img: '/pic/city-lights.jpg', tag: 'Your Chosen Vibe', caption: 'Every sweet moment with you is a treasure.' };
+    const photo = vibePhotos[vibeKey] || { img: '/pic/city-lights.jpg', pos: 'center 72%', tag: 'Your Chosen Vibe', caption: 'Every sweet moment with you is a treasure.' };
+    const focalPos = photo.pos || 'center 42%';
     const imgEl = document.getElementById('momentPhotoImg');
     const capEl = document.getElementById('momentPhotoCaption');
     if (imgEl && photo.img) {
@@ -4468,6 +4476,7 @@ function updateMomentPhoto(vibeKey) {
         imgEl.style.opacity = '0.3';
         setTimeout(() => {
             imgEl.src = photo.img;
+            imgEl.style.objectPosition = focalPos;
             imgEl.style.opacity = '1';
         }, 200);
     }
@@ -4484,6 +4493,7 @@ function updateMomentPhoto(vibeKey) {
         previewImg.style.opacity = '0.35';
         setTimeout(() => {
             previewImg.src = photo.img;
+            previewImg.style.objectPosition = focalPos;
             previewImg.style.opacity = '1';
         }, 160);
         if (previewTag) previewTag.textContent = photo.tag || 'Selected Vibe';
