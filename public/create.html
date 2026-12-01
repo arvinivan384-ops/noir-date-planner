@@ -1485,23 +1485,21 @@
       }
 
       .feature-rows {
-        gap: 48px;
+        gap: 44px;
       }
 
-      .feature-row,
+      .feature-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+        gap: 28px;
+        padding-bottom: 44px;
+      }
+
       .feature-row.reverse {
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding-bottom: 48px;
-      }
-
-      .feature-row.reverse .feature-copy,
-      .feature-row.reverse .feature-media {
-        order: unset;
+        grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
       }
 
       .feature-photo-frame {
-        max-width: 420px;
+        max-width: 260px;
         margin: 0 auto;
       }
 
@@ -1562,15 +1560,63 @@
 
       .slideshow-frame,
       .slideshow-bar {
-        max-width: 100%;
+        max-width: 230px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .feature-rows {
+        gap: 32px;
+      }
+
+      .feature-row {
+        grid-template-columns: minmax(0, 1fr) 142px;
+        gap: 14px;
+        align-items: center;
+        padding-bottom: 32px;
+      }
+
+      .feature-row.reverse {
+        grid-template-columns: 142px minmax(0, 1fr);
+      }
+
+      .feature-top-meta {
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .feature-icon-box {
+        width: 30px;
+        height: 30px;
+      }
+
+      .feature-heading {
+        font-size: 21px;
+        margin-bottom: 8px;
+      }
+
+      .feature-paragraph {
+        font-size: 13px;
+        line-height: 1.55;
+        margin-bottom: 12px;
+      }
+
+      .feature-points {
+        gap: 6px;
+      }
+
+      .feature-points li {
+        font-size: 12px;
+        gap: 6px;
       }
 
       .feature-photo-frame {
-        max-width: 100%;
+        max-width: 142px;
+        border-radius: 11px;
       }
 
       .lookbook-item {
-        flex: 0 0 min(290px, 78vw);
+        flex: 0 0 190px;
       }
 
       .studio-card {
@@ -1590,6 +1636,19 @@
     }
 
     @media (max-width: 400px) {
+      .feature-row {
+        grid-template-columns: minmax(0, 1fr) 124px;
+        gap: 12px;
+      }
+
+      .feature-row.reverse {
+        grid-template-columns: 124px minmax(0, 1fr);
+      }
+
+      .feature-photo-frame {
+        max-width: 124px;
+      }
+
       .brand-name {
         font-size: 19px;
       }
@@ -2412,6 +2471,31 @@
               </div>
 
               <div class="field">
+                <label class="field-label" for="clientRegion">
+                  City / Region <span>Matches local vibes &amp; places</span>
+                </label>
+                <div class="input-wrap">
+                  <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <select id="clientRegion" class="field-input has-icon" style="appearance: auto; cursor: pointer;">
+                    <option value="dar_es_salaam" style="background:#140e1c;color:#f6f1ea;">Dar es Salaam</option>
+                    <option value="mwanza" style="background:#140e1c;color:#f6f1ea;">Mwanza (Lake Victoria)</option>
+                    <option value="dodoma" style="background:#140e1c;color:#f6f1ea;">Dodoma</option>
+                    <option value="arusha" style="background:#140e1c;color:#f6f1ea;">Arusha</option>
+                    <option value="zanzibar" style="background:#140e1c;color:#f6f1ea;">Zanzibar</option>
+                    <option value="mbeya" style="background:#140e1c;color:#f6f1ea;">Mbeya</option>
+                    <option value="morogoro" style="background:#140e1c;color:#f6f1ea;">Morogoro</option>
+                    <option value="moshi" style="background:#140e1c;color:#f6f1ea;">Moshi / Kilimanjaro</option>
+                    <option value="tanga" style="background:#140e1c;color:#f6f1ea;">Tanga</option>
+                    <option value="other" style="background:#140e1c;color:#f6f1ea;">Other Region in Tanzania</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
                 <label class="field-label" for="customNote">
                   Personal Note <span>Optional</span>
                 </label>
@@ -2884,6 +2968,7 @@
       const transactionRef = document.getElementById('transactionRef').value.trim();
       const recipientName = document.getElementById('recipientName').value.trim();
       const senderName = document.getElementById('senderName').value.trim();
+      const region = document.getElementById('clientRegion') ? document.getElementById('clientRegion').value : 'dar_es_salaam';
       const customNote = document.getElementById('customNote').value.trim();
 
       if (!recipientName) {
@@ -2901,6 +2986,7 @@
           body: JSON.stringify({
             recipientName,
             senderName,
+            region,
             email,
             phone,
             customNote,

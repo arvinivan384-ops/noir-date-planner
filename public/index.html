@@ -2850,6 +2850,22 @@
               </select>
             </div>
 
+            <div class="time-picker" style="margin-bottom: 16px;">
+              <label for="regionSelect">City / Region</label>
+              <select id="regionSelect" aria-label="City or Region" style="flex:1;min-width:160px;">
+                <option value="dar_es_salaam">Dar es Salaam</option>
+                <option value="mwanza">Mwanza (Lake Victoria)</option>
+                <option value="dodoma">Dodoma</option>
+                <option value="arusha">Arusha</option>
+                <option value="zanzibar">Zanzibar</option>
+                <option value="mbeya">Mbeya</option>
+                <option value="morogoro">Morogoro</option>
+                <option value="moshi">Moshi / Kilimanjaro</option>
+                <option value="tanga">Tanga</option>
+                <option value="other">Other Region in Tanzania</option>
+              </select>
+            </div>
+
             <div class="section-label">What sounds lovely to you?</div>
             <div class="vibe-row" id="vibes">
               <button class="vibe" type="button" data-vibe="dinner" aria-pressed="false">🍝 Dinner</button>
@@ -3687,6 +3703,9 @@ if (planParamNote) {
                     introFooter.textContent = `made with care by ${planSenderName}`;
                 }
             }
+            if (meta.region && typeof applyRegion === 'function') {
+                applyRegion(meta.region);
+            }
         })
         .catch(() => {});
 }
@@ -3861,6 +3880,567 @@ const placesData = {
 };
 
 // ============================================================
+//  MULTI-REGION TANZANIA ENGINE (GEOGRAPHY-AWARE VIBES & SPOTS)
+// ============================================================
+const DAR_PLACES_DEFAULT = JSON.parse(JSON.stringify(placesData));
+let activeRegion = 'dar_es_salaam';
+let activeRegionQuery = 'Dar es Salaam, Tanzania';
+
+function mapLink(query) {
+    return `https://www.google.com/maps/search/${encodeURIComponent(query)}`;
+}
+
+const REGION_PROFILES = {
+    dar_es_salaam: {
+        label: 'Dar es Salaam',
+        query: 'Dar es Salaam, Tanzania',
+        coastal: true,
+        beachLabel: '🌊 Beach',
+        islandLabel: '🏝️ Island day',
+        places: DAR_PLACES_DEFAULT
+    },
+    mwanza: {
+        label: 'Mwanza',
+        query: 'Mwanza, Tanzania',
+        coastal: true,
+        beachLabel: '🌊 Lake Victoria',
+        islandLabel: '🏝️ Saa Nane Island',
+        places: {
+            dinner: [
+                { name: 'Hotel Tilapia (Lakeside Fine Dining)', url: mapLink('Hotel Tilapia Mwanza') },
+                { name: 'Malaika Beach Resort Restaurant', url: mapLink('Malaika Beach Resort Mwanza') },
+                { name: 'Gold Crest Hotel Restaurant', url: mapLink('Gold Crest Hotel Mwanza') },
+                { name: 'Ryan’s Bay Hotel Lakeside Dining', url: mapLink('Ryans Bay Hotel Mwanza') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Rock City Mall Cafés', url: mapLink('Rock City Mall Mwanza') },
+                { name: 'The Bistro & Café (Capri Point)', url: mapLink('Capri Point Mwanza Cafe') },
+                { name: 'Hotel Tilapia Lakefront Coffee', url: mapLink('Hotel Tilapia Mwanza') },
+                { name: 'Warm Coffee & Pastries Together', url: '' }
+            ],
+            walk: [
+                { name: 'Bismarck Rock Sunset Walk', url: mapLink('Bismarck Rock Mwanza') },
+                { name: 'Capri Point Lakefront Stroll', url: mapLink('Capri Point Mwanza') },
+                { name: 'Tunza Beach Evening Walk', url: mapLink('Tunza Beach Mwanza') },
+                { name: 'Quiet Evening Hand-in-Hand Walk', url: '' }
+            ],
+            beach: [
+                { name: 'Malaika Beach Resort Shore', url: mapLink('Malaika Beach Resort Mwanza') },
+                { name: 'Tunza Beach Resort (Ilemela)', url: mapLink('Tunza Beach Resort Mwanza') },
+                { name: 'Wag Hill Lodge & Lakefront', url: mapLink('Wag Hill Lodge Mwanza') },
+                { name: 'Sunset Breeze Along Lake Victoria', url: '' }
+            ],
+            icecream: [
+                { name: 'Rock City Mall Gelato & Desserts', url: mapLink('Rock City Mall Mwanza') },
+                { name: 'City Centre Ice Cream & Drive', url: mapLink('Mwanza City Centre Ice Cream') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Mwanza Regional Library', url: mapLink('Mwanza Regional Library') },
+                { name: 'Quiet Book Café & Reading Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Rock City Mall Cinema', url: mapLink('Rock City Mall Mwanza') },
+                { name: 'Cozy Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'Gold Crest Hotel Rooftop Lounge', url: mapLink('Gold Crest Hotel Mwanza') },
+                { name: 'Wag Hill Sunset Viewpoint', url: mapLink('Wag Hill Lodge Mwanza') },
+                { name: 'Capri Point Night Lights View', url: mapLink('Capri Point Mwanza') }
+            ],
+            art: [
+                { name: 'Sukuma Museum (Bujora)', url: mapLink('Bujora Sukuma Museum Mwanza') },
+                { name: 'Bismarck Rock Cultural View', url: mapLink('Bismarck Rock Mwanza') }
+            ],
+            island: [
+                { name: 'Saa Nane Island National Park', url: mapLink('Saa Nane Island National Park Mwanza') },
+                { name: 'Lake Victoria Private Boat Cruise', url: mapLink('Lake Victoria Boat Ride Mwanza') }
+            ],
+            picnic: [
+                { name: 'Saa Nane Island Scenic Picnic', url: mapLink('Saa Nane Island Mwanza') },
+                { name: 'Lakefront Sunset Blanket Picnic', url: mapLink('Capri Point Mwanza') }
+            ],
+            market: [
+                { name: 'Rock City Mall Boutiques', url: mapLink('Rock City Mall Mwanza') },
+                { name: 'Mwanza City Centre Stroll', url: mapLink('Mwanza City Centre') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    dodoma: {
+        label: 'Dodoma',
+        query: 'Dodoma, Tanzania',
+        coastal: false,
+        places: {
+            dinner: [
+                { name: 'Morena Hotel Restaurant & Garden', url: mapLink('Morena Hotel Dodoma') },
+                { name: 'Nashera Hotel Fine Dining', url: mapLink('Nashera Hotel Dodoma') },
+                { name: 'Best Western Dodoma Restaurant', url: mapLink('Best Western Dodoma') },
+                { name: 'New Dodoma Hotel Dining', url: mapLink('New Dodoma Hotel') },
+                { name: 'Royal Village Restaurant & Lounge', url: mapLink('Royal Village Dodoma') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Capital City Mall Cafés', url: mapLink('Capital City Mall Dodoma') },
+                { name: 'Morena Hotel Coffee Lounge', url: mapLink('Morena Hotel Dodoma') },
+                { name: 'Domino / City Centre Coffee Spot', url: mapLink('Coffee Shop Dodoma') },
+                { name: 'Warm Coffee & Long Talks Together', url: '' }
+            ],
+            walk: [
+                { name: 'Lion Rock (Image Hill) Sunset Walk', url: mapLink('Lion Rock Dodoma') },
+                { name: 'Nyerere Square Evening Stroll', url: mapLink('Nyerere Square Dodoma') },
+                { name: 'Quiet Evening Hand-in-Hand Walk', url: '' }
+            ],
+            icecream: [
+                { name: 'Capital City Mall Desserts & Ice Cream', url: mapLink('Capital City Mall Dodoma') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Dodoma Regional Library', url: mapLink('Dodoma Regional Library') },
+                { name: 'Quiet Reading & Coffee Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Capital City Mall Entertainment', url: mapLink('Capital City Mall Dodoma') },
+                { name: 'Cozy Blanket & Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'Best Western Rooftop & City Views', url: mapLink('Best Western Dodoma') },
+                { name: 'Morena Hotel Evening Terrace', url: mapLink('Morena Hotel Dodoma') },
+                { name: 'Lion Rock Twilight Overlook', url: mapLink('Lion Rock Dodoma') }
+            ],
+            art: [
+                { name: 'Nyerere Square & Heritage Walk', url: mapLink('Nyerere Square Dodoma') },
+                { name: 'Dodoma Vineyard & Wine Tasting (Cetawico)', url: mapLink('Cetawico Winery Dodoma') }
+            ],
+            picnic: [
+                { name: 'Morena Hotel Gardens Picnic', url: mapLink('Morena Hotel Dodoma') },
+                { name: 'Sunset Blanket Picnic Under Open Sky', url: '' }
+            ],
+            market: [
+                { name: 'Capital City Mall Stroll', url: mapLink('Capital City Mall Dodoma') },
+                { name: 'Dodoma City Centre Weekend Walk', url: mapLink('Dodoma City Centre') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    arusha: {
+        label: 'Arusha',
+        query: 'Arusha, Tanzania',
+        coastal: false,
+        places: {
+            dinner: [
+                { name: 'Onsea House & Machweo Fine Dining', url: mapLink('Onsea House Arusha') },
+                { name: 'Gran Meliá Arusha Restaurant', url: mapLink('Gran Melia Arusha') },
+                { name: 'The Blue Heron', url: mapLink('The Blue Heron Arusha') },
+                { name: 'Four Points by Sheraton Arusha', url: mapLink('Four Points Arusha') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Kitamu Coffee', url: mapLink('Kitamu Coffee Arusha') },
+                { name: 'Africafe (City Centre)', url: mapLink('Africafe Arusha') },
+                { name: 'Fifi’s Restaurant & Café', url: mapLink('Fifis Arusha') },
+                { name: 'Warm Coffee & Pastries Together', url: '' }
+            ],
+            walk: [
+                { name: 'Lake Duluti Scenic Trail Walk', url: mapLink('Lake Duluti Arusha') },
+                { name: 'Arusha Coffee Lodge Gardens Walk', url: mapLink('Arusha Coffee Lodge') },
+                { name: 'Quiet Evening Hand-in-Hand Walk', url: '' }
+            ],
+            icecream: [
+                { name: 'AIM Mall Gelato & Desserts', url: mapLink('AIM Mall Arusha') },
+                { name: 'Njiro Complex Ice Cream & Drive', url: mapLink('Njiro Complex Arusha') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Arusha Regional Library', url: mapLink('Arusha Regional Library') },
+                { name: 'Quiet Book Café & Coffee Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Century Cinemax (AIM Mall)', url: mapLink('Century Cinemax AIM Mall Arusha') },
+                { name: 'Cozy Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'The Roof at Gran Meliá Arusha', url: mapLink('Gran Melia Arusha Rooftop') },
+                { name: 'Mount Meru Hotel Terrace', url: mapLink('Mount Meru Hotel Arusha') }
+            ],
+            art: [
+                { name: 'Cultural Heritage Centre', url: mapLink('Cultural Heritage Centre Arusha') },
+                { name: 'Tanzanite Experience Museum', url: mapLink('Tanzanite Experience Arusha') }
+            ],
+            picnic: [
+                { name: 'Lake Duluti Lakeside Picnic', url: mapLink('Lake Duluti Arusha') },
+                { name: 'Arusha Coffee Plantation Picnic', url: mapLink('Arusha Coffee Lodge') }
+            ],
+            market: [
+                { name: 'Cultural Heritage Craft Boutiques', url: mapLink('Cultural Heritage Centre Arusha') },
+                { name: 'AIM Mall Weekend Stroll', url: mapLink('AIM Mall Arusha') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    zanzibar: {
+        label: 'Zanzibar',
+        query: 'Zanzibar, Tanzania',
+        coastal: true,
+        beachLabel: '🌊 Beach',
+        islandLabel: '🏝️ Sandbank / Island',
+        places: {
+            dinner: [
+                { name: 'Emerson on Hurumzi Tea House', url: mapLink('Emerson on Hurumzi Zanzibar') },
+                { name: 'The Rock Restaurant (Pingwe)', url: mapLink('The Rock Restaurant Zanzibar') },
+                { name: 'Cape Town Fish Market Zanzibar', url: mapLink('Cape Town Fish Market Zanzibar') },
+                { name: 'Park Hyatt Zanzibar Dining Room', url: mapLink('Park Hyatt Zanzibar') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Zanzibar Coffee House (Stone Town)', url: mapLink('Zanzibar Coffee House') },
+                { name: 'Puzzle Coffee Shop', url: mapLink('Puzzle Coffee Shop Zanzibar') },
+                { name: 'Taarab Sunset Coffee & Pastries', url: '' }
+            ],
+            walk: [
+                { name: 'Forodhani Gardens Sunset Walk', url: mapLink('Forodhani Gardens Zanzibar') },
+                { name: 'Stone Town Seafront Promenade', url: mapLink('Stone Town Seafront Zanzibar') },
+                { name: 'Kendwa Sunset Shoreline Walk', url: mapLink('Kendwa Beach Zanzibar') }
+            ],
+            beach: [
+                { name: 'Kendwa Beach (Golden Sunset)', url: mapLink('Kendwa Beach Zanzibar') },
+                { name: 'Nungwi Beach', url: mapLink('Nungwi Beach Zanzibar') },
+                { name: 'Paje Beach (Turquoise Waters)', url: mapLink('Paje Beach Zanzibar') }
+            ],
+            icecream: [
+                { name: 'Tamuu Italian Gelateria (Stone Town)', url: mapLink('Tamuu Italian Gelateria Zanzibar') },
+                { name: 'Forodhani Evening Sweet Treats', url: mapLink('Forodhani Gardens Zanzibar') }
+            ],
+            library: [
+                { name: 'Zanzibar Central Library', url: mapLink('Zanzibar Central Library') },
+                { name: 'Quiet Courtyard Reading & Coffee', url: '' }
+            ],
+            cinema: [
+                { name: 'Open-Air Beach Cinema / Cozy Night In', url: '' }
+            ],
+            rooftop: [
+                { name: 'Emerson Spice Rooftop Tea House', url: mapLink('Emerson Spice Zanzibar') },
+                { name: 'Upendo House Rooftop (Stone Town)', url: mapLink('Upendo House Zanzibar') }
+            ],
+            art: [
+                { name: 'Stone Town Art Galleries & Old Fort', url: mapLink('Old Fort Stone Town Zanzibar') },
+                { name: 'Freddie Mercury Museum & Walk', url: mapLink('Freddie Mercury Museum Zanzibar') }
+            ],
+            island: [
+                { name: 'Nakupenda Sandbank Day Trip', url: mapLink('Nakupenda Sandbank Zanzibar') },
+                { name: 'Prison Island (Changuu) Boat Trip', url: mapLink('Prison Island Zanzibar') }
+            ],
+            picnic: [
+                { name: 'Nakupenda White Sand Picnic', url: mapLink('Nakupenda Sandbank Zanzibar') },
+                { name: 'Private Beachfront Sunset Picnic', url: '' }
+            ],
+            market: [
+                { name: 'Stone Town Artisan & Spice Alleys', url: mapLink('Stone Town Zanzibar') },
+                { name: 'Forodhani Night Food Market', url: mapLink('Forodhani Gardens Zanzibar') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    mbeya: {
+        label: 'Mbeya',
+        query: 'Mbeya, Tanzania',
+        coastal: false,
+        places: {
+            dinner: [
+                { name: 'Utengule Coffee Lodge Dining', url: mapLink('Utengule Coffee Lodge Mbeya') },
+                { name: 'Eden Highlands Hotel Restaurant', url: mapLink('Eden Highlands Hotel Mbeya') },
+                { name: 'Mbeya Hotel Fine Dining', url: mapLink('Mbeya Hotel') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Utengule Coffee Estate Terrace', url: mapLink('Utengule Coffee Lodge Mbeya') },
+                { name: 'Mbeya Town Café & Pastries', url: mapLink('Coffee Shop Mbeya') }
+            ],
+            walk: [
+                { name: 'Mbeya Peak Scenic Foothills Walk', url: mapLink('Mbeya Peak Tanzania') },
+                { name: 'Lake Ngozi Crater Nature Walk', url: mapLink('Lake Ngozi Mbeya') },
+                { name: 'Quiet Evening Hand-in-Hand Walk', url: '' }
+            ],
+            icecream: [
+                { name: 'Mbeya City Desserts & Drive', url: mapLink('Mbeya City Centre') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Mbeya Regional Library', url: mapLink('Mbeya Regional Library') },
+                { name: 'Quiet Reading & Coffee Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Cozy Blanket & Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'Utengule Highland Valley Viewpoint', url: mapLink('Utengule Coffee Lodge Mbeya') },
+                { name: 'Evening Terrace Overlooking Mbeya', url: mapLink('Mbeya Hotel') }
+            ],
+            art: [
+                { name: 'Mbozi Meteorite & Highland Tour', url: mapLink('Mbozi Meteorite Mbeya') }
+            ],
+            picnic: [
+                { name: 'Lake Ngozi Highland Picnic', url: mapLink('Lake Ngozi Mbeya') },
+                { name: 'Sunset Blanket Picnic Outdoors', url: '' }
+            ],
+            market: [
+                { name: 'Mbeya City Centre Weekend Stroll', url: mapLink('Mbeya City Centre') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    morogoro: {
+        label: 'Morogoro',
+        query: 'Morogoro, Tanzania',
+        coastal: false,
+        places: {
+            dinner: [
+                { name: 'Nashera Hotel Morogoro', url: mapLink('Nashera Hotel Morogoro') },
+                { name: 'Morogoro Hotel Garden Dining', url: mapLink('Morogoro Hotel') },
+                { name: 'Arc Hotel Uluguru View Dining', url: mapLink('Arc Hotel Morogoro') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Nashera Coffee Lounge', url: mapLink('Nashera Hotel Morogoro') },
+                { name: 'Morogoro Town Café & Talks', url: mapLink('Cafe Morogoro') }
+            ],
+            walk: [
+                { name: 'Uluguru Mountains Foothills Walk', url: mapLink('Uluguru Mountains Morogoro') },
+                { name: 'Choma Waterfall Trail Walk', url: mapLink('Choma Waterfall Morogoro') },
+                { name: 'Quiet Evening Hand-in-Hand Walk', url: '' }
+            ],
+            icecream: [
+                { name: 'Morogoro Town Ice Cream & Drive', url: mapLink('Morogoro Town') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Morogoro Regional Library', url: mapLink('Morogoro Regional Library') },
+                { name: 'Quiet Reading & Coffee Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Cozy Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'Nashera Hotel Sunset Terrace', url: mapLink('Nashera Hotel Morogoro') },
+                { name: 'Uluguru Hills Evening View', url: mapLink('Uluguru Mountains Morogoro') }
+            ],
+            art: [
+                { name: 'Uluguru Cultural Walk & Crafts', url: mapLink('Morogoro Town') }
+            ],
+            picnic: [
+                { name: 'Morogoro Hotel Gardens Picnic', url: mapLink('Morogoro Hotel') },
+                { name: 'Uluguru Foothills Sunset Picnic', url: '' }
+            ],
+            market: [
+                { name: 'Morogoro Town Weekend Stroll', url: mapLink('Morogoro Town') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    moshi: {
+        label: 'Moshi / Kilimanjaro',
+        query: 'Moshi, Tanzania',
+        coastal: false,
+        places: {
+            dinner: [
+                { name: 'Kili Villa & Golf Club Dining', url: mapLink('Kilimanjaro Golf Club Moshi') },
+                { name: 'Indoitaliano Restaurant', url: mapLink('Indoitaliano Moshi') },
+                { name: 'Keys Hotel Garden Restaurant', url: mapLink('Keys Hotel Moshi') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Union Café (Kilimanjaro Coffee)', url: mapLink('Union Cafe Moshi') },
+                { name: 'Coffee Shop Moshi', url: mapLink('Coffee Shop Moshi') },
+                { name: 'Materuni Coffee & Views', url: mapLink('Materuni Waterfalls Moshi') }
+            ],
+            walk: [
+                { name: 'Materuni Waterfalls Scenic Walk', url: mapLink('Materuni Waterfalls Moshi') },
+                { name: 'Kikuletwa (Chemka) Hot Springs Day Out', url: mapLink('Chemka Hot Springs Moshi') },
+                { name: 'Kilimanjaro Sunset View Walk', url: '' }
+            ],
+            icecream: [
+                { name: 'Moshi Town Gelato & Drive', url: mapLink('Moshi Town Tanzania') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Moshi Regional Library', url: mapLink('Moshi Regional Library') },
+                { name: 'Quiet Coffee & Book Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Cozy Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'Mount Kilimanjaro Rooftop Sunset View', url: mapLink('Rooftop Lounge Moshi') },
+                { name: 'Chagga Live / Terrace Evening', url: mapLink('Moshi Town Tanzania') }
+            ],
+            art: [
+                { name: 'Chagga Cultural Heritage & Coffee Tour', url: mapLink('Chagga Museum Moshi') }
+            ],
+            picnic: [
+                { name: 'Chemka Hot Springs Picnic', url: mapLink('Chemka Hot Springs Moshi') },
+                { name: 'Sunset Blanket Picnic Outdoors', url: '' }
+            ],
+            market: [
+                { name: 'Moshi Curio & Craft Market Stroll', url: mapLink('Moshi Town Tanzania') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    tanga: {
+        label: 'Tanga',
+        query: 'Tanga, Tanzania',
+        coastal: true,
+        beachLabel: '🌊 Beach',
+        islandLabel: '🏝️ Island day',
+        places: {
+            dinner: [
+                { name: 'Tanga Beach Resort Dining', url: mapLink('Tanga Beach Resort') },
+                { name: 'Regal Naivera Hotel Restaurant', url: mapLink('Regal Naivera Hotel Tanga') },
+                { name: 'Peponi Beach Resort (Kigombe)', url: mapLink('Peponi Beach Resort Tanga') },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Tanga Beach Resort Seafront Coffee', url: mapLink('Tanga Beach Resort') },
+                { name: 'Tanga Town Café & Pastries', url: mapLink('Tanga Town Cafe') }
+            ],
+            walk: [
+                { name: 'Raskazone Seafront Walk', url: mapLink('Raskazone Tanga') },
+                { name: 'Pangani Coast Sunset Walk', url: mapLink('Pangani Beach Tanga') }
+            ],
+            beach: [
+                { name: 'Tanga Beach Resort Shore', url: mapLink('Tanga Beach Resort') },
+                { name: 'Ushongo & Pangani Beach', url: mapLink('Ushongo Beach Pangani') },
+                { name: 'Peponi Beach (Quiet & Romantic)', url: mapLink('Peponi Beach Resort Tanga') }
+            ],
+            icecream: [
+                { name: 'Raskazone Evening Ice Cream & Drive', url: mapLink('Raskazone Tanga') },
+                { name: 'Late Night Ice Cream & Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Tanga Regional Library', url: mapLink('Tanga Regional Library') }
+            ],
+            cinema: [
+                { name: 'Cozy Movie Night at Home', url: '' }
+            ],
+            rooftop: [
+                { name: 'Tanga Bay Sunset Terrace', url: mapLink('Tanga Beach Resort') }
+            ],
+            art: [
+                { name: 'Amboni Caves & Heritage Visit', url: mapLink('Amboni Caves Tanga') }
+            ],
+            island: [
+                { name: 'Toten Island Boat Trip', url: mapLink('Toten Island Tanga') },
+                { name: 'Maziwe Island Marine Reserve', url: mapLink('Maziwe Island Pangani') }
+            ],
+            picnic: [
+                { name: 'Seaside Sunset Blanket Picnic', url: mapLink('Raskazone Tanga') }
+            ],
+            market: [
+                { name: 'Tanga Town Weekend Stroll', url: mapLink('Tanga Town Tanzania') }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    },
+    other: {
+        label: 'Your City',
+        query: 'Tanzania',
+        coastal: false,
+        places: {
+            dinner: [
+                { name: 'Our Favorite Fine Dining Restaurant', url: '' },
+                { name: 'Quiet Hotel Garden Dinner', url: '' },
+                { name: 'Candlelit Dinner at Home', url: '' }
+            ],
+            coffee: [
+                { name: 'Cozy Local Coffee Shop & Pastries', url: '' },
+                { name: 'Warm Coffee & Long Talks Together', url: '' }
+            ],
+            walk: [
+                { name: 'Golden Hour Sunset Walk Together', url: '' },
+                { name: 'Quiet Evening Hand-in-Hand Stroll', url: '' }
+            ],
+            icecream: [
+                { name: 'Ice Cream & Late-Night Music Drive', url: '' }
+            ],
+            library: [
+                { name: 'Quiet Bookstore / Library & Coffee Date', url: '' }
+            ],
+            cinema: [
+                { name: 'Movie Night Together (Cinema or At Home)', url: '' }
+            ],
+            rooftop: [
+                { name: 'City Lights Rooftop / Viewpoint Lounge', url: '' }
+            ],
+            art: [
+                { name: 'Local Art Gallery, Museum & Cultural Walk', url: '' }
+            ],
+            picnic: [
+                { name: 'Sunset Blanket Picnic Outdoors', url: '' }
+            ],
+            market: [
+                { name: 'Weekend Craft Market & Stroll', url: '' }
+            ],
+            home: DAR_PLACES_DEFAULT.home
+        }
+    }
+};
+
+function applyRegion(regionKey) {
+    const profile = REGION_PROFILES[regionKey] || REGION_PROFILES.dar_es_salaam;
+    activeRegion = REGION_PROFILES[regionKey] ? regionKey : 'dar_es_salaam';
+    activeRegionQuery = profile.query;
+
+    const regionEl = document.getElementById('regionSelect');
+    if (regionEl && regionEl.value !== activeRegion) {
+        regionEl.value = activeRegion;
+    }
+
+    // Update built-in placesData keys while preserving any custom_* vibes
+    Object.keys(DAR_PLACES_DEFAULT).forEach(k => {
+        placesData[k] = profile.places[k] ? [...profile.places[k]] : [];
+    });
+
+    // Show/hide coastal vibes based on region geography (no Beach/Island in landlocked cities like Dodoma!)
+    const beachBtn = document.querySelector('#vibes .vibe[data-vibe="beach"]');
+    const islandBtn = document.querySelector('#vibes .vibe[data-vibe="island"]');
+    if (beachBtn) {
+        beachBtn.style.display = profile.coastal ? '' : 'none';
+        if (profile.coastal && profile.beachLabel) beachBtn.textContent = profile.beachLabel;
+    }
+    if (islandBtn) {
+        islandBtn.style.display = profile.coastal ? '' : 'none';
+        if (profile.coastal && profile.islandLabel) islandBtn.textContent = profile.islandLabel;
+    }
+
+    // If current vibe was hidden by switching to a landlocked region, reset cleanly
+    if (!profile.coastal && (chosenVibe === 'beach' || chosenVibe === 'island')) {
+        chosenVibe = null;
+        chosenVibeLabel = null;
+        chosenPlace = null;
+        chosenPlaceUrl = null;
+        document.querySelectorAll('#vibes .vibe').forEach(v => {
+            v.classList.remove('active');
+            v.setAttribute('aria-pressed', 'false');
+        });
+        document.getElementById('vibePreviewCard')?.classList.add('hidden');
+        document.getElementById('placeSelector')?.classList.add('hidden');
+        updateCta();
+    } else if (chosenVibe) {
+        renderPlaceChips(chosenVibe);
+    }
+
+    const searchInput = document.getElementById('placeSearchInput');
+    if (searchInput) {
+        searchInput.placeholder = `Search or type any spot in ${profile.label}...`;
+    }
+}
+
+document.getElementById('regionSelect')?.addEventListener('change', (e) => {
+    applyRegion(e.target.value);
+});
+
+// ============================================================
 //  VIBE MOMENT PHOTOS & AMBIENT SLIDESHOW
 // ============================================================
 const vibePhotos = {
@@ -3990,7 +4570,7 @@ function renderPlaceChips(vibeKey) {
             chip.classList.add('active');
         }
         chip.addEventListener('click', () => {
-            selectPlaceFromInput(p.name, p.url || `https://www.google.com/maps/search/${encodeURIComponent(p.name + ' Dar es Salaam')}`, false);
+            selectPlaceFromInput(p.name, p.url || `https://www.google.com/maps/search/${encodeURIComponent(p.name + ' ' + activeRegionQuery)}`, false);
         });
         chipList.appendChild(chip);
     });
@@ -4034,7 +4614,7 @@ function selectPlaceFromInput(name, url, isCustom) {
 
     if (searchInput) searchInput.value = name;
     chosenPlace = name;
-    chosenPlaceUrl = url || `https://www.google.com/maps/search/${encodeURIComponent(name + ' Dar es Salaam')}`;
+    chosenPlaceUrl = url || `https://www.google.com/maps/search/${encodeURIComponent(name + ' ' + activeRegionQuery)}`;
 
     if (autoDropdown) autoDropdown.classList.add('hidden');
     if (clearBtn) clearBtn.classList.remove('hidden');

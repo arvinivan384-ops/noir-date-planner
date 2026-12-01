@@ -297,8 +297,9 @@ async function createTables() {
         if (!existingPlanColumns.has('last_location_accuracy')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_accuracy REAL');
         if (!existingPlanColumns.has('last_location_at')) await pool.query('ALTER TABLE date_plans ADD COLUMN last_location_at TIMESTAMP');
         if (!existingPlanColumns.has('custom_note')) await pool.query('ALTER TABLE date_plans ADD COLUMN custom_note TEXT');
-        if (!existingPlanColumns.has('music_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN music_theme TEXT DEFAULT 'golden_noir'");
+        if (!existingPlanColumns.has('music_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN music_theme TEXT DEFAULT 'doucement'");
         if (!existingPlanColumns.has('sender_name')) await pool.query('ALTER TABLE date_plans ADD COLUMN sender_name TEXT');
+        if (!existingPlanColumns.has('region')) await pool.query("ALTER TABLE date_plans ADD COLUMN region TEXT DEFAULT 'dar_es_salaam'");
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -825,6 +826,10 @@ async function createPlan(req, res) {
     const recipientName = typeof input.recipientName === 'string' && input.recipientName.trim()
         ? input.recipientName.trim().slice(0, 100)
         : 'Your Date';
+    const ALLOWED_REGIONS = ['dar_es_salaam', 'mwanza', 'dodoma', 'arusha', 'zanzibar', 'mbeya', 'morogoro', 'moshi', 'tanga', 'other'];
+    const region = typeof input.region === 'string' && ALLOWED_REGIONS.includes(input.region.trim().toLowerCase())
+        ? input.region.trim().toLowerCase()
+        : 'dar_es_salaam';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return res.status(400).json({ error: 'A valid email address is required' });
     }
@@ -855,8 +860,8 @@ async function createPlan(req, res) {
             userId = newUser.rows[0].id;
         }
         await pool.query(
-            'INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name) VALUES ($1, $2, $3, $4, $5)',
-            [planKey, planKey, userId, phone, recipientName]
+            'INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, region) VALUES ($1, $2, $3, $4, $5, $6)',
+            [planKey, planKey, userId, phone, recipientName, region]
         );
 
         const inviteLink = `${baseUrl}/?plan=${planKey}`;
@@ -966,6 +971,10 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
             : 'Your Date';
         const senderName = typeof input.senderName === 'string' ? input.senderName.trim().slice(0, 100) : '';
         const customNote = typeof input.customNote === 'string' ? input.customNote.trim().slice(0, 500) : '';
+        const ALLOWED_REGIONS = ['dar_es_salaam', 'mwanza', 'dodoma', 'arusha', 'zanzibar', 'mbeya', 'morogoro', 'moshi', 'tanga', 'other'];
+        const region = typeof input.region === 'string' && ALLOWED_REGIONS.includes(input.region.trim().toLowerCase())
+            ? input.region.trim().toLowerCase()
+            : 'dar_es_salaam';
         const musicTheme = typeof input.musicTheme === 'string' && ['doucement', 'golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
             ? input.musicTheme.trim()
             : 'doucement';
@@ -1016,9 +1025,9 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         }
 
         await pool.query(
-            `INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, sender_name, custom_note, music_theme) 
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme]
+            `INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region) 
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region]
         );
 
         // Record the TSh 1,000 payment transaction
@@ -1130,7 +1139,7 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
     try {
         const inviteKey = req.params.inviteKey;
         const result = await pool.query(
-            'SELECT recipient_name, sender_name, custom_note, music_theme FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            'SELECT recipient_name, sender_name, custom_note, music_theme, region FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
             [inviteKey]
         );
         if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
@@ -1255,6 +1264,7 @@ app.get('/api/status/:planKey', requireAdmin, async (req, res) => {
         res.json({
             recipient_name: row.recipient_name,
             sender_name: row.sender_name || null,
+            region: row.region || 'dar_es_salaam',
             custom_note: row.custom_note || null,
             payment_method: row.public_payment_method || null,
             transaction_reference: row.public_transaction_ref || null,

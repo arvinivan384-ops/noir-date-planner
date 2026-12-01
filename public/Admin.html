@@ -3266,6 +3266,21 @@
                 <label style="color:rgba(160,156,176,0.7);display:block;margin-bottom:5px;">Recipient Name</label>
                 <input type="text" id="newPlanRecipient" placeholder="Your date's name">
             </div>
+            <div style="margin:15px 0;">
+                <label style="color:rgba(160,156,176,0.7);display:block;margin-bottom:5px;">Region / City</label>
+                <select id="newPlanRegion" style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(10,6,18,0.85);border:1px solid rgba(255,255,255,0.12);color:#fff;font-size:13px;">
+                    <option value="dar_es_salaam">Dar es Salaam</option>
+                    <option value="mwanza">Mwanza (Lake Victoria)</option>
+                    <option value="dodoma">Dodoma</option>
+                    <option value="arusha">Arusha</option>
+                    <option value="zanzibar">Zanzibar</option>
+                    <option value="mbeya">Mbeya</option>
+                    <option value="morogoro">Morogoro</option>
+                    <option value="moshi">Moshi / Kilimanjaro</option>
+                    <option value="tanga">Tanga</option>
+                    <option value="other">Other Region in Tanzania</option>
+                </select>
+            </div>
             <div id="newPlanResult" style="display:none;background:rgba(0,240,255,0.03);border:1px solid rgba(0,240,255,0.1);border-radius:8px;padding:10px;margin:10px 0;word-break:break-all;color:#00f0ff;font-size:12px;"></div>
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:15px;">
                 <button class="action-btn primary" onclick="createNewPlan()"><i class="fas fa-check"></i> Generate Link</button>
@@ -3615,6 +3630,7 @@
             const email = document.getElementById('newPlanEmail').value.trim();
             const phone = document.getElementById('newPlanPhone').value.trim();
             const recipientName = document.getElementById('newPlanRecipient').value.trim() || 'Your Date';
+            const region = document.getElementById('newPlanRegion') ? document.getElementById('newPlanRegion').value : 'dar_es_salaam';
             
             if (!email) {
                 alert('Please enter a customer email.');
@@ -3629,7 +3645,7 @@
                 const response = await fetch('/api/create-plan', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, phone, recipientName })
+                    body: JSON.stringify({ email, phone, recipientName, region })
                 });
                 const data = await response.json();
                 
