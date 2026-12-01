@@ -587,9 +587,9 @@
       scrollbar-color: rgba(238, 207, 143, 0.3) transparent;
     }
     .lookbook-item {
-      flex: 0 0 250px;
+      flex: 0 0 290px;
       scroll-snap-align: start;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--line);
       background: #0d0912;
@@ -601,11 +601,23 @@
       display: block;
     }
     .lookbook-cap {
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--ink-muted);
+      padding: 14px 15px 16px;
       border-top: 1px solid var(--line);
-      background: rgba(16, 11, 22, 0.94);
+      background: rgba(16, 11, 22, 0.96);
+    }
+    .lookbook-cap-tag {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+    .lookbook-cap-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-muted);
     }
 
     /* ============================================================ */
@@ -1621,39 +1633,66 @@
         <div class="lookbook-track" id="lookbookTrack">
           <figure class="lookbook-item">
             <img src="/pic/date-night.jpg" alt="Roses over the shoulder holding hands" loading="lazy" />
-            <figcaption class="lookbook-cap">Roses &amp; evening walk</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Evening Surprise</span>
+              <p class="lookbook-cap-text">Pair a fresh bouquet with your printed QR card for a night she will talk about for months.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/window-embrace.jpg" alt="Monochrome couple embrace by sheer window" loading="lazy" />
-            <figcaption class="lookbook-cap">Quiet afternoon together</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Quiet Afternoon</span>
+              <p class="lookbook-cap-text">For unhurried coffee dates and slow conversations away from the noise.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/water-heart.jpg" alt="Hands forming a heart by the water" loading="lazy" />
-            <figcaption class="lookbook-cap">By the water</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">By The Water</span>
+              <p class="lookbook-cap-text">Ideal for seaside walks, sunset escapes, and moments that feel effortless.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/moon-heart.jpg" alt="Palm trees and moonlight framed by hands forming a heart" loading="lazy" />
-            <figcaption class="lookbook-cap">Under the night sky</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Under The Night Sky</span>
+              <p class="lookbook-cap-text">Late-evening beach air, moonlight, and a date planned with real intention.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/engagement.jpg" alt="Surprise milestone moment" loading="lazy" />
-            <figcaption class="lookbook-cap">Milestones to remember</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Milestones &amp; Anniversaries</span>
+              <p class="lookbook-cap-text">When the night matters more than a casual text—turn the ask into a keepsake.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/court-date.jpg" alt="Casual couple date outdoors" loading="lazy" />
-            <figcaption class="lookbook-cap">Playful outdoor dates</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Playful Hangouts</span>
+              <p class="lookbook-cap-text">Not every great date is formal—invite her to something relaxed, fun, and genuinely you.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/hands-heart.jpg" alt="Two hands making a heart" loading="lazy" />
-            <figcaption class="lookbook-cap">Simple gestures</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Just Because</span>
+              <p class="lookbook-cap-text">You don't need a holiday to remind her she's chosen—send a surprise midweek invite.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/holding-hands.jpg" alt="Monochrome pinky promise silhouette" loading="lazy" />
-            <figcaption class="lookbook-cap">Small promises</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Small Promises</span>
+              <p class="lookbook-cap-text">Make it official—she confirms the day and time right on her screen.</p>
+            </figcaption>
           </figure>
           <figure class="lookbook-item">
             <img src="/pic/couple-love.jpg" alt="Monochrome hands holding with matching bracelets" loading="lazy" />
-            <figcaption class="lookbook-cap">Just the two of you</figcaption>
+            <figcaption class="lookbook-cap">
+              <span class="lookbook-cap-tag">Private &amp; Personal</span>
+              <p class="lookbook-cap-text">Built strictly for two—her private link, your private dashboard, zero public noise.</p>
+            </figcaption>
           </figure>
         </div>
       </div>
