@@ -920,45 +920,65 @@
       resize: vertical;
     }
 
-    /* Soundtrack Selector */
-    .theme-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .theme-option {
+    /* Signature Soundtrack Preview Card */
+    .track-card {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 11px 12px;
-      border-radius: 9px;
-      background: rgba(10, 6, 15, 0.72);
-      border: 1px solid var(--line-subtle);
-      color: var(--ink-muted);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 160ms ease;
-      user-select: none;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(10, 6, 15, 0.78);
+      border: 1px solid var(--line-strong);
     }
-    .theme-option svg {
-      color: var(--ink-dim);
+    .track-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
-    .theme-option:hover {
-      border-color: var(--line-strong);
-      color: var(--ink);
-    }
-    .theme-option.active {
+    .track-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
       background: var(--gold-soft);
-      border-color: var(--gold);
+      border: 1px solid var(--line-strong);
       color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .track-title {
+      font-size: 14px;
       font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
     }
-    .theme-option.active svg {
+    .track-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .track-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      border: 1px solid var(--line-strong);
       color: var(--gold);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease;
     }
-    .theme-option input {
-      display: none;
+    .track-play-btn:hover,
+    .track-play-btn.playing {
+      background: var(--gold);
+      color: #140d19;
     }
 
     .btn-full {
@@ -1408,14 +1428,14 @@
                 </span>
                 <span class="feature-num">01 · Soundtrack</span>
               </div>
-              <h3 class="feature-heading">Music sets the tone before she reads a single line.</h3>
+              <h3 class="feature-heading">Doucement sets the tone before she reads a single line.</h3>
               <p class="feature-paragraph">
-                Choose from four curated soundtracks—Golden Noir sax, Midnight Piano, Acoustic Sunset, or Lo-Fi Romance. The moment she taps your private link, the music begins gently in the background.
+                Our signature romantic track, <em>Doucement</em>, plays gently in the background the moment she opens your private link—warming the mood before she even reads your note.
               </p>
               <ul class="feature-points">
                 <li>
                   <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Four romantic audio moods included</span>
+                  <span>Signature romantic soundtrack (Doucement) included</span>
                 </li>
                 <li>
                   <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1557,7 +1577,7 @@
             </div>
             <h3 class="process-title">Add Her Details</h3>
             <p class="process-text">
-              Type her name, your name, an optional personal note, and choose the soundtrack that fits the night.
+              Type her name, your name, and an optional personal note—paired with our signature soundtrack, Doucement.
             </p>
           </div>
 
@@ -1734,7 +1754,7 @@
             </div>
 
             <h3 class="card-heading">Personalize Invitation</h3>
-            <p class="card-sub">Add her name, your note, and choose the background soundtrack.</p>
+            <p class="card-sub">Add her name, your signature, and an optional note to pair with Doucement.</p>
 
             <div class="error-banner" id="personalizeError">
               <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
@@ -1771,30 +1791,24 @@
 
               <div class="field" style="margin-bottom: 24px;">
                 <label class="field-label">
-                  Soundtrack <span>Plays when she opens the link</span>
+                  Signature Soundtrack <span>Included on every invitation</span>
                 </label>
-                <div class="theme-grid">
-                  <label class="theme-option active" onclick="selectTheme('golden_noir', this)">
-                    <input type="radio" name="musicTheme" value="golden_noir" checked />
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                    <span>Golden Noir</span>
-                  </label>
-                  <label class="theme-option" onclick="selectTheme('midnight_piano', this)">
-                    <input type="radio" name="musicTheme" value="midnight_piano" />
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                    <span>Midnight Piano</span>
-                  </label>
-                  <label class="theme-option" onclick="selectTheme('acoustic_sunset', this)">
-                    <input type="radio" name="musicTheme" value="acoustic_sunset" />
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
-                    <span>Acoustic Sunset</span>
-                  </label>
-                  <label class="theme-option" onclick="selectTheme('lofi_romance', this)">
-                    <input type="radio" name="musicTheme" value="lofi_romance" />
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
-                    <span>Lo-Fi Romance</span>
-                  </label>
+                <div class="track-card">
+                  <div class="track-meta">
+                    <span class="track-icon">
+                      <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    </span>
+                    <div>
+                      <div class="track-title">Doucement</div>
+                      <div class="track-sub">NOIR Signature Romantic Song</div>
+                    </div>
+                  </div>
+                  <button type="button" class="track-play-btn" id="doucementPreviewBtn" onclick="toggleDoucementPreview()">
+                    <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    <span>Preview</span>
+                  </button>
                 </div>
+                <audio id="doucementPreviewAudio" src="/doucement.mp3" preload="none"></audio>
               </div>
 
               <button type="submit" class="btn-primary btn-full" id="generateBtn">
@@ -2024,9 +2038,39 @@
     //  CREATION STUDIO STATE & FLOW
     // ============================================================
     let chosenPaymentMethod = 'mpesa';
-    let chosenMusicTheme = 'golden_noir';
+    const chosenMusicTheme = 'doucement';
+
+    function stopDoucementPreview() {
+      const audio = document.getElementById('doucementPreviewAudio');
+      const btn = document.getElementById('doucementPreviewBtn');
+      if (audio && !audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      if (btn) {
+        btn.classList.remove('playing');
+        btn.innerHTML = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Preview</span>';
+      }
+    }
+
+    function toggleDoucementPreview() {
+      const audio = document.getElementById('doucementPreviewAudio');
+      const btn = document.getElementById('doucementPreviewBtn');
+      if (!audio || !btn) return;
+      if (audio.paused) {
+        audio.play().then(() => {
+          btn.classList.add('playing');
+          btn.innerHTML = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span>';
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        btn.classList.remove('playing');
+        btn.innerHTML = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Preview</span>';
+      }
+    }
 
     function switchFormStep(step) {
+      stopDoucementPreview();
       const views = {
         payment: document.getElementById('stepPaymentView'),
         personalize: document.getElementById('stepPersonalizeView'),
@@ -2083,14 +2127,6 @@
       });
     }
 
-    function selectTheme(val, el) {
-      chosenMusicTheme = val;
-      document.querySelectorAll('.theme-option').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      const radio = el.querySelector('input[type="radio"]');
-      if (radio) radio.checked = true;
-    }
-
     function showError(bannerId, textId, msg) {
       const banner = document.getElementById(bannerId);
       const textEl = document.getElementById(textId);
@@ -2112,8 +2148,8 @@
         showError('paymentError', 'paymentErrorText', 'Please enter a valid email address so we can send your private tracking link.');
         return;
       }
-      if (!ref || ref.length < 4) {
-        showError('paymentError', 'paymentErrorText', 'Please enter your M-Pesa or NMB receipt code.');
+      if (!ref || ref.length < 5) {
+        showError('paymentError', 'paymentErrorText', 'Please enter a valid M-Pesa or NMB receipt code (at least 5 characters).');
         return;
       }
 

@@ -2713,8 +2713,9 @@
     <section class="love-letter" aria-label="A little note for you">
       <div class="letter-seal" aria-hidden="true"><span>♥</span></div>
       <div class="letter-copy">
-        <p class="letter-kicker">A little note, just for you</p>
+        <p class="letter-kicker" id="letterKicker">A little note, just for you</p>
         <div class="letter-message" id="letterOutput" aria-live="polite"></div>
+        <p class="letter-signature" id="letterSignature" style="display:none;margin-top:10px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:15px;color:#eecf8f;letter-spacing:0.4px;"></p>
       </div>
     </section>
 
@@ -3606,16 +3607,34 @@ let noteLines = [
     'So here’s a small invitation, made just for you — no pressure, just hope.'
 ];
 
-// Fetch personalized custom note if plan exists
+// Fetch personalized custom note & sender name if plan exists
 const planParamNote = new URLSearchParams(window.location.search).get('plan');
+let planSenderName = '';
 if (planParamNote) {
     fetch(`/api/public/plan-meta/${encodeURIComponent(planParamNote)}`)
         .then(r => r.ok ? r.json() : null)
         .then(meta => {
-            if (meta && meta.custom_note && meta.custom_note.trim()) {
+            if (!meta) return;
+            if (meta.custom_note && meta.custom_note.trim()) {
                 const parts = meta.custom_note.split('\n').map(p => p.trim()).filter(Boolean);
                 if (parts.length > 0) {
                     noteLines = parts;
+                }
+            }
+            if (meta.recipient_name && meta.recipient_name.trim() && meta.recipient_name.trim() !== 'Your Date') {
+                const kickerEl = document.getElementById('letterKicker');
+                if (kickerEl) kickerEl.textContent = `A little note for ${meta.recipient_name.trim()}`;
+            }
+            if (meta.sender_name && meta.sender_name.trim()) {
+                planSenderName = meta.sender_name.trim();
+                const sigEl = document.getElementById('letterSignature');
+                if (sigEl) {
+                    sigEl.textContent = `— ${planSenderName}`;
+                    sigEl.style.display = 'block';
+                }
+                const introFooter = document.querySelector('#introOverlay .footer-note');
+                if (introFooter) {
+                    introFooter.textContent = `made with care by ${planSenderName}`;
                 }
             }
         })

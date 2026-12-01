@@ -3,111 +3,184 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Privately follow your NOIR date invitation and response.">
-    <meta name="robots" content="noindex, nofollow, noarchive">
-    <meta name="theme-color" content="#0b0710">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <title>NOIR · Your Date Status</title>
+    <meta name="description" content="Privately follow your NOIR date invitation and response." />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#0b0712" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>NOIR · Live Response Status</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
     <style>
+        :root {
+            --bg: #0b0712;
+            --surface: rgba(20, 14, 28, 0.9);
+            --line: rgba(238, 207, 143, 0.14);
+            --line-strong: rgba(238, 207, 143, 0.34);
+            --gold: #eecf8f;
+            --gold-soft: rgba(238, 207, 143, 0.1);
+            --ink: #f6f1ea;
+            --ink-muted: #b5acc2;
+            --ink-dim: #7f768c;
+            --green: #6ee7a0;
+            --danger: #f08a8a;
+            --serif: 'Cormorant Garamond', Georgia, serif;
+            --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: radial-gradient(circle at 30% 20%, #1f1129, #0b0710);
+            background: radial-gradient(ellipse 80% 55% at 50% 0%, #1e122b 0%, var(--bg) 72%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Inter', sans-serif;
-            padding: 20px;
-            color: #f2ebe6;
+            font-family: var(--sans);
+            padding: 24px 16px;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+        .icon {
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
         }
         .container {
             max-width: 500px;
             width: 100%;
-            background: rgba(25, 15, 38, 0.7);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 24px;
-            padding: 30px;
+            background: var(--surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--line-strong);
+            border-radius: 16px;
+            padding: 32px 26px;
             text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65);
+        }
+        .brand-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            color: var(--gold);
         }
         .logo {
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
-            color: #eecf8f;
-            margin-bottom: 20px;
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            color: var(--ink);
+        }
+        .page-title {
+            font-family: var(--serif);
+            font-size: 30px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+        .page-sub {
+            color: var(--ink-muted);
+            font-size: 13.5px;
+            margin-bottom: 22px;
         }
         .status-card {
-            background: rgba(255,255,255,0.03);
-            border-radius: 16px;
+            background: rgba(10, 6, 15, 0.72);
+            border-radius: 12px;
             padding: 20px;
-            margin: 15px 0;
-            border: 1px solid rgba(255,255,255,0.05);
+            margin: 14px 0;
+            border: 1px solid var(--line);
         }
-        .status-icon { font-size: 48px; margin-bottom: 10px; }
-        .status-text { font-size: 18px; font-weight: 600; color: #fff; }
-        .status-sub { font-size: 13px; color: #a09cb0; margin-top: 5px; }
+        .status-icon-wrap {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            border-radius: 12px;
+            background: var(--gold-soft);
+            border: 1px solid var(--line-strong);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .status-icon-wrap.yes {
+            background: rgba(110, 231, 160, 0.14);
+            border-color: rgba(110, 231, 160, 0.4);
+            color: var(--green);
+        }
+        .status-text { font-size: 18px; font-weight: 600; color: var(--ink); }
+        .status-sub { font-size: 13px; color: var(--ink-muted); margin-top: 4px; }
         .detail-row {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.04);
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
             font-size: 13px;
         }
-        .detail-label { color: #8c859d; }
-        .detail-value { color: #eecf8f; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink-dim);
+        }
+        .detail-label svg { color: var(--gold); }
+        .detail-value {
+            color: var(--ink);
+            font-weight: 500;
+            text-align: right;
+        }
+        .detail-value.accent { color: var(--gold); }
         .back-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 30px;
-            border-radius: 30px;
-            background: rgba(238,207,143,0.1);
-            border: 1px solid rgba(238,207,143,0.2);
-            color: #eecf8f;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 16px;
+            padding: 10px 22px;
+            border-radius: 9px;
+            background: var(--gold-soft);
+            border: 1px solid var(--line-strong);
+            color: var(--gold);
             text-decoration: none;
+            font-family: inherit;
             font-size: 13px;
-            transition: all 0.3s;
+            font-weight: 600;
+            transition: background 160ms ease;
             cursor: pointer;
         }
-        .back-btn:hover { background: rgba(238,207,143,0.2); }
+        .back-btn:hover { background: rgba(238, 207, 143, 0.18); }
         .pay-tabs-wrap {
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 6px;
-            margin: 12px 0;
-            scrollbar-width: thin;
+            margin: 10px 0 12px;
         }
         .pay-tab-btn {
-            flex: 1;
-            white-space: nowrap;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 8px 12px;
-            color: #a09cb0;
-            font-size: 12px;
-            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 10px;
+            color: var(--ink-muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-        }
-        .pay-tab-btn:hover {
-            background: rgba(238, 207, 143, 0.08);
-            color: #f2ebe6;
+            transition: all 160ms ease;
         }
         .pay-tab-btn.active {
-            background: rgba(238, 207, 143, 0.16);
-            border-color: #eecf8f;
-            color: #eecf8f;
-            font-weight: 600;
-            box-shadow: 0 0 12px rgba(238, 207, 143, 0.15);
+            background: var(--gold-soft);
+            border-color: var(--gold);
+            color: var(--gold);
         }
         .pay-channel-card {
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(238, 207, 143, 0.15);
-            border-radius: 14px;
+            background: rgba(6, 3, 10, 0.72);
+            border: 1px solid var(--line);
+            border-radius: 10px;
             padding: 14px;
             margin-bottom: 14px;
         }
@@ -117,190 +190,217 @@
             justify-content: space-between;
             margin-bottom: 8px;
             font-size: 13px;
+            gap: 8px;
         }
         .copy-pill {
-            background: rgba(238, 207, 143, 0.15);
-            border: 1px solid rgba(238, 207, 143, 0.3);
-            color: #eecf8f;
-            border-radius: 8px;
-            padding: 3px 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--gold-soft);
+            border: 1px solid var(--line-strong);
+            color: var(--gold);
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-family: inherit;
             font-size: 11px;
+            font-weight: 600;
             cursor: pointer;
-            margin-left: 8px;
-            transition: all 0.2s;
         }
-        .copy-pill:hover {
-            background: rgba(238, 207, 143, 0.3);
-        }
+        .copy-pill:hover { background: var(--gold); color: #140d19; }
         .ref-input-field {
             width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(238, 207, 143, 0.25);
-            border-radius: 10px;
-            padding: 10px 14px;
-            color: #fff;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
+            background: rgba(6, 3, 10, 0.8);
+            border: 1px solid var(--line-strong);
+            border-radius: 9px;
+            padding: 11px 13px;
+            color: var(--ink);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13.5px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.06em;
             margin-bottom: 12px;
             outline: none;
-            transition: border-color 0.2s;
         }
-        .ref-input-field:focus {
-            border-color: #eecf8f;
-            box-shadow: 0 0 8px rgba(238, 207, 143, 0.25);
-        }
+        .ref-input-field:focus { border-color: var(--gold); }
         .security-badge {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            align-items: flex-start;
+            gap: 9px;
             background: rgba(238, 207, 143, 0.05);
-            border: 1px dashed rgba(238, 207, 143, 0.2);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 11px;
-            color: #b5adc4;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 11.5px;
+            color: var(--ink-muted);
             margin-bottom: 12px;
-            line-height: 1.4;
+            line-height: 1.45;
         }
+        .security-badge svg { color: var(--gold); margin-top: 1px; }
     </style>
 </head>
 <body>
 <div class="container">
-    <div class="logo">✦ NOIR</div>
-    <h2 style="font-family:'Playfair Display',serif; font-size:22px; color:#fff; margin-bottom:5px;">
-        Your Date Status
-    </h2>
-    <p style="color:#8c859d; font-size:13px; margin-bottom:15px;">
-        Follow invitation opens and the date response 💛
-    </p>
+    <div class="brand-row">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span class="logo">NOIR</span>
+    </div>
+    <h1 class="page-title">Live Invitation Status</h1>
+    <p class="page-sub">Privately track opens, selections, and location updates.</p>
 
-    <div id="loading" style="color:#6a5a6a; padding:30px;">
-        <i class="fas fa-spinner fa-spin"></i> Loading...
+    <div id="loading" style="color:#7f768c; padding:28px; font-size:13.5px;">
+        Loading live status...
     </div>
 
     <div id="statusContent" style="display:none;">
         <div class="status-card">
-            <div class="status-icon" id="statusIcon">⏳</div>
+            <div class="status-icon-wrap" id="statusIcon">
+                <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
             <div class="status-text" id="statusText">Waiting...</div>
             <div class="status-sub" id="statusSub">The invitation has not been opened yet</div>
         </div>
 
         <div class="status-card" style="text-align:left;">
             <div class="detail-row">
-                <span class="detail-label">👤 Recipient</span>
-                <span class="detail-value" id="recipientName">—</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>Recipient</span>
+                </span>
+                <span class="detail-value accent" id="recipientName">—</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">🔗 Invitation Opens</span>
-                <span class="detail-value" id="pageViewed">⏳</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Invitation Opens</span>
+                </span>
+                <span class="detail-value" id="pageViewed">0 opens</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">🕰️ Last Opened</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Last Opened</span>
+                </span>
                 <span class="detail-value" id="lastOpened">—</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">💛 Said YES</span>
-                <span class="detail-value" id="yesClicked">⏳</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    <span>Said YES</span>
+                </span>
+                <span class="detail-value accent" id="yesClicked">Not yet</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">🎯 Vibe Chosen</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Vibe Chosen</span>
+                </span>
                 <span class="detail-value" id="vibeChosen">—</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">📍 Place</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>Place</span>
+                </span>
                 <span class="detail-value" id="placeChosen">—</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">📅 Date Confirmed</span>
-                <span class="detail-value" id="dateConfirmed">⏳</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                    <span>Date Confirmed</span>
+                </span>
+                <span class="detail-value accent" id="dateConfirmed">Not yet</span>
             </div>
             <div class="detail-row" id="locationRow" style="display:none;">
-                <span class="detail-label">📍 Location</span>
+                <span class="detail-label">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                    <span>GPS Location</span>
+                </span>
                 <span class="detail-value" id="locationValue">—</span>
             </div>
         </div>
 
         <div class="status-card" id="reusePaymentPanel" style="display:none;text-align:left;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                <h3 style="color:#eecf8f;font-size:16px;">Replacement Invitation Payment</h3>
-                <span style="font-size:12px;background:rgba(238,207,143,0.15);color:#eecf8f;padding:2px 8px;border-radius:12px;border:1px solid rgba(238,207,143,0.3);">
-                    Fee: <strong id="reusePaymentAmount">TSh 2,000</strong>
+                <h3 style="color:#eecf8f;font-size:15px;font-weight:600;">Replacement Invitation Payment</h3>
+                <span style="font-size:12px;color:#eecf8f;font-weight:600;">
+                    <strong id="reusePaymentAmount">TSh 2,000</strong>
                 </span>
             </div>
-            <p style="font-size:12px;color:#a09cb0;line-height:1.5;margin-bottom:12px;">
-                This invitation was paused due to multi-network access. Original responses are saved. Select your payment provider, pay <strong style="color:#eecf8f;">TSh 2,000</strong>, and submit your receipt reference.
+            <p style="font-size:12.5px;color:#b5acc2;line-height:1.5;margin-bottom:12px;">
+                This invitation is paused. Original responses are saved. Pay <strong style="color:#eecf8f;">TSh 2,000</strong> via M-Pesa or NMB and submit your receipt reference to reactivate.
             </p>
 
-            <!-- Payment Provider Tabs -->
-            <label style="font-size:11px;color:#8c859d;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;">
-                Choose Payment Method
+            <label style="font-size:11px;color:#7f768c;text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:4px;">
+                Payment Method
             </label>
             <div class="pay-tabs-wrap" id="payTabsWrap">
                 <button type="button" class="pay-tab-btn active" data-channel="mpesa" onclick="selectChannel('mpesa')">
-                    📱 Vodacom M-Pesa
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                    <span>Vodacom M-Pesa</span>
                 </button>
                 <button type="button" class="pay-tab-btn" data-channel="nmb" onclick="selectChannel('nmb')">
-                    🏛️ NMB Bank
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+                    <span>NMB Bank</span>
                 </button>
             </div>
 
-            <!-- Dynamic Channel Card -->
             <div class="pay-channel-card" id="channelInfoCard">
                 <div class="pay-field-row">
-                    <span style="color:#8c859d;font-size:12px;" id="channelNumberLabel">Pay / Mobile Number</span>
-                    <span style="color:#fff;font-weight:600;font-family:'JetBrains Mono',monospace;" id="channelNumberVal">
+                    <span style="color:#7f768c;font-size:12px;" id="channelNumberLabel">M-Pesa Number</span>
+                    <span style="color:#fff;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;" id="channelNumberVal">
                         0753058298
                     </span>
-                    <button type="button" class="copy-pill" id="copyNumberBtn" onclick="copyAccountInfo()">📋 Copy</button>
+                    <button type="button" class="copy-pill" id="copyNumberBtn" onclick="copyAccountInfo()">Copy</button>
                 </div>
                 <div class="pay-field-row" style="margin-bottom:4px;">
-                    <span style="color:#8c859d;font-size:12px;">Account Name</span>
+                    <span style="color:#7f768c;font-size:12px;">Account Name</span>
                     <span style="color:#eecf8f;font-weight:500;" id="channelNameVal">MAGRETH MAPINDA</span>
                 </div>
-                <div style="font-size:11px;color:#a09cb0;line-height:1.4;margin-top:6px;border-top:1px dashed rgba(255,255,255,0.08);padding-top:6px;" id="channelInstructions">
-                    Piga *150*00# au tumia M-Pesa App kutuma pesa kwa namba hii.
+                <div style="font-size:11.5px;color:#b5acc2;line-height:1.45;margin-top:8px;border-top:1px solid rgba(255,255,255,0.06);padding-top:8px;" id="channelInstructions">
+                    Dial *150*00# or use the M-Pesa app to transfer to this number.
                 </div>
             </div>
 
-            <!-- Transaction Reference Code Input -->
             <label for="reusePaymentRef" style="display:block;font-size:12px;color:#eecf8f;font-weight:600;margin-bottom:6px;">
-                🔑 Transaction Reference / SMS Code <span style="color:#ff6b6b;">*</span>
+                Transaction Reference / SMS Code <span style="color:#f08a8a;">*</span>
             </label>
             <input id="reusePaymentRef" class="ref-input-field" type="text" placeholder="e.g. 9A87B6C5D4 or Bank Ref Code" autocomplete="off" autocorrect="off" spellcheck="false" required>
 
-            <!-- Screenshot upload -->
-            <label for="reusePaymentScreenshot" style="display:block;font-size:12px;color:#8c859d;margin-bottom:6px;">
-                📸 Payment Screenshot (PNG, JPEG, WebP; max 3 MB) <span style="color:#ff6b6b;">*</span>
+            <label for="reusePaymentScreenshot" style="display:block;font-size:12px;color:#b5acc2;margin-bottom:6px;">
+                Payment Screenshot (PNG, JPEG, WebP · max 3 MB) <span style="color:#f08a8a;">*</span>
             </label>
-            <input id="reusePaymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp" style="max-width:100%;margin-bottom:12px;font-size:12px;color:#a09cb0;">
+            <input id="reusePaymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp" style="max-width:100%;margin-bottom:12px;font-size:12px;color:#b5acc2;">
 
-            <!-- Security Badge -->
             <div class="security-badge">
-                <span style="font-size:16px;">🛡️</span>
-                <span><strong>Anti-Fraud Verification:</strong> Duplicate or random screenshots without valid receipt codes will be automatically detected and rejected.</span>
+                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span><strong>Verification:</strong> Duplicate or unverified screenshots without valid receipt codes are rejected automatically.</span>
             </div>
 
-            <p id="reusePaymentStatus" role="status" style="font-size:13px;color:#eecf8f;margin-bottom:10px;font-weight:500;"></p>
-            <button id="submitReusePaymentButton" class="back-btn" type="button" style="width:100%;text-align:center;padding:12px;font-size:14px;font-weight:600;" onclick="submitReusePayment()">
-                Verify & Submit Payment
+            <p id="reusePaymentStatus" role="status" style="font-size:12.5px;color:#eecf8f;margin-bottom:10px;font-weight:500;"></p>
+            <button id="submitReusePaymentButton" class="back-btn" type="button" style="width:100%;padding:12px;font-size:13.5px;" onclick="submitReusePayment()">
+                Submit Payment for Review
             </button>
         </div>
     </div>
 
-    <a href="/" class="back-btn">← Back to Home</a>
+    <a href="/" class="back-btn">
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>Back to NOIR Studio</span>
+    </a>
 </div>
 
 <script>
-    // Get plan key from URL
     const urlParams = new URLSearchParams(window.location.search);
     const planKey = urlParams.get('plan');
     let paymentData = null;
     let currentChannel = 'mpesa';
 
+    const ICON_WAIT = '<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+    const ICON_EYE = '<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICON_CHECK = '<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
     if (!planKey) {
-        document.getElementById('loading').textContent = '❌ No plan key provided.';
+        document.getElementById('loading').textContent = 'No plan key provided.';
     } else {
         fetchStatus(planKey);
     }
@@ -308,20 +408,16 @@
     async function fetchStatus(planKey) {
         try {
             const response = await fetch(`/api/customer/status/${encodeURIComponent(planKey)}`);
-            
             if (!response.ok) {
-                if (response.status === 404) {
-                    document.getElementById('loading').textContent = '❌ Plan not found. Please check your link.';
-                } else {
-                    document.getElementById('loading').textContent = '❌ Error loading status. Please try again.';
-                }
+                document.getElementById('loading').textContent = response.status === 404
+                    ? 'Plan not found. Please check your link.'
+                    : 'Error loading status. Please try again.';
                 return;
             }
-            
             const data = await response.json();
             displayStatus(data);
         } catch (error) {
-            document.getElementById('loading').textContent = '❌ Error loading status. Please try again.';
+            document.getElementById('loading').textContent = 'Error loading status. Please try again.';
         }
     }
 
@@ -335,17 +431,11 @@
         const channel = paymentData.channels[channelKey] || paymentData.channels.mpesa;
         if (!channel) return;
 
-        const numLabel = document.getElementById('channelNumberLabel');
-        if (channelKey === 'mpesa') {
-            numLabel.textContent = 'M-Pesa Number';
-        } else {
-            numLabel.textContent = 'NMB Account Number';
-        }
-
+        document.getElementById('channelNumberLabel').textContent = channelKey === 'mpesa' ? 'M-Pesa Number' : 'NMB Account Number';
         document.getElementById('channelNumberVal').textContent = channel.accountNumber || '';
         document.getElementById('channelNameVal').textContent = channel.accountName || '';
         document.getElementById('channelInstructions').textContent = channel.instructions || '';
-        document.getElementById('reusePaymentRef').placeholder = channelKey === 'mpesa' 
+        document.getElementById('reusePaymentRef').placeholder = channelKey === 'mpesa'
             ? 'e.g. 9A87B6C5D4 (M-Pesa SMS code)'
             : 'e.g. NMB receipt / reference code';
     }
@@ -356,8 +446,8 @@
         navigator.clipboard.writeText(val).then(() => {
             const btn = document.getElementById('copyNumberBtn');
             const original = btn.textContent;
-            btn.textContent = '✓ Copied!';
-            setTimeout(() => { btn.textContent = original; }, 2000);
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = original; }, 1800);
         }).catch(() => {
             alert('Account number: ' + val);
         });
@@ -368,7 +458,7 @@
         document.getElementById('statusContent').style.display = 'block';
         const paymentPanel = document.getElementById('reusePaymentPanel');
         paymentPanel.style.display = data.invite_disabled ? 'block' : 'none';
-        
+
         if (data.invite_disabled && data.payment) {
             paymentData = data.payment;
             document.getElementById('reusePaymentAmount').textContent = `TSh ${Number(data.payment.amount || 2000).toLocaleString()}`;
@@ -376,15 +466,15 @@
 
             const pending = data.payment_status === 'pending';
             document.getElementById('reusePaymentStatus').textContent = pending
-                ? '⏳ Your payment proof & reference code are awaiting manual review.'
+                ? 'Your payment proof and reference code are awaiting review.'
                 : data.payment_status === 'rejected'
-                    ? '⚠️ The last submission was not approved. Please verify the transaction code and submit again.'
+                    ? 'The last submission was not approved. Please verify the receipt code and submit again.'
                     : '';
             document.getElementById('reusePaymentScreenshot').disabled = pending;
             document.getElementById('reusePaymentRef').disabled = pending;
             document.getElementById('submitReusePaymentButton').disabled = pending;
             if (pending) {
-                document.getElementById('submitReusePaymentButton').textContent = 'Submission Pending Review...';
+                document.getElementById('submitReusePaymentButton').textContent = 'Pending Review...';
                 document.getElementById('submitReusePaymentButton').style.opacity = '0.6';
             }
         }
@@ -394,38 +484,40 @@
         document.getElementById('lastOpened').textContent = data.viewed_at
             ? new Date(data.viewed_at).toLocaleString()
             : 'Not opened yet';
-        document.getElementById('yesClicked').textContent = data.yes_clicked ? '💛 Yes!' : '⏳ Not yet';
+        document.getElementById('yesClicked').textContent = data.yes_clicked ? 'Yes' : 'Not yet';
         document.getElementById('vibeChosen').textContent = data.vibe_selected || '—';
         document.getElementById('placeChosen').textContent = data.place_selected || '—';
-        document.getElementById('dateConfirmed').textContent = data.date_confirmed || '⏳ Not yet';
+        document.getElementById('dateConfirmed').textContent = data.date_confirmed || 'Not yet';
 
         if (data.latitude !== null && data.latitude !== undefined && data.longitude !== null && data.longitude !== undefined) {
             document.getElementById('locationRow').style.display = 'flex';
             document.getElementById('locationValue').innerHTML = `
                 <a href="https://www.google.com/maps?q=${data.latitude},${data.longitude}" target="_blank" rel="noopener" style="color:#eecf8f;text-decoration:underline;font-weight:600;">
-                    📍 Google Maps (${Number(data.latitude).toFixed(3)}, ${Number(data.longitude).toFixed(3)})
+                    Open Map (${Number(data.latitude).toFixed(3)}, ${Number(data.longitude).toFixed(3)})
                 </a>
             `;
         } else {
             document.getElementById('locationRow').style.display = 'none';
         }
 
-        // Update status icon and text
         const icon = document.getElementById('statusIcon');
         const text = document.getElementById('statusText');
         const sub = document.getElementById('statusSub');
 
         if (data.yes_clicked) {
-            icon.textContent = '💛';
-            text.textContent = 'They said yes! 🎉';
+            icon.className = 'status-icon-wrap yes';
+            icon.innerHTML = ICON_CHECK;
+            text.textContent = 'She said yes';
             sub.textContent = `Confirmed on ${new Date(data.confirmed_at || Date.now()).toLocaleDateString()}`;
         } else if (data.page_viewed) {
-            icon.textContent = '👀';
-            text.textContent = 'The invitation was opened';
-            sub.textContent = 'Waiting for a response — no pressure 💛';
+            icon.className = 'status-icon-wrap';
+            icon.innerHTML = ICON_EYE;
+            text.textContent = 'Invitation opened';
+            sub.textContent = 'Waiting for her response';
         } else {
-            icon.textContent = '⏳';
-            text.textContent = 'Waiting...';
+            icon.className = 'status-icon-wrap';
+            icon.innerHTML = ICON_WAIT;
+            text.textContent = 'Waiting for open';
             sub.textContent = 'The invitation has not been opened yet';
         }
     }
@@ -438,24 +530,23 @@
         const status = document.getElementById('reusePaymentStatus');
 
         if (!refCode || refCode.length < 4) {
-            status.textContent = '❌ Please enter a valid Transaction Reference Code from your SMS receipt.';
+            status.textContent = 'Please enter a valid Transaction Reference Code from your SMS receipt.';
             refInput.focus();
             return;
         }
-
         if (!file) {
-            status.textContent = '❌ Choose a transaction screenshot first.';
+            status.textContent = 'Choose a transaction screenshot first.';
             return;
         }
         if (file.size > 3 * 1024 * 1024) {
-            status.textContent = '❌ The screenshot must be 3 MB or smaller.';
+            status.textContent = 'The screenshot must be 3 MB or smaller.';
             return;
         }
-        status.textContent = 'Verifying and submitting payment details...';
+        status.textContent = 'Submitting payment details...';
         try {
             const response = await fetch(`/api/customer/reuse-payment/${encodeURIComponent(planKey)}`, {
                 method: 'POST',
-                headers: { 
+                headers: {
                     'Content-Type': file.type,
                     'X-Payment-Method': currentChannel,
                     'X-Transaction-Reference': refCode
@@ -464,16 +555,15 @@
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Unable to submit payment.');
-            status.textContent = '✓ ' + result.message;
+            status.textContent = result.message;
             fileInput.value = '';
             refInput.value = '';
             await fetchStatus(planKey);
         } catch (error) {
-            status.textContent = '❌ ' + error.message;
+            status.textContent = error.message;
         }
     }
 
-    // Auto-refresh every 15 seconds
     setInterval(() => {
         if (planKey && document.visibilityState === 'visible') fetchStatus(planKey);
     }, 30000);

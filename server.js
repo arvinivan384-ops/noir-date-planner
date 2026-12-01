@@ -966,13 +966,15 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
             : 'Your Date';
         const senderName = typeof input.senderName === 'string' ? input.senderName.trim().slice(0, 100) : '';
         const customNote = typeof input.customNote === 'string' ? input.customNote.trim().slice(0, 500) : '';
-        const musicTheme = typeof input.musicTheme === 'string' && ['golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
+        const musicTheme = typeof input.musicTheme === 'string' && ['doucement', 'golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
             ? input.musicTheme.trim()
-            : 'golden_noir';
+            : 'doucement';
         const paymentMethod = typeof input.paymentMethod === 'string' && input.paymentMethod.trim().toLowerCase() === 'nmb'
             ? 'nmb'
             : 'mpesa';
-        const transactionRef = typeof input.transactionRef === 'string' ? input.transactionRef.trim().slice(0, 100) : '';
+        const transactionRef = typeof input.transactionRef === 'string'
+            ? input.transactionRef.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '').slice(0, 100)
+            : '';
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ error: 'Please enter a valid email address so we can deliver your links.' });
@@ -980,8 +982,16 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         if (!recipientName || recipientName.length < 2) {
             return res.status(400).json({ error: 'Please enter the name of your date.' });
         }
-        if (!transactionRef || transactionRef.length < 4) {
-            return res.status(400).json({ error: 'Please enter the transaction reference code from your payment confirmation SMS.' });
+        if (!transactionRef || transactionRef.length < 5) {
+            return res.status(400).json({ error: 'Please enter a valid transaction reference code (at least 5 characters) from your M-Pesa or NMB SMS.' });
+        }
+
+        const existingRef = await pool.query(
+            'SELECT id FROM reuse_payment_requests WHERE UPPER(transaction_reference) = $1 LIMIT 1',
+            [transactionRef]
+        );
+        if (existingRef.rows.length > 0) {
+            return res.status(409).json({ error: 'This transaction reference code has already been used. Please enter a new payment receipt code.' });
         }
 
         const phone = rawPhone ? normalizePhone(rawPhone) : null;
@@ -1097,8 +1107,8 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
 
         // Admin Notification of new 1,000 TSh order
         sendAdminNotification(
-            `💰 New Public Plan (TSh 1,000) for ${recipientName}`,
-            `Customer: ${email}\nPhone: ${rawPhone || '—'}\nRecipient: ${recipientName}\nMethod: ${paymentMethod.toUpperCase()}\nTransaction Ref: ${transactionRef}\nPlan Key: ${planKey}`
+            `New Public Plan (TSh 1,000) · ${paymentMethod.toUpperCase()} ${transactionRef}`,
+            `Recipient: ${recipientName}\nSender: ${senderName || '—'}\nCustomer Email: ${email}\nPhone: ${rawPhone || '—'}\nMethod: ${paymentMethod.toUpperCase()}\nReceipt Code: ${transactionRef}\nPlan Key: ${planKey}\n\nVerify or pause in Admin Portal:\n${baseUrl}/admin`
         );
 
         res.json({
@@ -1230,7 +1240,13 @@ app.get('/api/status/:planKey', requireAdmin, async (req, res) => {
                       AND la.created_at >= datetime('now', '-30 days')) AS invite_network_count,
                    (SELECT COUNT(DISTINCT la.ip_hash) FROM link_accesses la
                     WHERE la.plan_key = dp.plan_key AND la.link_type = 'client_status'
-                      AND la.created_at >= datetime('now', '-30 days')) AS status_network_count
+                      AND la.created_at >= datetime('now', '-30 days')) AS status_network_count,
+                   (SELECT rpr.payment_method FROM reuse_payment_requests rpr
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    ORDER BY rpr.id DESC LIMIT 1) AS public_payment_method,
+                   (SELECT rpr.transaction_reference FROM reuse_payment_requests rpr
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    ORDER BY rpr.id DESC LIMIT 1) AS public_transaction_ref
             FROM date_plans dp
             WHERE dp.plan_key = $1
         `, [planKey]);
@@ -1238,6 +1254,10 @@ app.get('/api/status/:planKey', requireAdmin, async (req, res) => {
         const row = result.rows[0];
         res.json({
             recipient_name: row.recipient_name,
+            sender_name: row.sender_name || null,
+            custom_note: row.custom_note || null,
+            payment_method: row.public_payment_method || null,
+            transaction_reference: row.public_transaction_ref || null,
             invite_key: row.invite_key,
             invite_disabled: Boolean(row.invite_disabled),
             page_viewed: row.page_viewed,
@@ -1281,7 +1301,13 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                       AND la.created_at >= datetime('now', '-30 days')) AS invite_network_count,
                    (SELECT COUNT(DISTINCT la.ip_hash) FROM link_accesses la
                     WHERE la.plan_key = dp.plan_key AND la.link_type = 'client_status'
-                      AND la.created_at >= datetime('now', '-30 days')) AS status_network_count
+                      AND la.created_at >= datetime('now', '-30 days')) AS status_network_count,
+                   (SELECT rpr.payment_method FROM reuse_payment_requests rpr
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    ORDER BY rpr.id DESC LIMIT 1) AS public_payment_method,
+                   (SELECT rpr.transaction_reference FROM reuse_payment_requests rpr
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    ORDER BY rpr.id DESC LIMIT 1) AS public_transaction_ref
             FROM date_plans dp
             JOIN users u ON dp.user_id = u.id
             ORDER BY dp.created_at DESC
@@ -1293,6 +1319,9 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                 invite_key: row.invite_key,
                 invite_disabled: Boolean(row.invite_disabled),
                 recipient: row.recipient_name,
+                sender_name: row.sender_name || null,
+                payment_method: row.public_payment_method || null,
+                transaction_reference: row.public_transaction_ref || null,
                 user_email: row.user_email,
                 viewer_name: row.viewer_name || null,
                 page_viewed: row.page_viewed,
@@ -1316,6 +1345,29 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
     } catch (err) {
         console.error('❌ Admin plans error:', err.message);
         res.status(500).json({ error: 'Unable to load plans.' });
+    }
+});
+
+// ============================================================
+//  API: ADMIN - TOGGLE INVITE PAUSE / RESUME
+// ============================================================
+app.post('/api/admin/toggle-invite/:planKey', requireAdmin, async (req, res) => {
+    const planKey = req.params.planKey;
+    try {
+        const existing = await pool.query('SELECT invite_disabled FROM date_plans WHERE plan_key = $1', [planKey]);
+        if (existing.rows.length === 0) {
+            return res.status(404).json({ error: 'Plan not found.' });
+        }
+        const nextDisabled = !Boolean(existing.rows[0].invite_disabled);
+        const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        await pool.query(
+            'UPDATE date_plans SET invite_disabled = $1, invite_disabled_at = $2, updated_at = $3 WHERE plan_key = $4',
+            [nextDisabled, nextDisabled ? now : null, now, planKey]
+        );
+        res.json({ success: true, plan_key: planKey, invite_disabled: nextDisabled });
+    } catch (err) {
+        console.error('❌ Toggle invite error:', err.message);
+        res.status(500).json({ error: 'Unable to update invitation status.' });
     }
 });
 

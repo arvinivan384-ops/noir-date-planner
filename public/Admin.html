@@ -3681,6 +3681,27 @@
             });
         }
 
+        // PAUSE / RESUME INVITATION
+        async function toggleInvitePause(key, reloadModal = false) {
+            try {
+                const response = await fetch(`/api/admin/toggle-invite/${encodeURIComponent(key)}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Failed to update status');
+
+                showToast(data.invite_disabled ? 'Invitation paused' : 'Invitation resumed', 'success');
+                loadData();
+                loadResponses();
+                if (reloadModal) {
+                    viewPlan(key);
+                }
+            } catch (error) {
+                console.error('Error toggling invite:', error);
+                showToast(error.message || 'Failed to update invitation status', 'error');
+            }
+        }
+
         // DELETE PLAN
         async function deletePlan(key) {
             if (!confirm('🗑️ Delete this response?')) return;
@@ -3934,9 +3955,23 @@
                         <i class="fas fa-map-marker-alt"></i> No GPS
                        </button>`;
 
+                const paymentPill = plan.transaction_reference
+                    ? `<div style="margin-top:3px;font-size:10px;color:#eecf8f;font-family:monospace;">${escapeHtml((plan.payment_method || 'mpesa').toUpperCase())} · ${escapeHtml(plan.transaction_reference)}</div>`
+                    : `<div style="margin-top:3px;font-size:10px;color:rgba(160,156,176,0.5);">Admin Concierge</div>`;
+                const pauseBtn = plan.invite_disabled
+                    ? `<button class="action-btn success" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Resume Invitation">
+                        <i class="fas fa-play"></i>
+                       </button>`
+                    : `<button class="action-btn" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;" title="Pause Invitation">
+                        <i class="fas fa-pause"></i>
+                       </button>`;
+
                 return `
                     <tr>
-                        <td style="font-size:12px;color:rgba(160,156,176,0.7);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(plan.user_email || 'Unknown')}</td>
+                        <td style="font-size:12px;color:rgba(160,156,176,0.7);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            ${escapeHtml(plan.user_email || 'Unknown')}
+                            ${paymentPill}
+                        </td>
                         <td>${escapeHtml(plan.recipient || 'Your Date')}</td>
                         <td>${statusBadge}</td>
                         <td>${escapeHtml(plan.vibe || '—')}</td>
@@ -3945,6 +3980,7 @@
                         <td style="text-align:center;white-space:nowrap;">
                             <div style="display:inline-flex;gap:4px;align-items:center;justify-content:center;">
                                 ${locBtn}
+                                ${pauseBtn}
                                 <button class="action-btn copy-btn" onclick="copyPlanLinks('${escapeHtml(plan.plan_key)}','${escapeHtml(plan.invite_key || plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Copy Links">
                                     <i class="fas fa-copy"></i>
                                 </button>
@@ -3984,6 +4020,8 @@
 
                 content.innerHTML = `
                     <p><strong>Recipient:</strong> ${escapeHtml(data.recipient_name || 'Your Date')}</p>
+                    ${data.sender_name ? `<p><strong>Sender:</strong> ${escapeHtml(data.sender_name)}</p>` : ''}
+                    <p><strong>Payment / Source:</strong> ${data.transaction_reference ? `<span style="color:#eecf8f;font-family:monospace;">${escapeHtml((data.payment_method || 'mpesa').toUpperCase())} · ${escapeHtml(data.transaction_reference)} (TSh 1,000)</span>` : 'Admin Concierge'}</p>
                     <p><strong>Invitation Status:</strong> ${data.invite_disabled ? 'Paused — original results are preserved' : 'Active'}</p>
                     <p><strong>GPS Location:</strong> ${locHtml}</p>
                     <p><strong>Page Viewed:</strong> ${data.page_viewed ? '✅ Yes' : '⏳ No'}</p>
@@ -4009,6 +4047,9 @@
                                 <i class="fas fa-map-marker-alt"></i> View Location in Maps
                             </button>
                         ` : ''}
+                        <button class="action-btn ${data.invite_disabled ? 'success' : ''}" onclick="toggleInvitePause('${escapeHtml(planKey)}', true)" style="${data.invite_disabled ? '' : 'background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;'}">
+                            <i class="fas fa-${data.invite_disabled ? 'play' : 'pause'}"></i> ${data.invite_disabled ? 'Resume Invitation' : 'Pause Invitation'}
+                        </button>
                         <button class="action-btn success" onclick="copyPlanLinks('${escapeHtml(planKey)}','${escapeHtml(data.invite_key || planKey)}')">
                             <i class="fas fa-copy"></i> Copy All Links
                         </button>
