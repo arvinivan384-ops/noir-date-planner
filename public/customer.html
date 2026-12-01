@@ -150,6 +150,7 @@
             color: var(--ink);
             font-weight: 500;
             text-align: right;
+            word-break: break-word;
         }
         .detail-value.accent { color: var(--gold); }
         .back-btn {
@@ -209,6 +210,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             margin-bottom: 8px;
             font-size: 13px;
             gap: 8px;
@@ -257,6 +259,13 @@
             line-height: 1.45;
         }
         .security-badge svg { color: var(--gold); margin-top: 1px; }
+        @media (max-width: 480px) {
+            body { padding: 16px 12px; }
+            .container { padding: 24px 16px; }
+            .page-title { font-size: 26px; }
+            .status-card { padding: 16px 14px; }
+            .pay-tabs-wrap { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
