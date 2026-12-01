@@ -50,6 +50,14 @@
             z-index: 0;
             pointer-events: none;
         }
+        @media (min-width: 901px) {
+            body::before {
+                background-size: auto 100%;
+                background-position: center center;
+                -webkit-mask-image: radial-gradient(ellipse 48% 85% at 50% 50%, #000 35%, transparent 100%);
+                mask-image: radial-gradient(ellipse 48% 85% at 50% 50%, #000 35%, transparent 100%);
+            }
+        }
         body::after {
             content: '';
             position: fixed;

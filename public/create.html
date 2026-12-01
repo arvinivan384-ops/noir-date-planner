@@ -90,6 +90,17 @@
       transition: background-image 900ms ease;
     }
 
+    @media (min-width: 901px) {
+      .ambient-photo {
+        background-size: auto 100%;
+        background-position: center center;
+        transform: none;
+        filter: brightness(0.28) contrast(1.06) saturate(0.9);
+        -webkit-mask-image: radial-gradient(ellipse 52% 85% at 50% 45%, #000 35%, transparent 100%);
+        mask-image: radial-gradient(ellipse 52% 85% at 50% 45%, #000 35%, transparent 100%);
+      }
+    }
+
     .ambient-scrim {
       position: absolute;
       inset: 0;
@@ -394,12 +405,12 @@
 
     .slideshow-frame {
       width: 100%;
-      max-width: 240px;
+      max-width: 330px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--line-strong);
       background: #0d0912;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72);
     }
 
     .slideshow-img {
@@ -411,12 +422,12 @@
 
     .slideshow-bar {
       width: 100%;
-      max-width: 240px;
+      max-width: 330px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 2px 0;
-      gap: 10px;
+      padding: 12px 2px 0;
+      gap: 12px;
     }
 
     .slideshow-caption {
@@ -510,10 +521,10 @@
 
     .feature-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 240px);
-      gap: 48px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+      gap: 56px;
       align-items: center;
-      padding-bottom: 60px;
+      padding-bottom: 72px;
       border-bottom: 1px solid var(--line);
     }
 
@@ -523,7 +534,7 @@
     }
 
     .feature-row.reverse {
-      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
     }
 
     .feature-row.reverse .feature-copy {
@@ -604,12 +615,10 @@
 
     .feature-photo-frame {
       width: 100%;
-      max-width: 240px;
-      margin: 0 auto;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--line);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       background: #0d0912;
     }
 
@@ -654,13 +663,13 @@
     }
 
     .lookbook-item {
-      flex: 0 0 200px;
+      flex: 0 0 290px;
       scroll-snap-align: start;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--line);
       background: #0d0912;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
     }
 
     .lookbook-item img {
@@ -1492,7 +1501,7 @@
       }
 
       .feature-photo-frame {
-        max-width: 240px;
+        max-width: 420px;
         margin: 0 auto;
       }
 
@@ -1553,17 +1562,15 @@
 
       .slideshow-frame,
       .slideshow-bar {
-        max-width: 220px;
-        margin-left: auto;
-        margin-right: auto;
+        max-width: 100%;
       }
 
       .feature-photo-frame {
-        max-width: 220px;
+        max-width: 100%;
       }
 
       .lookbook-item {
-        flex: 0 0 185px;
+        flex: 0 0 min(290px, 78vw);
       }
 
       .studio-card {

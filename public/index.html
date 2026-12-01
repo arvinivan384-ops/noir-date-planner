@@ -73,6 +73,14 @@
         filter: brightness(0.92) saturate(1.22);
         transform: scale(1);
       }
+      @media (min-width: 901px) {
+        #slideshow-container .slide {
+          background-size: auto 100%;
+          background-position: center center;
+          -webkit-mask-image: radial-gradient(ellipse 48% 85% at 50% 50%, #000 35%, transparent 100%);
+          mask-image: radial-gradient(ellipse 48% 85% at 50% 50%, #000 35%, transparent 100%);
+        }
+      }
       .bg-overlay {
         position: absolute;
         top: 0;
