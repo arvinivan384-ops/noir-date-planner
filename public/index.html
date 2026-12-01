@@ -2644,12 +2644,12 @@
 
 <!-- ===== ROMANTIC AMBIENT BACKGROUND SLIDESHOW ===== -->
 <div id="slideshow-container" aria-hidden="true">
-  <div class="slide active" style="background-image: url('/background1.jpg');"></div>
-  <div class="slide" style="background-image: url('/background2.jpg');"></div>
-  <div class="slide" style="background-image: url('/background3.jpg');"></div>
-  <div class="slide" style="background-image: url('/background4.jpg');"></div>
-  <div class="slide" style="background-image: url('/background5.jpg');"></div>
-  <div class="slide" style="background-image: url('/Pinterest.jpg');"></div>
+  <div class="slide active" style="background-image: url('/pic/city-lights.jpg');"></div>
+  <div class="slide" style="background-image: url('/pic/date-night.jpg');"></div>
+  <div class="slide" style="background-image: url('/pic/window-embrace.jpg');"></div>
+  <div class="slide" style="background-image: url('/pic/moon-heart.jpg');"></div>
+  <div class="slide" style="background-image: url('/pic/warm-embrace.jpg');"></div>
+  <div class="slide" style="background-image: url('/pic/couple-love.jpg');"></div>
   <div class="bg-overlay"></div>
 </div>
 
@@ -2740,7 +2740,7 @@
             <h1 id="personalizedTitle">Can we go for a <em>date?</em></h1>
             <p class="sub">No pressure at all — I’d just love to share a lovely little moment with you.</p>
             <figure class="moment-photo" id="momentPhoto">
-              <img id="momentPhotoImg" src="/background1.jpg" alt="Romantic date moment" loading="lazy" />
+              <img id="momentPhotoImg" src="/pic/city-lights.jpg" alt="Romantic date moment" loading="lazy" />
               <figcaption id="momentPhotoCaption">Here’s to a little time together.</figcaption>
             </figure>
 
@@ -3814,22 +3814,22 @@ const placesData = {
 //  VIBE MOMENT PHOTOS & AMBIENT SLIDESHOW
 // ============================================================
 const vibePhotos = {
-    dinner: { img: '/background3.jpg', caption: 'Candlelight, delicious food, and unforgettable moments with you.' },
-    coffee: { img: '/background2.jpg', caption: 'Warm coffee, gentle smiles, and sweet conversations.' },
-    walk: { img: '/background1.jpg', caption: 'Golden sunsets, ocean breezes, and walking hand in hand.' },
-    beach: { img: '/background1.jpg', caption: 'Soft waves, barefoot walks on white sand, and the setting sun.' },
-    icecream: { img: '/background2.jpg', caption: 'Sweet treats, laughing together, and carefree happiness.' },
-    cinema: { img: '/Pinterest.jpg', caption: 'Dim theater lights, sharing popcorn, and holding hands.' },
-    rooftop: { img: '/background4.jpg', caption: 'City lights glistening under the starlit sky, just you and me.' },
-    art: { img: '/Pinterest.jpg', caption: 'Wandering through creative spaces and sharing quiet thoughts.' },
-    island: { img: '/background5.jpg', caption: 'Turquoise waters, island breezes, and endless sunshine.' },
-    picnic: { img: '/background5.jpg', caption: 'A cozy blanket, delicious bites, and peace under the open sky.' },
-    market: { img: '/background2.jpg', caption: 'Exploring artisan stalls, local treasures, and vibrant energy.' },
-    home: { img: '/Pinterest.jpg', caption: 'Soft blankets, warm candles, and feeling right at home with you.' }
+    dinner: { img: '/pic/date-night.jpg', caption: 'Roses, candlelight, and an evening made for two.' },
+    coffee: { img: '/pic/window-embrace.jpg', caption: 'Soft light, warm coffee, and easy conversation.' },
+    walk: { img: '/pic/court-date.jpg', caption: 'Unplanned laughs, fresh air, and hanging out together.' },
+    beach: { img: '/pic/moon-heart.jpg', caption: 'Palm silhouettes, night breezes, and moonlight together.' },
+    icecream: { img: '/pic/holding-hands.jpg', caption: 'Sweet treats, small promises, and easy smiles.' },
+    cinema: { img: '/pic/warm-embrace.jpg', caption: 'Dim lights, close company, and a night out together.' },
+    rooftop: { img: '/pic/city-lights.jpg', caption: 'Golden city lights under the night sky, just the two of us.' },
+    art: { img: '/pic/couple-love.jpg', caption: 'Quiet spaces, thoughtful details, and unhurried time.' },
+    island: { img: '/pic/water-heart.jpg', caption: 'By the water, calm skies, and nowhere else to be.' },
+    picnic: { img: '/pic/hands-heart.jpg', caption: 'Simple moments, warm company, and time outdoors.' },
+    market: { img: '/pic/ring.jpg', caption: 'Fresh flowers, local spots, and wandering side by side.' },
+    home: { img: '/pic/cozy-phone.jpg', caption: 'Dim lighting, cozy comfort, and staying in together.' }
 };
 
 function updateMomentPhoto(vibeKey) {
-    const photo = vibePhotos[vibeKey] || { img: '/Pinterest.jpg', caption: 'Every sweet moment with you is a treasure.' };
+    const photo = vibePhotos[vibeKey] || { img: '/pic/city-lights.jpg', caption: 'Every sweet moment with you is a treasure.' };
     const imgEl = document.getElementById('momentPhotoImg');
     const capEl = document.getElementById('momentPhotoCaption');
     if (imgEl && photo.img) {

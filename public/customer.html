@@ -29,7 +29,7 @@
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: radial-gradient(ellipse 80% 55% at 50% 0%, #1e122b 0%, var(--bg) 72%);
+            background: var(--bg);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -38,6 +38,25 @@
             padding: 24px 16px;
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url('/pic/moon-heart.jpg') center/cover no-repeat;
+            filter: brightness(0.28) contrast(1.08);
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(30, 18, 43, 0.62) 0%, rgba(11, 7, 18, 0.94) 75%);
+            z-index: 0;
+            pointer-events: none;
         }
         .icon {
             display: inline-block;
@@ -45,6 +64,8 @@
             flex-shrink: 0;
         }
         .container {
+            position: relative;
+            z-index: 2;
             max-width: 500px;
             width: 100%;
             background: var(--surface);
