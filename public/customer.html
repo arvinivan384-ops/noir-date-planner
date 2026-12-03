@@ -282,8 +282,8 @@
         <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
         <span class="logo">NOIR</span>
     </div>
-    <h1 class="page-title">Live Invitation Status</h1>
-    <p class="page-sub">Privately track opens, selections, and location updates.</p>
+    <h1 class="page-title">Instant Open Alerts &amp; Live Response</h1>
+    <p class="page-sub">Privately see when your invitation is opened and what they choose.</p>
 
     <div id="loading" style="color:#7f768c; padding:28px; font-size:13.5px;">
         Loading live status...
@@ -351,7 +351,7 @@
             <div class="detail-row" id="locationRow" style="display:none;">
                 <span class="detail-label">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-                    <span>GPS Location</span>
+                    <span>Shared Map Pin</span>
                 </span>
                 <span class="detail-value" id="locationValue">—</span>
             </div>
@@ -402,7 +402,7 @@
             <label for="reusePaymentRef" style="display:block;font-size:12px;color:#eecf8f;font-weight:600;margin-bottom:6px;">
                 Transaction Reference / SMS Code <span style="color:#f08a8a;">*</span>
             </label>
-            <input id="reusePaymentRef" class="ref-input-field" type="text" placeholder="e.g. 9A87B6C5D4 or Bank Ref Code" autocomplete="off" autocorrect="off" spellcheck="false" required>
+            <input id="reusePaymentRef" class="ref-input-field" type="text" placeholder="e.g. BGH82K91PL or NMB Ref Code" autocomplete="off" autocorrect="off" spellcheck="false" required>
 
             <label for="reusePaymentScreenshot" style="display:block;font-size:12px;color:#b5acc2;margin-bottom:6px;">
                 Payment Screenshot (PNG, JPEG, WebP · max 3 MB) <span style="color:#f08a8a;">*</span>
@@ -545,13 +545,13 @@
         if (data.yes_clicked) {
             icon.className = 'status-icon-wrap yes';
             icon.innerHTML = ICON_CHECK;
-            text.textContent = 'She said yes';
+            text.textContent = `${data.recipient || 'Your Date'} said yes!`;
             sub.textContent = `Confirmed on ${new Date(data.confirmed_at || Date.now()).toLocaleDateString()}`;
         } else if (data.page_viewed) {
             icon.className = 'status-icon-wrap';
             icon.innerHTML = ICON_EYE;
             text.textContent = 'Invitation opened';
-            sub.textContent = 'Waiting for her response';
+            sub.textContent = 'Waiting for their response';
         } else {
             icon.className = 'status-icon-wrap';
             icon.innerHTML = ICON_WAIT;

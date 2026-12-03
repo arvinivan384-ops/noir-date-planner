@@ -4131,6 +4131,10 @@
                             <button class="action-btn" type="button" style="padding:2px 5px;font-size:10px;cursor:pointer;" onclick="navigator.clipboard.writeText('${refCode}');showToast('Reference copied!','success')">📋</button>
                         </div>
                     ` : '<span style="color:#888;font-size:11px;">—</span>';
+                    const isPublicOrder = payment.content_type === 'public_order_1000';
+                    const proofDisplay = isPublicOrder
+                        ? '<span style="color:#b5acc2;font-size:11px;">Reference only</span>'
+                        : `<a href="/api/admin/reuse-payments/${Number(payment.id)}/screenshot" target="_blank" rel="noopener" style="color:#00f0ff;text-decoration:underline;">View proof</a>`;
 
                     return `
                         <tr>
@@ -4138,7 +4142,7 @@
                             <td>${escapeHtml(payment.recipient_name || 'Your Date')}</td>
                             <td>${badge}${refDisplay}</td>
                             <td>${payment.created_at ? new Date(payment.created_at).toLocaleString() : '—'}</td>
-                            <td><a href="/api/admin/reuse-payments/${Number(payment.id)}/screenshot" target="_blank" rel="noopener" style="color:#00f0ff;text-decoration:underline;">View proof</a></td>
+                            <td>${proofDisplay}</td>
                             <td style="white-space:nowrap;">
                                 <button class="action-btn success" onclick="reviewReusePayment(${Number(payment.id)}, 'approve')">Approve</button>
                                 <button class="action-btn danger" onclick="reviewReusePayment(${Number(payment.id)}, 'reject')">Reject</button>
@@ -4153,8 +4157,8 @@
         }
 
         async function reviewReusePayment(paymentId, decision) {
-            if (decision === 'approve' && !confirm('Verify this transfer in your mobile-money account before approving. A replacement invitation link will be issued.')) return;
-            if (decision === 'reject' && !confirm('Reject this payment screenshot? The customer can submit another screenshot.')) return;
+            if (decision === 'approve' && !confirm('Verify this transfer in your mobile-money account before approving. The invitation or replacement link will be issued.')) return;
+            if (decision === 'reject' && !confirm('Reject this payment review?')) return;
             try {
                 const response = await fetch(`/api/admin/reuse-payments/${paymentId}/${decision}`, { method: 'POST' });
                 const data = await response.json();

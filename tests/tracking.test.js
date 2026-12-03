@@ -201,10 +201,12 @@ test('records link opens and scoped network hashes without tracking invalid plan
     const loginResponse = await fetch(`${baseUrl}/api/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'admin@example.com', password: 'test-password-123' })
+        body: JSON.stringify({ email: 'admin@example.com', password: 'test-password-123', remember: true })
     });
     assert.equal(loginResponse.status, 200);
-    const adminCookie = loginResponse.headers.get('set-cookie').split(';')[0];
+    const loginSetCookie = loginResponse.headers.get('set-cookie');
+    assert.match(loginSetCookie, /Max-Age=2592000/);
+    const adminCookie = loginSetCookie.split(';')[0];
     const adminHeaders = { cookie: adminCookie };
     const createPlanResponse = await fetch(`${baseUrl}/api/create-plan`, {
         method: 'POST',
@@ -245,4 +247,37 @@ test('records link opens and scoped network hashes without tracking invalid plan
     assert.equal(finalStatus.invite_disabled, false);
     assert.equal(finalStatus.yes_clicked, 1);
     assert.equal(database.prepare('SELECT screenshot FROM reuse_payment_requests WHERE id = ?').get(paymentId).screenshot, null);
+
+    const publicOrderResponse = await fetch(`${baseUrl}/api/public/create-plan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            email: 'public-order@example.com',
+            phone: '0753058298',
+            recipientName: 'Public recipient',
+            senderName: 'Public sender',
+            paymentMethod: 'mpesa',
+            transactionRef: 'PUBLIC123'
+        })
+    });
+    assert.equal(publicOrderResponse.status, 200);
+    const publicOrder = await publicOrderResponse.json();
+    assert.equal(publicOrder.paymentStatus, 'pending');
+    assert.equal(database.prepare('SELECT invite_disabled FROM date_plans WHERE plan_key = ?').get(publicOrder.planKey).invite_disabled, 1);
+    assert.equal(database.prepare('SELECT status FROM reuse_payment_requests WHERE plan_key = ?').get(publicOrder.planKey).status, 'pending');
+    assert.equal((await fetch(`${baseUrl}/?plan=${publicOrder.planKey}`)).status, 410);
+
+    const publicQueueResponse = await fetch(`${baseUrl}/api/admin/reuse-payments`, { headers: adminHeaders });
+    const publicQueue = await publicQueueResponse.json();
+    const publicPayment = publicQueue.payments.find(payment => payment.content_type === 'public_order_1000');
+    assert.ok(publicPayment);
+
+    const publicApprovalResponse = await fetch(`${baseUrl}/api/admin/reuse-payments/${publicPayment.id}/approve`, {
+        method: 'POST',
+        headers: adminHeaders
+    });
+    assert.equal(publicApprovalResponse.status, 200);
+    assert.equal(database.prepare('SELECT invite_disabled FROM date_plans WHERE plan_key = ?').get(publicOrder.planKey).invite_disabled, 0);
+    assert.equal(database.prepare('SELECT status FROM reuse_payment_requests WHERE plan_key = ?').get(publicOrder.planKey).status, 'approved');
+    assert.equal((await fetch(`${baseUrl}/?plan=${publicOrder.planKey}`)).status, 200);
 });

@@ -12,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PORT = process.env.NODE_ENV === 'production' ? null : (process.env.ADMIN_PORT || 3001);
 const ADMIN_SESSION_COOKIE = 'noir_admin_session';
 const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
+const REMEMBERED_ADMIN_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const MIN_ADMIN_PASSWORD_LENGTH = process.env.NODE_ENV === 'production' ? 12 : 8;
 
 app.use(express.json({ limit: '32kb' }));
@@ -300,6 +301,7 @@ async function createTables() {
         if (!existingPlanColumns.has('music_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN music_theme TEXT DEFAULT 'doucement'");
         if (!existingPlanColumns.has('sender_name')) await pool.query('ALTER TABLE date_plans ADD COLUMN sender_name TEXT');
         if (!existingPlanColumns.has('region')) await pool.query("ALTER TABLE date_plans ADD COLUMN region TEXT DEFAULT 'dar_es_salaam'");
+        if (!existingPlanColumns.has('visual_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN visual_theme TEXT DEFAULT 'candlelit'");
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -975,6 +977,10 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         const region = typeof input.region === 'string' && ALLOWED_REGIONS.includes(input.region.trim().toLowerCase())
             ? input.region.trim().toLowerCase()
             : 'dar_es_salaam';
+        const ALLOWED_THEMES = ['candlelit', 'rooftop', 'water', 'cozy', 'milestone'];
+        const visualTheme = typeof input.visualTheme === 'string' && ALLOWED_THEMES.includes(input.visualTheme.trim().toLowerCase())
+            ? input.visualTheme.trim().toLowerCase()
+            : 'candlelit';
         const musicTheme = typeof input.musicTheme === 'string' && ['doucement', 'golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
             ? input.musicTheme.trim()
             : 'doucement';
@@ -1025,16 +1031,16 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         }
 
         await pool.query(
-            `INSERT INTO date_plans (plan_key, invite_key, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region) 
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region]
+            `INSERT INTO date_plans (plan_key, invite_key, invite_disabled, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region, visual_theme)
+             VALUES ($1, $2, TRUE, $3, $4, $5, $6, $7, $8, $9, $10)`,
+            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region, visualTheme]
         );
 
         // Record the TSh 1,000 payment transaction
         try {
             await pool.query(
                 `INSERT INTO reuse_payment_requests (plan_key, content_type, status, payment_method, transaction_reference)
-                 VALUES ($1, $2, 'approved', $3, $4)`,
+                 VALUES ($1, $2, 'pending', $3, $4)`,
                 [planKey, 'public_order_1000', paymentMethod, transactionRef]
             );
         } catch (payErr) {
@@ -1051,66 +1057,13 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         // Send confirmation email to creator
         const emailResult = await sendEmail(
             email,
-            `Your NOIR date invitation for ${recipientName} is ready`,
-            `Hello,\n\nYour date invitation for ${recipientName} is ready to share!\n\n💌 1. SEND THIS LINK TO ${recipientName.toUpperCase()}:\n${inviteLink}\n(Send this to your date via WhatsApp, SMS, or DM)\n\n🔒 2. YOUR PRIVATE RESULTS & LOCATION DASHBOARD (DO NOT SHARE):\n${customerLink}\n(Keep this private to track her answers, date choices, and GPS location in real time)\n\nWishing you a lovely date,\nNOIR Date Studio`,
-            `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#181120;border:1px solid #362244;border-radius:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e8e4f0;">
-                <div style="text-align:center;margin-bottom:28px;">
-                    <span style="display:inline-block;letter-spacing:4px;font-size:12px;font-weight:700;color:#eecf8f;text-transform:uppercase;">NOIR DATE STUDIO</span>
-                    <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:12px 0 6px;color:#ffffff;">Your invitation is ready ✨</h1>
-                    <p style="font-size:15px;color:#a09cb0;margin:0;">Created with care for <strong style="color:#f1d59d;">${safeRecipientName}</strong></p>
-                </div>
-
-                <div style="background:#241830;border:1px solid #4a2e5d;border-radius:18px;padding:22px;margin-bottom:22px;">
-                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#eecf8f;text-transform:uppercase;margin-bottom:8px;">
-                        💌 1. Link to Send to ${safeRecipientName}:
-                    </div>
-                    <p style="font-size:13px;color:#cfcadb;margin:0 0 12px;line-height:1.5;">
-                        Copy and send this link to ${safeRecipientName} via WhatsApp, SMS, or DM:
-                    </p>
-                    <div style="background:#130b1b;border:1px dashed #674281;border-radius:10px;padding:12px 14px;word-break:break-all;font-family:'Courier New',Courier,monospace;font-size:13px;color:#f1d59d;margin-bottom:16px;">
-                        ${safeInviteLink}
-                    </div>
-                    <div style="text-align:center;">
-                        <a href="${escapeHtml(waShareUrl)}" 
-                           style="display:inline-block;padding:12px 24px;background:#25D366;color:#ffffff;text-decoration:none;border-radius:30px;font-weight:600;font-size:14px;box-shadow:0 4px 15px rgba(37,211,102,0.3);margin-right:8px;margin-bottom:8px;">
-                           💬 Send via WhatsApp
-                        </a>
-                        <a href="${safeInviteLink}" 
-                           style="display:inline-block;padding:12px 24px;background:linear-gradient(135deg, #d9b25f, #eecf8f);color:#1a0f18;text-decoration:none;border-radius:30px;font-weight:600;font-size:14px;box-shadow:0 4px 15px rgba(217,178,95,0.3);margin-bottom:8px;">
-                           👀 Preview Invitation
-                        </a>
-                    </div>
-                    <div style="text-align:center;margin:14px 0 4px;">
-                        <img src="${baseUrl}/api/qr?text=${encodeURIComponent(inviteLink)}&format=png" 
-                             alt="QR Code" 
-                             width="140" height="140" 
-                             style="display:inline-block;border-radius:14px;border:1px solid #5a3875;box-shadow:0 4px 15px rgba(0,0,0,0.5);" />
-                        <p style="font-size:11px;color:#a09cb0;margin:6px 0 0;">✦ Scan to open or save to gift card ✦</p>
-                    </div>
-                </div>
-
-                <div style="background:#1f1629;border:1px solid #332341;border-radius:18px;padding:20px;margin-bottom:24px;">
-                    <div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#a09cb0;text-transform:uppercase;margin-bottom:6px;">
-                        🔒 2. Your Private Results Link (Do not share):
-                    </div>
-                    <p style="font-size:13px;color:#a09cb0;margin:0 0 12px;line-height:1.5;">
-                        Use this private link to see her answers, date choices, and GPS location in real time:
-                    </p>
-                    <div style="background:#130b1b;border:1px solid #2d1d3a;border-radius:10px;padding:10px 14px;word-break:break-all;font-family:'Courier New',Courier,monospace;font-size:12px;color:#bcaec9;margin-bottom:14px;">
-                        ${safeCustomerLink}
-                    </div>
-                    <div style="text-align:center;">
-                        <a href="${safeCustomerLink}" 
-                           style="display:inline-block;padding:11px 22px;background:#382449;color:#eecf8f;text-decoration:none;border-radius:24px;font-weight:600;font-size:13px;border:1px solid #5a3875;">
-                           📊 View Live Results Dashboard
-                        </a>
-                    </div>
-                </div>
-
-                <p style="font-size:12px;color:#7e778d;text-align:center;margin:24px 0 0;line-height:1.6;">
-                    You will receive an instant email alert the moment ${safeRecipientName} answers! ✦<br>
-                    <span style="color:#d9b25f;">NOIR Date Studio</span> · Made with love
-                </p>
+            `Your NOIR payment is under review for ${recipientName}`,
+            `Hello,\n\nWe received your TSh 1,000 payment reference for ${recipientName}. It is under manual review. We will email the invitation and private dashboard links after the transfer is verified.\n\nNOIR Date Studio`,
+            `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#140e1c;border:1px solid rgba(212,175,55,0.35);border-radius:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f6f1ea;">
+                <span style="display:inline-block;letter-spacing:4px;font-size:11px;font-weight:700;color:#d4af37;text-transform:uppercase;">NOIR DATE STUDIO</span>
+                <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:16px 0 8px;color:#ffffff;">Payment under review</h1>
+                <p style="font-size:15px;line-height:1.6;color:#cfcadb;">We received your TSh 1,000 payment reference for <strong style="color:#eecf8f;">${safeRecipientName}</strong>. It is waiting for manual verification.</p>
+                <p style="font-size:13px;line-height:1.6;color:#b5acc2;">We will email the invitation and private dashboard links after the transfer is verified.</p>
             </div>`
         );
 
@@ -1127,7 +1080,8 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
             customerLink,
             recipientName,
             waShareUrl,
-            emailAccepted: emailResult.sent
+            emailAccepted: emailResult.sent,
+            paymentStatus: 'pending'
         });
     } catch (err) {
         console.error('❌ Public plan creation error:', err);
@@ -1139,7 +1093,7 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
     try {
         const inviteKey = req.params.inviteKey;
         const result = await pool.query(
-            'SELECT recipient_name, sender_name, custom_note, music_theme, region FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            'SELECT recipient_name, sender_name, custom_note, music_theme, region, visual_theme FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
             [inviteKey]
         );
         if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
@@ -1212,14 +1166,16 @@ app.post('/api/admin/login', adminLoginLimiter, (req, res) => {
     const body = req.body || {};
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
+    const remember = body.remember === true;
     const validEmail = safeEqual(email, adminEmail.trim().toLowerCase());
     const validPassword = safeEqual(password, adminPassword);
     if (!validEmail || !validPassword) return res.status(401).json({ error: 'Invalid email or password' });
 
-    const expiresAt = Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000;
+    const sessionTtlSeconds = remember ? REMEMBERED_ADMIN_SESSION_TTL_SECONDS : ADMIN_SESSION_TTL_SECONDS;
+    const expiresAt = Date.now() + sessionTtlSeconds * 1000;
     const payload = Buffer.from(JSON.stringify({ email: adminEmail, expiresAt })).toString('base64url');
     const token = `${payload}.${signAdminSession(payload)}`;
-    setAdminSessionCookie(req, res, token, ADMIN_SESSION_TTL_SECONDS);
+    setAdminSessionCookie(req, res, token, sessionTtlSeconds);
     res.json({ authenticated: true, email: adminEmail });
 });
 
@@ -1852,7 +1808,7 @@ app.post('/api/customer/reuse-payment/:planKey', customerStatusLimiter, reusePay
 app.get('/api/admin/reuse-payments', requireAdmin, async (req, res) => {
     try {
         const result = await pool.query(`
-            SELECT rp.id, rp.plan_key, rp.payment_method, rp.transaction_reference, rp.created_at, dp.recipient_name, u.email AS customer_email
+            SELECT rp.id, rp.plan_key, rp.content_type, rp.payment_method, rp.transaction_reference, rp.created_at, dp.recipient_name, u.email AS customer_email
             FROM reuse_payment_requests rp
             JOIN date_plans dp ON dp.plan_key = rp.plan_key
             JOIN users u ON u.id = dp.user_id
@@ -1902,7 +1858,7 @@ app.post('/api/admin/reuse-payments/:paymentId/approve', requireAdmin, async (re
         await client.query('BEGIN');
         transactionStarted = true;
         const result = await client.query(`
-            SELECT rp.plan_key, dp.invite_key, dp.invite_disabled, dp.recipient_name, u.email
+            SELECT rp.plan_key, rp.content_type, dp.invite_key, dp.invite_disabled, dp.recipient_name, u.email
             FROM reuse_payment_requests rp
             JOIN date_plans dp ON dp.plan_key = rp.plan_key
             JOIN users u ON u.id = dp.user_id
@@ -1914,6 +1870,30 @@ app.post('/api/admin/reuse-payments/:paymentId/approve', requireAdmin, async (re
             return res.status(404).json({ error: 'Pending payment review not found.' });
         }
         const payment = result.rows[0];
+        if (payment.content_type === 'public_order_1000') {
+            await client.query(
+                'UPDATE date_plans SET invite_disabled = FALSE, updated_at = CURRENT_TIMESTAMP WHERE plan_key = $1',
+                [payment.plan_key]
+            );
+            await client.query(
+                "UPDATE reuse_payment_requests SET status = 'approved', screenshot = NULL, reviewed_at = CURRENT_TIMESTAMP WHERE id = $1 AND status = 'pending'",
+                [paymentId]
+            );
+            await client.query('COMMIT');
+            transactionStarted = false;
+
+            const inviteLink = `${baseUrl}/?plan=${payment.invite_key}`;
+            const customerLink = `${baseUrl}/customer?plan=${payment.plan_key}`;
+            const emailResult = payment.email
+                ? await sendEmail(
+                    payment.email,
+                    `Your NOIR invitation for ${payment.recipient_name || 'your date'} is ready`,
+                    `Hello,\n\nYour payment was approved. Your private date invitation is ready.\n\nSend this invitation link to ${payment.recipient_name || 'your date'}:\n${inviteLink}\n\nYour private response dashboard:\n${customerLink}\n\nNOIR Date Studio`
+                )
+                : { sent: false, error: 'Customer email address not found.' };
+            res.json({ success: true, inviteKey: payment.invite_key, inviteLink, customerLink, emailAccepted: emailResult.sent });
+            return;
+        }
         if (!payment.invite_disabled) {
             await client.query('ROLLBACK');
             transactionStarted = false;
@@ -2000,7 +1980,7 @@ app.get('/', async (req, res) => {
         }
         try {
             const result = await pool.query(
-                'SELECT plan_key, recipient_name, invite_disabled FROM date_plans WHERE invite_key = $1',
+                'SELECT plan_key, recipient_name, visual_theme, invite_disabled FROM date_plans WHERE invite_key = $1',
                 [inviteKey]
             );
             if (result.rows.length === 0) {
@@ -2033,19 +2013,27 @@ app.get('/', async (req, res) => {
             }
 
             const recipientName = result.rows[0].recipient_name;
-            if (recipientName) {
-                let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
-                const safeName = escapeHtml(recipientName);
-                html = html.replace(
-                    '<meta property="og:title" content="A little invitation made just for you ✨">',
-                    `<meta property="og:title" content="${safeName}, a little invitation made just for you ✨">`
-                ).replace(
-                    '<meta name="twitter:title" content="A little invitation made just for you ✨">',
-                    `<meta name="twitter:title" content="${safeName}, a little invitation made just for you ✨">`
-                );
-                return res.type('html').send(html);
-            }
-            return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+            const visualTheme = result.rows[0].visual_theme || 'candlelit';
+            const themeOgImages = {
+                candlelit: 'https://noirdate.live/pic/date-night.jpg',
+                rooftop: 'https://noirdate.live/pic/city-lights.jpg',
+                water: 'https://noirdate.live/pic/water-heart.jpg',
+                cozy: 'https://noirdate.live/pic/cozy-phone.jpg',
+                milestone: 'https://noirdate.live/pic/ring.jpg'
+            };
+            const ogImg = themeOgImages[visualTheme] || 'https://noirdate.live/pic/city-lights.jpg';
+            let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+            const safeName = recipientName ? escapeHtml(recipientName) : 'You';
+            const ogTitle = `A Private Invitation for ${safeName} · NOIR Date Studio`;
+            const ogDesc = 'Someone special planned a private evening for you. Tap to open your invitation.';
+            html = html
+                .replace('<meta property="og:title" content="A little invitation made just for you ✨">', `<meta property="og:title" content="${ogTitle}">`)
+                .replace('<meta name="twitter:title" content="A little invitation made just for you ✨">', `<meta name="twitter:title" content="${ogTitle}">`)
+                .replace('<meta property="og:description" content="Someone special has planned a lovely moment for you... Tap to open ♥">', `<meta property="og:description" content="${ogDesc}">`)
+                .replace('<meta name="twitter:description" content="Someone special has planned a lovely moment for you... Tap to open ♥">', `<meta name="twitter:description" content="${ogDesc}">`)
+                .replace(/https:\/\/noirdate\.live\/background1\.jpg/g, ogImg)
+                .replace(/<span\s+id="coverRecipientName">you<\/span>/, `<span id="coverRecipientName">${safeName}</span>`);
+            return res.type('html').send(html);
         } catch (error) {
             console.error('❌ Invitation access logging error:', error.message);
             return res.status(500).send('Unable to record this invitation visit. Please try again.');

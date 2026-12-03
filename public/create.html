@@ -6,20 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="description"
-    content="NOIR Date Studio · Create a private date invitation with music, your personal note, date choices, and a printable QR card. TSh 1,000." />
+    content="NOIR Date Studio · Create a private date invitation with music, your personal note, interactive date choices, instant open alerts, and a boutique QR card. TSh 1,000." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NOIR Date Studio" />
   <meta property="og:title" content="NOIR Date Studio · Private Date Invitations" />
   <meta property="og:description"
-    content="Ask her out properly. Music, your personal note, interactive choices, and instant response tracking for TSh 1,000." />
-  <meta property="og:image" content="https://noirdate.live/pic/couple-love.jpg" />
+    content="Ask her out properly. Build and preview your private invitation with Doucement playing, then unlock your shareable link and boutique QR card for TSh 1,000." />
+  <meta property="og:image" content="https://noirdate.live/pic/city-lights.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>NOIR Date Studio · Private Date Invitations</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
 
   <style>
@@ -27,21 +27,23 @@
       --bg: #0b0712;
       --surface: rgba(20, 14, 28, 0.88);
       --surface-solid: #140e1c;
-      --surface-elevated: rgba(29, 20, 40, 0.92);
-      --line: rgba(238, 207, 143, 0.14);
-      --line-strong: rgba(238, 207, 143, 0.34);
+      --surface-elevated: rgba(29, 20, 40, 0.94);
+      --line: rgba(212, 175, 55, 0.16);
+      --line-strong: rgba(212, 175, 55, 0.42);
       --line-subtle: rgba(255, 255, 255, 0.08);
       --gold: #eecf8f;
-      --gold-warm: #d9b25f;
-      --gold-soft: rgba(238, 207, 143, 0.1);
+      --gold-foil: #d4af37;
+      --gold-warm: #c99e3a;
+      --gold-soft: rgba(212, 175, 55, 0.12);
       --ink: #f6f1ea;
-      --ink-muted: #b5acc2;
-      --ink-dim: #7f768c;
+      --ink-muted: #b8afc5;
+      --ink-dim: #837a91;
       --green: #25d366;
+      --green-soft: #6ee7a0;
       --green-muted: rgba(37, 211, 102, 0.12);
       --danger: #f08a8a;
       --serif: 'Cormorant Garamond', Georgia, serif;
-      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
     *,
@@ -69,7 +71,7 @@
       position: relative;
     }
 
-    /* Ambient Photo Background (using folder photography) */
+    /* Ambient Photo Background (Smooth Crossfade) */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -110,18 +112,16 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 85% 60% at 50% 18%, rgba(28, 17, 40, 0.34) 0%, rgba(11, 7, 18, 0.82) 76%),
-        linear-gradient(180deg, rgba(11, 7, 18, 0.42) 0%, rgba(11, 7, 18, 0.34) 38%, rgba(11, 7, 18, 0.88) 100%);
+        radial-gradient(ellipse 85% 60% at 50% 18%, rgba(28, 17, 40, 0.34) 0%, rgba(11, 7, 18, 0.84) 76%),
+        linear-gradient(180deg, rgba(11, 7, 18, 0.44) 0%, rgba(11, 7, 18, 0.36) 38%, rgba(11, 7, 18, 0.9) 100%);
     }
 
-    /* Icon helper */
     .icon {
       display: inline-block;
       vertical-align: middle;
       flex-shrink: 0;
     }
 
-    /* Layout Container */
     .site-shell {
       position: relative;
       z-index: 2;
@@ -130,19 +130,19 @@
 
     .container {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
     /* ============================================================ */
-    /*  HEADER (CLEAN EDITORIAL BAR)                                */
+    /*  HEADER                                                      */
     /* ============================================================ */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(11, 7, 18, 0.8);
+      background: rgba(11, 7, 18, 0.84);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--line);
@@ -173,6 +173,7 @@
       align-items: center;
       justify-content: center;
       color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
     }
 
     .brand-name {
@@ -196,7 +197,7 @@
     .header-nav {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 26px;
     }
 
     .header-nav a {
@@ -235,9 +236,9 @@
     }
 
     .btn-icon-ghost:hover {
-      border-color: var(--line-strong);
+      border-color: var(--gold-foil);
       color: var(--gold);
-      background: rgba(238, 207, 143, 0.06);
+      background: rgba(212, 175, 55, 0.08);
     }
 
     .btn-header-cta {
@@ -246,32 +247,33 @@
       gap: 6px;
       height: 36px;
       padding: 0 16px;
-      background: var(--gold);
+      background: linear-gradient(135deg, var(--gold) 0%, #dfc075 100%);
       color: #140d19;
+      border: 1px solid rgba(255, 240, 200, 0.45);
       border-radius: 8px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
-      transition: background 160ms ease, transform 160ms ease;
+      transition: transform 160ms ease, box-shadow 160ms ease;
     }
 
     .btn-header-cta:hover {
-      background: #f5dbb0;
       transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
     }
 
     /* ============================================================ */
-    /*  HERO (ASYMMETRIC EDITORIAL SPLIT + COMPACT SLIDESHOW)       */
+    /*  HERO + INTERACTIVE PHONE MOCKUP                             */
     /* ============================================================ */
     .hero {
-      padding: 64px 0 76px;
+      padding: 58px 0 74px;
       border-bottom: 1px solid var(--line);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 52px;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 48px;
       align-items: center;
     }
 
@@ -279,22 +281,22 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .hero-title {
       font-family: var(--serif);
       font-size: clamp(42px, 5.4vw, 64px);
       font-weight: 500;
-      line-height: 1.06;
+      line-height: 1.05;
       letter-spacing: -0.015em;
       color: var(--ink);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .hero-title em {
@@ -304,38 +306,11 @@
     }
 
     .hero-lead {
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.68;
       color: var(--ink-muted);
-      max-width: 490px;
-      margin-bottom: 28px;
-    }
-
-    .hero-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 16px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 30px;
-    }
-
-    .hero-meta-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    .hero-meta-item svg {
-      color: var(--gold);
-    }
-
-    .hero-meta-item strong {
-      color: var(--ink);
-      font-weight: 600;
+      max-width: 500px;
+      margin-bottom: 26px;
     }
 
     .hero-actions {
@@ -343,6 +318,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+      margin-bottom: 20px;
     }
 
     .btn-primary {
@@ -350,22 +326,24 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 14px 26px;
-      background: var(--gold);
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #f2d79c 0%, #d4af37 100%);
       color: #140d19;
-      border: none;
+      border: 1px solid rgba(255, 245, 214, 0.55);
       border-radius: 10px;
       font-family: inherit;
       font-size: 14.5px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: background 180ms ease, transform 180ms ease;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.22);
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #f5ddb4;
+      filter: brightness(1.06);
       transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(212, 175, 55, 0.32);
     }
 
     .btn-primary:disabled {
@@ -379,108 +357,344 @@
       justify-content: center;
       gap: 9px;
       padding: 13px 20px;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(20, 14, 28, 0.72);
       color: var(--ink);
       border: 1px solid var(--line-strong);
       border-radius: 10px;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
       transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
     }
 
     .btn-secondary:hover {
-      border-color: var(--gold);
-      background: rgba(238, 207, 143, 0.08);
+      border-color: var(--gold-foil);
+      background: rgba(212, 175, 55, 0.12);
       color: var(--gold);
     }
 
-    .btn-secondary .wa-icon {
-      color: var(--green);
+    /* Compact Value Badges directly beneath CTA */
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
     }
 
-    /* Compact Portrait Slideshow (Zero black sidebars, natural HD ratio) */
+    .hero-badge-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .hero-badge-item svg {
+      color: var(--gold-foil);
+    }
+
+    .hero-badge-item strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Interactive Phone Mockup */
     .hero-visual {
       display: flex;
       flex-direction: column;
       align-items: center;
+      position: relative;
     }
 
-    .slideshow-frame {
+    .phone-mockup {
       width: 100%;
-      max-width: 330px;
-      border-radius: 14px;
+      max-width: 318px;
+      background: #0d0815;
+      border-radius: 34px;
+      padding: 10px;
+      border: 1.5px solid rgba(212, 175, 55, 0.48);
+      box-shadow:
+        0 30px 75px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+        0 0 42px rgba(212, 175, 55, 0.12);
+      position: relative;
+    }
+
+    .phone-screen {
+      position: relative;
+      border-radius: 25px;
       overflow: hidden;
-      border: 1px solid var(--line-strong);
-      background: #0d0912;
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72);
+      background: #120b1c;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .slideshow-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      transition: opacity 280ms ease;
+    .phone-notch {
+      width: 84px;
+      height: 18px;
+      background: #090610;
+      border-radius: 0 0 12px 12px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 5;
     }
 
-    .slideshow-bar {
-      width: 100%;
-      max-width: 330px;
+    /* Simulated live response toast inside phone */
+    .phone-toast {
+      position: absolute;
+      top: 24px;
+      left: 12px;
+      right: 12px;
+      z-index: 6;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 2px 0;
-      gap: 12px;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(14, 9, 22, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      transition: opacity 280ms ease, transform 280ms ease;
     }
 
-    .slideshow-caption {
-      font-size: 12.5px;
-      color: var(--ink-muted);
+    .phone-toast.fading {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      box-shadow: 0 0 0 3px rgba(110, 231, 160, 0.22);
+      flex-shrink: 0;
+    }
+
+    .toast-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .toast-kicker {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .toast-msg {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .slideshow-nav {
-      display: inline-flex;
+    .phone-photo-wrap {
+      position: relative;
+      height: 228px;
+      margin-top: -18px;
+      overflow: hidden;
+    }
+
+    .phone-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      display: block;
+      transition: opacity 320ms ease;
+    }
+
+    .phone-photo-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 7, 18, 0.35) 0%, rgba(18, 11, 28, 0.15) 45%, #120b1c 100%);
+    }
+
+    .phone-body {
+      padding: 6px 16px 18px;
+      text-align: center;
+      position: relative;
+      margin-top: -30px;
+      z-index: 3;
+    }
+
+    .phone-seal {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f5dfa8 0%, #d4af37 54%, #8d6b1d 100%);
+      border: 1.5px solid rgba(255, 245, 215, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      display: flex;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      justify-content: center;
+      color: #191005;
     }
 
-    .slideshow-counter {
+    .phone-invite-kicker {
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .phone-invite-title {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phone-invite-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .phone-invite-note {
       font-size: 11.5px;
-      color: var(--ink-dim);
-      font-variant-numeric: tabular-nums;
-      margin-right: 4px;
+      color: var(--ink-muted);
+      line-height: 1.48;
+      margin-bottom: 12px;
     }
 
-    .slide-arrow {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--ink-muted);
+    /* Interactive Doucement Audio Bar inside phone mockup */
+    .phone-audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .phone-play-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #140d19;
+      border: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: border-color 150ms ease, color 150ms ease;
+      flex-shrink: 0;
+      transition: transform 150ms ease, background 150ms ease;
     }
 
-    .slide-arrow:hover {
-      border-color: var(--gold);
+    .phone-play-btn:hover {
+      transform: scale(1.06);
+      background: #f5dfae;
+    }
+
+    .waveform {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 20px;
+      margin-left: auto;
+    }
+
+    .waveform span {
+      display: block;
+      width: 2.5px;
+      border-radius: 3px;
+      background: var(--gold-foil);
+      opacity: 0.55;
+      height: 6px;
+      transition: height 180ms ease;
+    }
+
+    .waveform span:nth-child(2) { height: 13px; }
+    .waveform span:nth-child(3) { height: 18px; }
+    .waveform span:nth-child(4) { height: 10px; }
+    .waveform span:nth-child(5) { height: 15px; }
+    .waveform span:nth-child(6) { height: 8px; }
+
+    .waveform.playing span {
+      opacity: 1;
+      animation: wavePulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .waveform.playing span:nth-child(2) { animation-delay: 0.12s; }
+    .waveform.playing span:nth-child(3) { animation-delay: 0.24s; }
+    .waveform.playing span:nth-child(4) { animation-delay: 0.36s; }
+    .waveform.playing span:nth-child(5) { animation-delay: 0.48s; }
+    .waveform.playing span:nth-child(6) { animation-delay: 0.6s; }
+
+    @keyframes wavePulse {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1.15); }
+    }
+
+    .phone-chips {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .phone-chip {
+      font-size: 10.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--ink-muted);
+    }
+
+    .phone-chip.active {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--gold-foil);
       color: var(--gold);
+      font-weight: 600;
+    }
+
+    .phone-cta-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-foil) 100%);
+      color: #140d19;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .phone-caption-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-dim);
+      text-align: center;
     }
 
     /* ============================================================ */
-    /*  EDITORIAL FEATURE ROWS (SEPARATE PARAGRAPH + HD PHOTO)      */
+    /*  EDITORIAL FEATURE ROWS                                      */
     /* ============================================================ */
     .editorial-section {
-      padding: 80px 0 32px;
+      padding: 76px 0 32px;
     }
 
     .section-head {
@@ -488,9 +702,9 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 24px;
-      padding-bottom: 28px;
+      padding-bottom: 24px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 56px;
+      margin-bottom: 52px;
     }
 
     .section-label {
@@ -521,21 +735,21 @@
     .feature-rows {
       display: flex;
       flex-direction: column;
-      gap: 72px;
+      gap: 64px;
     }
 
     .feature-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
-      gap: 56px;
+      gap: 52px;
       align-items: center;
-      padding-bottom: 72px;
+      padding-bottom: 64px;
       border-bottom: 1px solid var(--line);
     }
 
     .feature-row:last-child {
       border-bottom: none;
-      padding-bottom: 20px;
+      padding-bottom: 16px;
     }
 
     .feature-row.reverse {
@@ -554,7 +768,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .feature-icon-box {
@@ -581,16 +795,16 @@
       font-family: var(--serif);
       font-size: clamp(28px, 3.2vw, 36px);
       font-weight: 500;
-      line-height: 1.16;
+      line-height: 1.15;
       color: var(--ink);
       margin-bottom: 14px;
     }
 
     .feature-paragraph {
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.72;
       color: var(--ink-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       max-width: 480px;
     }
 
@@ -610,10 +824,9 @@
     }
 
     .feature-points li svg {
-      color: var(--gold);
+      color: var(--gold-foil);
     }
 
-    /* Full HD Uncropped Photo Container (Zero black sidebars) */
     .feature-media {
       width: 100%;
     }
@@ -634,92 +847,122 @@
     }
 
     /* ============================================================ */
-    /*  MOMENTS LOOKBOOK STRIP (UNCROPPED NATURAL HD PHOTOS)        */
+    /*  SELECTABLE DATE THEMES GALLERY (5 DISTINCT THEMES)          */
     /* ============================================================ */
-    .lookbook-section {
-      padding: 48px 0 64px;
+    .themes-section {
+      padding: 56px 0 64px;
       border-top: 1px solid var(--line);
     }
 
-    .lookbook-top {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 24px;
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
     }
 
-    .lookbook-arrows {
-      display: inline-flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .lookbook-track {
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      scroll-snap-type: x proximity;
-      padding-bottom: 12px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(238, 207, 143, 0.3) transparent;
-    }
-
-    .lookbook-item {
-      flex: 0 0 290px;
-      scroll-snap-align: start;
+    .theme-card {
+      position: relative;
+      text-align: left;
+      background: rgba(16, 11, 24, 0.92);
+      border: 1px solid var(--line);
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid var(--line);
-      background: #0d0912;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
 
-    .lookbook-item img {
+    .theme-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+    }
+
+    .theme-card.selected {
+      border-color: var(--gold-foil);
+      box-shadow: 0 0 0 1px var(--gold-foil), 0 16px 38px rgba(212, 175, 55, 0.18);
+    }
+
+    .theme-card-img-wrap {
+      position: relative;
       width: 100%;
-      height: auto;
-      display: block;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #0c0812;
     }
 
-    .lookbook-cap {
-      padding: 14px 15px 16px;
-      border-top: 1px solid var(--line);
-      background: rgba(16, 11, 22, 0.96);
+    .theme-card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 360ms ease;
     }
 
-    .lookbook-cap-tag {
-      display: block;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+    .theme-card:hover .theme-card-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    .theme-selected-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(11, 7, 18, 0.88);
+      border: 1px solid var(--gold-foil);
       color: var(--gold);
-      margin-bottom: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 180ms ease, transform 180ms ease;
     }
 
-    .lookbook-cap-text {
-      font-size: 13px;
-      line-height: 1.5;
+    .theme-card.selected .theme-selected-pill {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .theme-card-body {
+      padding: 13px 13px 15px;
+      border-top: 1px solid var(--line);
+    }
+
+    .theme-card-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .theme-card-desc {
+      font-size: 12px;
       color: var(--ink-muted);
+      line-height: 1.45;
     }
 
     /* ============================================================ */
-    /*  HOW IT WORKS (ARCHITECTURAL 3-COLUMN STRIP)                 */
+    /*  HOW IT WORKS (3-COLUMN STRIP - BUILD FIRST)                 */
     /* ============================================================ */
     .process-section {
-      padding: 64px 0;
+      padding: 58px 0;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
-      margin-bottom: 72px;
+      margin-bottom: 64px;
     }
 
     .process-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0;
-      margin-top: 36px;
+      margin-top: 32px;
       border: 1px solid var(--line);
       border-radius: 14px;
       background: var(--surface);
@@ -728,7 +971,7 @@
     }
 
     .process-step {
-      padding: 30px 26px;
+      padding: 28px 24px;
       border-right: 1px solid var(--line);
     }
 
@@ -740,7 +983,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .process-icon {
@@ -748,7 +991,7 @@
       height: 36px;
       border-radius: 8px;
       background: var(--gold-soft);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       color: var(--gold);
       display: inline-flex;
       align-items: center;
@@ -756,17 +999,17 @@
     }
 
     .process-index {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.14em;
       color: var(--ink-dim);
     }
 
     .process-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .process-text {
@@ -784,85 +1027,200 @@
 
     .studio-layout {
       display: grid;
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: 48px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 36px;
       align-items: start;
     }
 
-    .studio-summary {
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 30px 26px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Sticky Live Interactive Preview Column */
+    .live-preview-col {
       position: sticky;
-      top: 96px;
+      top: 90px;
     }
 
-    .studio-price-line {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin: 16px 0 14px;
+    .live-preview-shell {
+      background: rgba(15, 10, 23, 0.94);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72);
     }
 
-    .studio-price {
-      font-family: var(--serif);
-      font-size: 46px;
-      font-weight: 600;
-      line-height: 1;
-      color: var(--gold);
-    }
-
-    .studio-price-unit {
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    .studio-copy {
-      font-size: 14.5px;
-      color: var(--ink-muted);
-      line-height: 1.65;
-      margin-bottom: 24px;
-    }
-
-    .studio-checklist {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 20px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 24px;
-    }
-
-    .studio-checklist li {
+    .live-preview-topbar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
-      color: var(--ink);
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(212, 175, 55, 0.05);
     }
 
-    .studio-checklist li svg {
+    .live-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--gold);
     }
 
-    .concierge-card {
-      padding: 18px;
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      box-shadow: 0 0 0 3px rgba(110, 231, 160, 0.22);
+    }
+
+    .live-preview-region {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .live-preview-hero {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+      background: #0c0812;
+    }
+
+    .live-preview-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 220ms ease;
+    }
+
+    .live-preview-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 7, 18, 0.15) 0%, rgba(15, 10, 23, 0.96) 100%);
+    }
+
+    .live-preview-content {
+      padding: 0 22px 22px;
+      margin-top: -34px;
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .live-preview-seal {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f5dfa8 0%, #d4af37 54%, #8d6b1d 100%);
+      border: 1.5px solid rgba(255, 245, 215, 0.55);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #191005;
+    }
+
+    .live-preview-kicker {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .live-preview-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.12;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .live-preview-title em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .live-preview-note {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.62;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-style: italic;
+    }
+
+    .live-preview-sig {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .live-preview-meta-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .studio-trust-strip {
+      margin-top: 16px;
+      padding: 16px 18px;
       border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--line);
     }
 
-    .concierge-card p {
-      font-size: 13px;
+    .studio-trust-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .studio-trust-list li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
       color: var(--ink-muted);
-      margin-bottom: 12px;
-      line-height: 1.55;
+    }
+
+    .studio-trust-list li svg {
+      color: var(--gold-foil);
     }
 
     .concierge-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      font-size: 13px;
+      width: 100%;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
       text-decoration: none;
@@ -882,24 +1240,13 @@
       border-color: var(--green);
     }
 
-    /* Form Card */
-    .studio-card {
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      border-radius: 16px;
-      padding: 32px 28px;
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65);
-    }
-
-    /* Progress Bar */
+    /* Progress Stepper */
     .stepper {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding-bottom: 22px;
-      margin-bottom: 24px;
+      padding-bottom: 20px;
+      margin-bottom: 22px;
       border-bottom: 1px solid var(--line);
     }
 
@@ -917,7 +1264,7 @@
     }
 
     .step-pill.done {
-      color: #6ee7a0;
+      color: var(--green-soft);
     }
 
     .step-num {
@@ -932,16 +1279,16 @@
     }
 
     .step-pill.active .step-num {
-      background: var(--gold);
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-foil) 100%);
       color: #140d19;
-      border-color: var(--gold);
+      border-color: var(--gold-foil);
       font-weight: 700;
     }
 
     .step-pill.done .step-num {
       background: rgba(110, 231, 160, 0.16);
       border-color: rgba(110, 231, 160, 0.45);
-      color: #6ee7a0;
+      color: var(--green-soft);
     }
 
     .step-divider {
@@ -950,26 +1297,125 @@
       background: var(--line);
     }
 
+    .card-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
     .card-heading {
       font-family: var(--serif);
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 500;
       color: var(--ink);
-      margin-bottom: 6px;
+      line-height: 1.1;
     }
 
     .card-sub {
       font-size: 13.5px;
       color: var(--ink-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
-    /* Payment Channels */
+    /* For Her / For Him Toggle */
+    .pronoun-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(10, 6, 15, 0.82);
+      border: 1px solid var(--line-strong);
+      gap: 3px;
+    }
+
+    .pronoun-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .pronoun-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold-foil);
+    }
+
+    /* Quick Theme Pills in Builder */
+    .theme-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .theme-pill-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(10, 6, 15, 0.78);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .theme-pill-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .theme-pill-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-foil);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Payment Channels & Trust Note */
+    .order-recap-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--line-strong);
+      margin-bottom: 18px;
+      font-size: 12.5px;
+    }
+
+    .order-recap-bar strong {
+      color: var(--gold);
+    }
+
+    .order-recap-edit {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .channel-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .channel-btn {
@@ -991,20 +1437,23 @@
 
     .channel-btn.active {
       background: var(--gold-soft);
-      border-color: var(--gold);
+      border-color: var(--gold-foil);
       color: var(--gold);
     }
 
     .account-box {
+      padding: 15px 16px;
+      border-radius: 10px;
+      background: rgba(10, 6, 15, 0.84);
+      border: 1px solid var(--line-strong);
+      margin-bottom: 18px;
+    }
+
+    .account-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 16px;
-      border-radius: 10px;
-      background: rgba(10, 6, 15, 0.8);
-      border: 1px solid var(--line);
-      margin-bottom: 22px;
+      gap: 12px;
     }
 
     .account-label {
@@ -1024,8 +1473,26 @@
     }
 
     .account-holder {
+      font-size: 12.5px;
+      color: var(--ink);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .merchant-trust-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
       font-size: 12px;
       color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .merchant-trust-note svg {
+      color: var(--green-soft);
       margin-top: 2px;
     }
 
@@ -1035,7 +1502,7 @@
       gap: 6px;
       padding: 8px 13px;
       border-radius: 8px;
-      background: rgba(238, 207, 143, 0.1);
+      background: rgba(212, 175, 55, 0.12);
       border: 1px solid var(--line-strong);
       color: var(--gold);
       font-family: inherit;
@@ -1052,7 +1519,13 @@
 
     /* Form Fields */
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .field-label {
@@ -1062,13 +1535,29 @@
       font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: 7px;
+      margin-bottom: 6px;
+      gap: 8px;
     }
 
     .field-label span {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 400;
       color: var(--ink-dim);
+    }
+
+    .field-helper {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .field-helper code {
+      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(212, 175, 55, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
     .input-wrap {
@@ -1090,7 +1579,7 @@
       background: rgba(10, 6, 15, 0.78);
       border: 1px solid var(--line-subtle);
       border-radius: 9px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       color: var(--ink);
       font-family: inherit;
       font-size: 14px;
@@ -1104,8 +1593,8 @@
 
     .field-input:focus,
     .field-textarea:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(238, 207, 143, 0.12);
+      border-color: var(--gold-foil);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
     }
 
     .field-input::placeholder,
@@ -1114,17 +1603,17 @@
     }
 
     .field-textarea {
-      min-height: 88px;
+      min-height: 82px;
       resize: vertical;
     }
 
-    /* Signature Soundtrack Preview Card */
+    /* Soundtrack Preview Card */
     .track-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 14px 16px;
+      gap: 12px;
+      padding: 12px 14px;
       border-radius: 10px;
       background: rgba(10, 6, 15, 0.78);
       border: 1px solid var(--line-strong);
@@ -1133,13 +1622,13 @@
     .track-meta {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
     }
 
     .track-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
       background: var(--gold-soft);
       border: 1px solid var(--line-strong);
@@ -1151,14 +1640,14 @@
     }
 
     .track-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--ink);
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .track-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-muted);
     }
 
@@ -1166,13 +1655,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 8px;
       background: var(--gold-soft);
       border: 1px solid var(--line-strong);
       color: var(--gold);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
@@ -1189,19 +1678,40 @@
       width: 100%;
     }
 
+    .wa-help-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 150ms ease;
+    }
+
+    .wa-help-link svg {
+      color: var(--green);
+    }
+
+    .wa-help-link:hover {
+      color: var(--gold);
+    }
+
     .btn-text-back {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       width: 100%;
-      margin-top: 10px;
-      padding: 10px;
+      margin-top: 8px;
+      padding: 9px;
       background: transparent;
       border: none;
       color: var(--ink-dim);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: color 150ms ease;
@@ -1228,7 +1738,6 @@
       display: flex;
     }
 
-    /* Step Switching */
     .step-view {
       display: none;
       animation: fadeUp 220ms ease forwards;
@@ -1239,25 +1748,20 @@
     }
 
     @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Delivery / Success Screen */
+    /* ============================================================ */
+    /*  DELIVERY & BOUTIQUE QR GIFT CARD                            */
+    /* ============================================================ */
     .success-header {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding-bottom: 20px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .success-badge {
@@ -1266,7 +1770,7 @@
       border-radius: 10px;
       background: rgba(110, 231, 160, 0.14);
       border: 1px solid rgba(110, 231, 160, 0.38);
-      color: #6ee7a0;
+      color: var(--green-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1347,7 +1851,7 @@
       flex: 1;
       padding: 10px 14px;
       border-radius: 9px;
-      background: rgba(238, 207, 143, 0.08);
+      background: rgba(212, 175, 55, 0.08);
       border: 1px solid var(--line-strong);
       color: var(--gold);
       font-family: inherit;
@@ -1359,7 +1863,71 @@
     }
 
     .btn-outline:hover {
-      background: rgba(238, 207, 143, 0.16);
+      background: rgba(212, 175, 55, 0.18);
+    }
+
+    /* Matte-Black & Gold-Foil Boutique QR Gift Card */
+    .boutique-qr-card {
+      max-width: 280px;
+      margin: 0 auto 16px;
+      padding: 20px 18px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #110b19 0%, #09060e 100%);
+      border: 1.5px solid var(--gold-foil);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 4px #0b0712,
+        inset 0 0 0 5px rgba(212, 175, 55, 0.32);
+      text-align: center;
+    }
+
+    .boutique-qr-brand {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-foil);
+      margin-bottom: 6px;
+    }
+
+    .boutique-qr-for {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 12px;
+      line-height: 1.1;
+    }
+
+    .boutique-qr-frame {
+      display: inline-block;
+      padding: 9px;
+      border-radius: 10px;
+      background: #0b0712;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .boutique-qr-frame img {
+      width: 152px;
+      height: 152px;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .boutique-qr-caption {
+      font-size: 11.5px;
+      font-style: italic;
+      color: var(--gold);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .boutique-qr-from {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
     }
 
     .qr-preview-box {
@@ -1399,22 +1967,30 @@
     .footer-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       flex-wrap: wrap;
     }
 
-    .footer-links a {
+    .footer-links a,
+    .footer-links button {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12.5px;
       color: var(--ink-muted);
       text-decoration: none;
+      cursor: pointer;
       transition: color 150ms ease;
     }
 
-    .footer-links a:hover {
+    .footer-links a:hover,
+    .footer-links button:hover {
       color: var(--gold);
     }
 
     /* ============================================================ */
-    /*  QR MODAL                                                    */
+    /*  MODALS (STUDIO QR & LEGAL)                                  */
     /* ============================================================ */
     .qr-modal {
       display: none;
@@ -1445,6 +2021,33 @@
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
     }
 
+    .legal-modal-box {
+      max-width: 520px;
+      text-align: left;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .legal-body {
+      font-size: 13.5px;
+      line-height: 1.68;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    .legal-body h4 {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 16px 0 6px;
+    }
+
+    .legal-body p {
+      margin-bottom: 10px;
+    }
+
     .qr-close {
       position: absolute;
       top: 14px;
@@ -1469,24 +2072,29 @@
     /* ============================================================ */
     /*  RESPONSIVE                                                  */
     /* ============================================================ */
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
+      .themes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
 
+    @media (max-width: 900px) {
       .hero-grid,
       .studio-layout {
         grid-template-columns: 1fr;
-        gap: 36px;
+        gap: 32px;
       }
 
       .hero {
-        padding: 36px 0 52px;
+        padding: 36px 0 50px;
       }
 
-      .studio-summary {
+      .live-preview-col {
         position: static;
       }
 
       .editorial-section {
-        padding: 56px 0 24px;
+        padding: 54px 0 24px;
       }
 
       .feature-rows {
@@ -1509,8 +2117,8 @@
       }
 
       .process-section {
-        padding: 48px 0;
-        margin-bottom: 52px;
+        padding: 46px 0;
+        margin-bottom: 48px;
       }
 
       .process-grid {
@@ -1529,8 +2137,8 @@
       .section-head {
         flex-direction: column;
         align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 36px;
+        gap: 10px;
+        margin-bottom: 32px;
       }
     }
 
@@ -1549,8 +2157,13 @@
         display: none;
       }
 
-      .hero-meta-row {
-        gap: 12px 16px;
+      .hero {
+        padding: 32px 0 42px;
+      }
+
+      .hero-title,
+      .hero-lead {
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
       }
 
       .hero-actions {
@@ -1563,27 +2176,25 @@
         width: 100%;
       }
 
-      .hero {
-        padding: 36px 0 38px;
+      .phone-mockup {
+        max-width: 296px;
       }
 
-      .hero-title,
-      .hero-lead {
-        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+      .themes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
 
-      .hero-visual {
-        width: 100%;
+      .themes-grid .theme-card:last-child {
+        grid-column: span 2;
       }
 
-      .slideshow-frame {
-        display: none;
+      .themes-grid .theme-card:last-child .theme-card-img-wrap {
+        aspect-ratio: 16 / 9;
       }
 
-      .slideshow-bar {
-        max-width: 100%;
-        padding: 12px 0 0;
-        border-top: 1px solid var(--line);
+      .field-grid-2 {
+        grid-template-columns: 1fr;
       }
 
       .feature-rows {
@@ -1636,15 +2247,11 @@
         border-radius: 11px;
       }
 
-      .lookbook-item {
-        flex: 0 0 190px;
-      }
-
       .studio-card {
-        padding: 24px 18px;
+        padding: 22px 17px;
       }
 
-      .account-box,
+      .account-top-row,
       .track-card {
         flex-wrap: wrap;
       }
@@ -1713,6 +2320,9 @@
     <div class="ambient-scrim"></div>
   </div>
 
+  <!-- Shared Doucement Audio Element -->
+  <audio id="doucementPreviewAudio" src="/doucement.mp3" preload="none"></audio>
+
   <div class="site-shell">
 
     <!-- ============================================================ -->
@@ -1733,9 +2343,10 @@
         </a>
 
         <nav class="header-nav" aria-label="Primary">
+          <a href="#themesSection">Date Themes</a>
           <a href="#experience">What's Included</a>
           <a href="#howItWorks">How It Works</a>
-          <a href="#createSection">Create · TSh 1,000</a>
+          <a href="#createSection">Build Free Preview</a>
         </nav>
 
         <div class="header-actions">
@@ -1770,7 +2381,7 @@
     </header>
 
     <!-- ============================================================ -->
-    <!--  HERO                                                        -->
+    <!--  HERO + INTERACTIVE PHONE MOCKUP                             -->
     <!-- ============================================================ -->
     <section class="hero">
       <div class="container hero-grid">
@@ -1789,36 +2400,10 @@
           </h1>
 
           <p class="hero-lead">
-            Skip the ordinary chat message. Build a private invitation page with her name, background music, your
-            personal note, interactive date choices, and a printable QR card you can pair with flowers.
+            Skip the ordinary chat message. Build and preview a private invitation with her name, <em>Doucement</em>
+            playing, your personal note, curated local date choices, and a matte-black gold-foil QR card. Pay TSh 1,000
+            only when you are ready to share.
           </p>
-
-          <div class="hero-meta-row">
-            <div class="hero-meta-item">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              <span>Ready in <strong>2 minutes</strong></span>
-            </div>
-            <div class="hero-meta-item">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v20" />
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
-              <span>Flat fee: <strong>TSh 1,000</strong></span>
-            </div>
-            <div class="hero-meta-item">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              <span>Private link &amp; <strong>live tracking</strong></span>
-            </div>
-          </div>
 
           <div class="hero-actions">
             <a href="#createSection" class="btn-primary">
@@ -1829,47 +2414,871 @@
                 <path d="m12 5 7 7-7 7" />
               </svg>
             </a>
-            <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20would%20like%20you%20to%20personally%20set%20up%20a%20date%20invitation%20for%20me"
-              target="_blank" rel="noopener noreferrer" class="btn-secondary">
-              <svg class="icon wa-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            <a href="/date" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
               </svg>
-              <span>Reach NOIR Studio on WhatsApp</span>
+              <span>Preview Sample Invite</span>
             </a>
+          </div>
+
+          <div class="hero-badges">
+            <div class="hero-badge-item">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Ready in <strong>2 minutes</strong></span>
+            </div>
+            <div class="hero-badge-item">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20" />
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+              <span>Flat fee: <strong>TSh 1,000</strong></span>
+            </div>
+            <div class="hero-badge-item">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span>Private link &amp; <strong>instant alerts</strong></span>
+            </div>
           </div>
         </div>
 
-        <!-- Compact Uncropped Portrait Slideshow -->
+        <!-- Interactive Luxury Phone Mockup -->
         <div class="hero-visual">
-          <div class="slideshow-frame">
-            <img id="showcaseImg" src="/pic/city-lights.jpg" alt="NOIR Date Moments" class="slideshow-img" />
+          <div class="phone-mockup" aria-label="Interactive NOIR Invitation Preview">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+
+              <!-- Simulated Live Response Notification -->
+              <div class="phone-toast" id="heroPhoneToast">
+                <span class="toast-dot"></span>
+                <div class="toast-copy">
+                  <div class="toast-kicker" id="heroToastKicker">Live Response Alert</div>
+                  <div class="toast-msg" id="heroToastMsg">She chose: Rooftop Dinner</div>
+                </div>
+              </div>
+
+              <div class="phone-photo-wrap">
+                <img id="heroPhoneImg" src="/pic/city-lights.jpg" alt="NOIR luxury evening invitation preview" />
+                <div class="phone-photo-fade"></div>
+              </div>
+
+              <div class="phone-body">
+                <div class="phone-seal" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                </div>
+                <div class="phone-invite-kicker">NOIR Date Studio</div>
+                <div class="phone-invite-title">A private evening<br />for <em>Neema</em></div>
+                <p class="phone-invite-note">“Let’s trade ordinary messages for an unhurried evening made just for us.”
+                </p>
+
+                <!-- Playable Doucement Audio Waveform -->
+                <div class="phone-audio-bar">
+                  <button type="button" class="phone-play-btn" id="heroPlayBtn" onclick="toggleDoucementPreview()"
+                    aria-label="Play Doucement preview">
+                    <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                  </button>
+                  <div style="min-width:0;">
+                    <div style="font-size:12px;font-weight:700;color:var(--ink);line-height:1.2;">Doucement</div>
+                    <div id="heroAudioSub" style="font-size:10.5px;color:var(--ink-muted);">Tap to hear soundtrack</div>
+                  </div>
+                  <div class="waveform" id="heroWaveform" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+
+                <div class="phone-chips">
+                  <span class="phone-chip active">Rooftop</span>
+                  <span class="phone-chip">Candlelit</span>
+                  <span class="phone-chip">Sunset</span>
+                </div>
+
+                <a href="#createSection" class="phone-cta-pill">
+                  <span>Personalize With Her Name</span>
+                  <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
           </div>
-          <div class="slideshow-bar">
-            <span class="slideshow-caption" id="showcaseCaption">City lights, Doucement playing, and a night for
-              two</span>
-            <div class="slideshow-nav">
-              <span class="slideshow-counter" id="showcaseCounter">01 / 06</span>
-              <button type="button" class="slide-arrow" onclick="prevShowcase()" aria-label="Previous photo">
+          <p class="phone-caption-hint">Tap play to hear <em>Doucement</em> — build your own preview free below.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!--  SELECTABLE DATE THEMES (5 CURATED THEMES)                   -->
+    <!-- ============================================================ -->
+    <section id="themesSection" class="themes-section" aria-label="Choose Your Date Theme">
+      <div class="container">
+        <div class="section-head" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+          <div>
+            <span class="section-label">Choose Your Visual Theme</span>
+            <h2 class="section-title">Pick the atmosphere for your evening.</h2>
+          </div>
+          <p class="section-aside">
+            Tap any theme below to apply it directly to your live invitation preview and WhatsApp card thumbnail.
+          </p>
+        </div>
+
+        <div class="themes-grid" id="themesGrid">
+          <button type="button" class="theme-card selected" data-theme="candlelit" onclick="selectVisualTheme('candlelit', true)">
+            <div class="theme-card-img-wrap">
+              <img src="/pic/date-night.jpg" alt="Candlelit Evening theme" style="object-position: center 38%;" loading="lazy" />
+              <span class="theme-selected-pill">Selected</span>
+            </div>
+            <div class="theme-card-body">
+              <div class="theme-card-title">Candlelit Evening</div>
+              <p class="theme-card-desc">Roses, dinner lights, and classic romance.</p>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="rooftop" onclick="selectVisualTheme('rooftop', true)">
+            <div class="theme-card-img-wrap">
+              <img src="/pic/city-lights.jpg" alt="City Lights Rooftop theme" style="object-position: center 62%;" loading="lazy" />
+              <span class="theme-selected-pill">Selected</span>
+            </div>
+            <div class="theme-card-body">
+              <div class="theme-card-title">City Lights Rooftop</div>
+              <p class="theme-card-desc">Golden skyline views and late-night charm.</p>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="water" onclick="selectVisualTheme('water', true)">
+            <div class="theme-card-img-wrap">
+              <img src="/pic/water-heart.jpg" alt="Sunset by the Water theme" style="object-position: center 52%;" loading="lazy" />
+              <span class="theme-selected-pill">Selected</span>
+            </div>
+            <div class="theme-card-body">
+              <div class="theme-card-title">Sunset by the Water</div>
+              <p class="theme-card-desc">Coastal breeze, lakefront walks, calm skies.</p>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="cozy" onclick="selectVisualTheme('cozy', true)">
+            <div class="theme-card-img-wrap">
+              <img src="/pic/cozy-phone.jpg" alt="Cozy Night In theme" style="object-position: center 42%;" loading="lazy" />
+              <span class="theme-selected-pill">Selected</span>
+            </div>
+            <div class="theme-card-body">
+              <div class="theme-card-title">Cozy Night In</div>
+              <p class="theme-card-desc">Unhurried coffee, soft light, quiet conversation.</p>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="milestone" onclick="selectVisualTheme('milestone', true)">
+            <div class="theme-card-img-wrap">
+              <img src="/pic/ring.jpg" alt="Anniversary Milestone theme" style="object-position: center 42%;" loading="lazy" />
+              <span class="theme-selected-pill">Selected</span>
+            </div>
+            <div class="theme-card-body">
+              <div class="theme-card-title">Anniversary Milestone</div>
+              <p class="theme-card-desc">For nights that deserve a lasting keepsake.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!--  CREATION STUDIO (#createSection) - BUILD FIRST, PAY TO UNLOCK -->
+    <!-- ============================================================ -->
+    <section id="createSection" class="studio-section" style="padding-top: 24px;">
+      <div class="container">
+        <div class="section-head" style="margin-bottom: 32px;">
+          <div>
+            <span class="section-label">NOIR Creation Studio</span>
+            <h2 class="section-title">Personalize free. Unlock for TSh 1,000.</h2>
+          </div>
+          <p class="section-aside">
+            See their name on your exact invitation first. Pay via Vodacom M-Pesa or NMB Bank only when you are ready
+            to generate your shareable link and boutique QR card.
+          </p>
+        </div>
+
+        <div class="studio-layout">
+
+          <!-- Left Column: Interactive 3-Step Builder -->
+          <div class="studio-card">
+
+            <!-- STEP 1: PERSONALIZE & PREVIEW (FREE) -->
+            <div id="stepPersonalizeView" class="step-view active-step">
+              <div class="stepper">
+                <div class="step-pill active">
+                  <span class="step-num">1</span>
+                  <span>Personalize</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-pill">
+                  <span class="step-num">2</span>
+                  <span>Unlock</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-pill">
+                  <span class="step-num">3</span>
+                  <span>Share</span>
+                </div>
+              </div>
+
+              <div class="card-header-row">
+                <h3 class="card-heading">Build Your Invitation</h3>
+                <div class="pronoun-toggle" role="group" aria-label="Invitation recipient pronoun">
+                  <button type="button" class="pronoun-btn active" id="toggleForHer" onclick="setPronounMode('her')">For Her</button>
+                  <button type="button" class="pronoun-btn" id="toggleForHim" onclick="setPronounMode('him')">For Him</button>
+                </div>
+              </div>
+              <p class="card-sub" id="step1SubCopy">Enter her name and watch your live luxury invitation update instantly.</p>
+
+              <div class="error-banner" id="personalizeError">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" x2="12" y1="8" y2="12" />
+                  <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <span id="personalizeErrorText"></span>
+              </div>
+
+              <form id="personalizeForm" onsubmit="proceedToUnlock(event)">
+                <div class="field-grid-2">
+                  <div class="field">
+                    <label class="field-label" for="recipientName" id="recipientNameLabel">
+                      Her Name <span>Required</span>
+                    </label>
+                    <div class="input-wrap">
+                      <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      <input type="text" id="recipientName" class="field-input has-icon"
+                        placeholder="e.g. Neema, Anna, Sarah" required autocomplete="off" oninput="updateLivePreview()" />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="senderName">
+                      Your Name <span>Signature</span>
+                    </label>
+                    <div class="input-wrap">
+                      <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                      </svg>
+                      <input type="text" id="senderName" class="field-input has-icon"
+                        placeholder="e.g. David, Eric" autocomplete="off" oninput="updateLivePreview()" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="clientRegion">
+                    City / Region <span>Matches local vibes &amp; venues</span>
+                  </label>
+                  <div class="input-wrap">
+                    <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <select id="clientRegion" class="field-input has-icon" style="appearance: auto; cursor: pointer;"
+                      onchange="updateLivePreview()">
+                      <option value="dar_es_salaam" style="background:#140e1c;color:#f6f1ea;">Dar es Salaam</option>
+                      <option value="mwanza" style="background:#140e1c;color:#f6f1ea;">Mwanza (Lake Victoria)</option>
+                      <option value="dodoma" style="background:#140e1c;color:#f6f1ea;">Dodoma</option>
+                      <option value="arusha" style="background:#140e1c;color:#f6f1ea;">Arusha</option>
+                      <option value="zanzibar" style="background:#140e1c;color:#f6f1ea;">Zanzibar</option>
+                      <option value="mbeya" style="background:#140e1c;color:#f6f1ea;">Mbeya</option>
+                      <option value="morogoro" style="background:#140e1c;color:#f6f1ea;">Morogoro</option>
+                      <option value="moshi" style="background:#140e1c;color:#f6f1ea;">Moshi / Kilimanjaro</option>
+                      <option value="tanga" style="background:#140e1c;color:#f6f1ea;">Tanga</option>
+                      <option value="other" style="background:#140e1c;color:#f6f1ea;">Other Region in Tanzania</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">
+                    Visual Theme <span>Sets card &amp; WhatsApp preview</span>
+                  </label>
+                  <div class="theme-pills" id="builderThemePills">
+                    <button type="button" class="theme-pill-btn active" data-theme="candlelit" onclick="selectVisualTheme('candlelit', false)">Candlelit</button>
+                    <button type="button" class="theme-pill-btn" data-theme="rooftop" onclick="selectVisualTheme('rooftop', false)">Rooftop</button>
+                    <button type="button" class="theme-pill-btn" data-theme="water" onclick="selectVisualTheme('water', false)">By the Water</button>
+                    <button type="button" class="theme-pill-btn" data-theme="cozy" onclick="selectVisualTheme('cozy', false)">Cozy Night</button>
+                    <button type="button" class="theme-pill-btn" data-theme="milestone" onclick="selectVisualTheme('milestone', false)">Anniversary</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="customNote">
+                    Personal Note <span>Optional — signature note used if blank</span>
+                  </label>
+                  <textarea id="customNote" class="field-textarea"
+                    placeholder="Write a personal line or leave blank for our signature romantic invitation note..."
+                    oninput="updateLivePreview()"></textarea>
+                </div>
+
+                <div class="field" style="margin-bottom: 22px;">
+                  <label class="field-label">
+                    Signature Soundtrack <span>Unlocks automatically on Tap to Open</span>
+                  </label>
+                  <div class="track-card">
+                    <div class="track-meta">
+                      <span class="track-icon">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9 18V5l12-2v13" />
+                          <circle cx="6" cy="18" r="3" />
+                          <circle cx="18" cy="16" r="3" />
+                        </svg>
+                      </span>
+                      <div>
+                        <div class="track-title">Doucement</div>
+                        <div class="track-sub">NOIR Signature Romantic Song</div>
+                      </div>
+                    </div>
+                    <button type="button" class="track-play-btn" id="doucementPreviewBtn"
+                      onclick="toggleDoucementPreview()">
+                      <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6 3 20 12 6 21 6 3" />
+                      </svg>
+                      <span>Preview</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full">
+                  <span>Get Shareable Link &amp; QR Code · TSh 1,000</span>
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+
+            <!-- STEP 2: UNLOCK & PAY (TSh 1,000) -->
+            <div id="stepPaymentView" class="step-view">
+              <div class="stepper">
+                <div class="step-pill done">
+                  <span class="step-num">
+                    <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                  <span>Personalize</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-pill active">
+                  <span class="step-num">2</span>
+                  <span>Unlock</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-pill">
+                  <span class="step-num">3</span>
+                  <span>Share</span>
+                </div>
+              </div>
+
+              <h3 class="card-heading">Unlock Your Invitation</h3>
+              <p class="card-sub">Send TSh 1,000 via M-Pesa or NMB Bank and enter your receipt ID for instant delivery.</p>
+
+              <div class="order-recap-bar">
+                <div>
+                  Preparing invitation for <strong id="recapRecipient">Your Date</strong> ·
+                  <span id="recapCity">Dar es Salaam</span> (<span id="recapTheme">Candlelit Evening</span>)
+                </div>
+                <button type="button" class="order-recap-edit" onclick="switchFormStep('personalize')">Edit</button>
+              </div>
+
+              <div class="error-banner" id="paymentError">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" x2="12" y1="8" y2="12" />
+                  <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <span id="paymentErrorText"></span>
+              </div>
+
+              <div class="channel-switch">
+                <button type="button" class="channel-btn active" onclick="switchChannel('mpesa', this)">
+                  <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                    <path d="M12 18h.01" />
+                  </svg>
+                  <span>Vodacom M-Pesa</span>
+                </button>
+                <button type="button" class="channel-btn" onclick="switchChannel('nmb', this)">
+                  <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" x2="21" y1="22" y2="22" />
+                    <line x1="6" x2="6" y1="18" y2="11" />
+                    <line x1="10" x2="10" y1="18" y2="11" />
+                    <line x1="14" x2="14" y1="18" y2="11" />
+                    <line x1="18" x2="18" y1="18" y2="11" />
+                    <polygon points="12 2 20 7 4 7" />
+                  </svg>
+                  <span>NMB Bank</span>
+                </button>
+              </div>
+
+              <div class="account-box">
+                <div class="account-top-row">
+                  <div>
+                    <div class="account-label" id="channelLabel">Vodacom M-Pesa Number · TSh 1,000</div>
+                    <div class="account-number" id="channelNumber">0753058298</div>
+                    <div class="account-holder" id="channelName">MAGRETH MAPINDA</div>
+                  </div>
+                  <button type="button" class="copy-btn" id="copyBtn" onclick="copyPaymentNumber()">
+                    <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <div class="merchant-trust-note" id="merchantTrustNote">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <span id="merchantTrustText">Official NOIR Studio Merchant Account (Magreth Mapinda). Fast verification by NOIR Studio.</span>
+                </div>
+              </div>
+
+              <form id="unlockForm" onsubmit="handleFinalSubmit(event)">
+                <div class="field">
+                  <label class="field-label" for="clientEmail">
+                    Your Email <span>Private open alerts &amp; links sent here</span>
+                  </label>
+                  <div class="input-wrap">
+                    <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                    <input type="email" id="clientEmail" class="field-input has-icon" placeholder="you@gmail.com"
+                      required autocomplete="email" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="clientPhone">
+                    Your Phone <span>Optional</span>
+                  </label>
+                  <div class="input-wrap">
+                    <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    <input type="tel" id="clientPhone" class="field-input has-icon" placeholder="0753058298"
+                      autocomplete="tel" />
+                  </div>
+                </div>
+
+                <div class="field" style="margin-bottom: 20px;">
+                  <label class="field-label" for="transactionRef">
+                    Receipt / Reference Code <span>Transaction ID from SMS</span>
+                  </label>
+                  <div class="input-wrap">
+                    <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="4" x2="20" y1="9" y2="9" />
+                      <line x1="4" x2="20" y1="15" y2="15" />
+                      <line x1="10" x2="8" y1="3" y2="21" />
+                      <line x1="16" x2="14" y1="3" y2="21" />
+                    </svg>
+                    <input type="text" id="transactionRef" class="field-input has-icon"
+                      placeholder="e.g. BGH82K91PL" required autocomplete="off"
+                      style="text-transform: uppercase; letter-spacing: 0.05em;" />
+                  </div>
+                  <p class="field-helper">
+                    Copy the alphanumeric transaction ID at the start of your M-Pesa or NMB confirmation SMS (e.g., <code>BGH82K91PL</code>), not the amount or time.
+                  </p>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full" id="generateBtn">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span>Verify &amp; Unlock Invitation</span>
+                </button>
+
+                <a id="waVerifyHelpLink"
+                  href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20need%20help%20verifying%20my%20TSh%201%2C000%20invitation%20payment"
+                  target="_blank" rel="noopener noreferrer" class="wa-help-link">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                  </svg>
+                  <span>Need help? Verify via WhatsApp</span>
+                </a>
+
+                <button type="button" class="btn-text-back" onclick="switchFormStep('personalize')">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 19-7-7 7-7" />
+                    <path d="M19 12H5" />
+                  </svg>
+                  <span>Edit Invitation Details</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- STEP 3: INSTANT DELIVERY -->
+            <div id="stepSuccessView" class="step-view">
+              <div class="stepper">
+                <div class="step-pill done">
+                  <span class="step-num">
+                    <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                  <span>Personalize</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-pill done">
+                  <span class="step-num">
+                    <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                  <span>Unlocked</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-pill active">
+                  <span class="step-num">3</span>
+                  <span>Ready</span>
+                </div>
+              </div>
+
+              <div class="success-header">
+                <span class="success-badge">
+                  <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="card-heading" id="successTitle" style="margin-bottom: 2px;">Invitation Ready</h3>
+                  <p class="card-sub" id="successSubtitle" style="margin-bottom: 0;">Your links and boutique QR card have
+                    also been emailed to you.</p>
+                </div>
+              </div>
+
+              <!-- 1. Shareable Link -->
+              <div class="delivery-block">
+                <div class="delivery-title" id="box1Label">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
+                  <span>1. Link to Send</span>
+                </div>
+                <div class="url-code" id="inviteLinkDisplay">https://noirdate.live/?plan=...</div>
+                <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-solid">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                  </svg>
+                  <span>Send via WhatsApp</span>
+                </a>
+                <div class="btn-row">
+                  <button type="button" id="copyInviteLinkBtn" onclick="copyInviteLink()" class="btn-outline">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <span>Copy Link</span>
+                  </button>
+                  <a id="previewBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Open Preview</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- 2. Luxury Boutique QR Gift Card -->
+              <div class="delivery-block" style="text-align: center;">
+                <div class="delivery-title" style="text-align: left;">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="5" height="5" x="3" y="3" rx="1" />
+                    <rect width="5" height="5" x="16" y="3" rx="1" />
+                    <rect width="5" height="5" x="3" y="16" rx="1" />
+                    <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                    <path d="M21 21v.01" />
+                    <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                  </svg>
+                  <span>2. Luxury Boutique QR Gift Card</span>
+                </div>
+                <p class="delivery-desc" style="text-align: left;">
+                  Download this matte-black &amp; gold-foil insert to attach to flowers, chocolate, or a card.
+                </p>
+
+                <div class="boutique-qr-card">
+                  <div class="boutique-qr-brand">NOIR DATE STUDIO</div>
+                  <div class="boutique-qr-for" id="boutiqueCardFor">For Your Date</div>
+                  <div class="boutique-qr-frame">
+                    <img id="successQrImg" src="" alt="Invitation QR Code" />
+                  </div>
+                  <div class="boutique-qr-caption">Scan me — someone planned something special for you</div>
+                  <div class="boutique-qr-from" id="boutiqueCardFrom">Private Invitation</div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="downloadQrBtn" onclick="downloadBoutiqueCardPng()" class="btn-outline">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                    <span>Download Boutique PNG</span>
+                  </button>
+                  <button type="button" onclick="printQrCard()" class="btn-outline">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 6 2 18 2 18 9" />
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                      <rect width="12" height="8" x="6" y="14" />
+                    </svg>
+                    <span>Print Boutique Card</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3. Private Instant Open Alerts & Live Response Dashboard -->
+              <div class="delivery-block">
+                <div class="delivery-title">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                  <span>3. Instant Open Alerts &amp; Live Response</span>
+                </div>
+                <p class="delivery-desc" id="box3Desc">
+                  Keep this link private to see the exact moment she opens your invitation, says yes, and picks the vibe
+                  and venue.
+                </p>
+                <div class="url-code" id="customerLinkDisplay">https://noirdate.live/customer?plan=...</div>
+                <div class="btn-row">
+                  <a id="dashboardBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">
+                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <polyline points="15 3 21 3 21 9" />
+                      <line x1="10" x2="21" y1="14" y2="3" />
+                    </svg>
+                    <span>Open Live Response Dashboard</span>
+                  </a>
+                </div>
+              </div>
+
+              <button type="button" class="btn-text-back" onclick="resetToNewCreation()">
                 <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m15 18-6-6 6-6" />
+                  <path d="M5 12h14" />
+                  <path d="M12 5v14" />
                 </svg>
-              </button>
-              <button type="button" class="slide-arrow" onclick="nextShowcase()" aria-label="Next photo">
-                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
+                <span>Create Another Invitation</span>
               </button>
             </div>
+          </div>
+
+          <!-- Right Column: Live Interactive Card Preview -->
+          <aside class="live-preview-col">
+            <div class="live-preview-shell">
+              <div class="live-preview-topbar">
+                <span class="live-dot-label">
+                  <span class="live-dot"></span>
+                  <span>Live Invitation Preview</span>
+                </span>
+                <span class="live-preview-region" id="livePreviewRegion">Dar es Salaam</span>
+              </div>
+
+              <div class="live-preview-hero">
+                <img id="livePreviewImg" src="/pic/date-night.jpg" alt="Live theme preview"
+                  style="object-position: center 38%;" />
+              </div>
+
+              <div class="live-preview-content">
+                <div class="live-preview-seal" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                </div>
+                <div class="live-preview-kicker">Wax-Sealed Cover · Tap to Open</div>
+                <div class="live-preview-title">
+                  A private invitation for <em id="livePreviewName">Neema</em>
+                </div>
+                <div class="live-preview-note" id="livePreviewNote">
+                  “I’ve been thinking how lovely it would be to spend a little time together. So here’s a small
+                  invitation, made just for you.”
+                </div>
+                <div class="live-preview-sig" id="livePreviewSig">— From You</div>
+
+                <div class="live-preview-meta-footer">
+                  <span id="livePreviewThemeLabel">Candlelit Evening</span>
+                  <button type="button" class="track-play-btn" id="liveCardPlayBtn" onclick="toggleDoucementPreview()"
+                    style="padding: 5px 11px; font-size: 11.5px;">
+                    <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                    <span>Doucement</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-trust-strip">
+              <ul class="studio-trust-list">
+                <li>
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>WhatsApp card shows “A Private Invitation for [Name]”</span>
+                </li>
+                <li>
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Private open alerts &amp; live responses — zero GPS popups</span>
+                </li>
+                <li>
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Matte-black &amp; gold-foil downloadable boutique QR card</span>
+                </li>
+              </ul>
+              <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20would%20like%20you%20to%20personally%20set%20up%20a%20date%20invitation%20for%20me"
+                target="_blank" rel="noopener noreferrer" class="concierge-btn">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                </svg>
+                <span>Reach NOIR Studio on WhatsApp</span>
+              </a>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!--  HOW IT WORKS (3-COLUMN STRIP - BUILD FIRST)                 -->
+    <!-- ============================================================ -->
+    <section id="howItWorks" class="process-section">
+      <div class="container">
+        <span class="section-label">Simple Process</span>
+        <h2 class="section-title">Build free, unlock in seconds.</h2>
+
+        <div class="process-grid">
+          <div class="process-step">
+            <div class="process-step-top">
+              <span class="process-icon">
+                <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path
+                    d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
+                </svg>
+              </span>
+              <span class="process-index">STEP 01 · FREE</span>
+            </div>
+            <h3 class="process-title">Personalize &amp; Preview</h3>
+            <p class="process-text">
+              Enter their name, your city, visual theme, and personal note. Preview the exact luxury screen with
+              <em>Doucement</em> playing before paying a cent.
+            </p>
+          </div>
+
+          <div class="process-step">
+            <div class="process-step-top">
+              <span class="process-icon">
+                <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <span class="process-index">STEP 02 · TSh 1,000</span>
+            </div>
+            <h3 class="process-title">Unlock via M-Pesa or NMB</h3>
+            <p class="process-text">
+              Send TSh 1,000 to our official NOIR Studio account and paste your SMS reference ID for instant automated
+              unlocking.
+            </p>
+          </div>
+
+          <div class="process-step">
+            <div class="process-step-top">
+              <span class="process-icon">
+                <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </span>
+              <span class="process-index">STEP 03 · INSTANT</span>
+            </div>
+            <h3 class="process-title">Share &amp; Get Live Alerts</h3>
+            <p class="process-text">
+              Send your link on WhatsApp or download your matte-black gold-foil QR card, then watch opens and choices
+              arrive live.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============================================================ -->
-    <!--  EDITORIAL FEATURES (SEPARATE PARAGRAPH + FULL HD PHOTO)     -->
+    <!--  EDITORIAL FEATURES (SIDE-BY-SIDE ON MOBILE, LARGE ON PC)    -->
     <!-- ============================================================ -->
     <section id="experience" class="editorial-section">
       <div class="container">
@@ -1879,12 +3288,12 @@
             <h2 class="section-title">Thoughtful details, one private link.</h2>
           </div>
           <p class="section-aside">
-            Each section of her invitation opens smoothly on mobile and desktop—no app download required.
+            Opens smoothly on iPhone, Android, and desktop—no app download or intrusive permissions required.
           </p>
         </div>
 
         <div class="feature-rows">
-          <!-- 01: Soundtrack -->
+          <!-- 01: Wax-Sealed Cover & Doucement -->
           <article class="feature-row">
             <div class="feature-copy">
               <div class="feature-top-meta">
@@ -1896,12 +3305,12 @@
                     <circle cx="18" cy="16" r="3" />
                   </svg>
                 </span>
-                <span class="feature-num">01 · Soundtrack</span>
+                <span class="feature-num">01 · Envelope &amp; Soundtrack</span>
               </div>
-              <h3 class="feature-heading">Doucement sets the tone before she reads a single line.</h3>
+              <h3 class="feature-heading">A wax-sealed cover that unlocks Doucement on tap.</h3>
               <p class="feature-paragraph">
-                Our signature romantic track, <em>Doucement</em>, plays gently in the background the moment she opens
-                your private link—warming the mood before she even reads your note.
+                Every recipient opens to a private wax-sealed card addressed by name. One tap breaks the seal and begins
+                our signature romantic track, <em>Doucement</em>, seamlessly on both Safari and Chrome.
               </p>
               <ul class="feature-points">
                 <li>
@@ -1909,14 +3318,14 @@
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Signature romantic soundtrack (Doucement) included</span>
+                  <span>Signature soundtrack (Doucement) plays smoothly on mobile</span>
                 </li>
                 <li>
                   <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Clean audio toggle right on the invitation</span>
+                  <span>Custom WhatsApp preview card with their name &amp; dark-gold cover</span>
                 </li>
               </ul>
             </div>
@@ -1928,7 +3337,7 @@
             </div>
           </article>
 
-          <!-- 02: Personal Note -->
+          <!-- 02: Personal Letter -->
           <article class="feature-row reverse">
             <div class="feature-copy">
               <div class="feature-top-meta">
@@ -1941,10 +3350,10 @@
                 </span>
                 <span class="feature-num">02 · Personal Letter</span>
               </div>
-              <h3 class="feature-heading">Your own words, addressed to her by name.</h3>
+              <h3 class="feature-heading">Your own words, addressed personally by name.</h3>
               <p class="feature-paragraph">
-                Instead of getting buried in a WhatsApp thread, your message opens on a dedicated page made just for
-                her. Write something personal in your own words, or use our signature note.
+                Instead of getting lost in a busy chat thread, your note reveals gently on a private page built for two.
+                Write something personal or keep our curated evening note.
               </p>
               <ul class="feature-points">
                 <li>
@@ -1952,14 +3361,14 @@
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Custom WhatsApp link preview with her name</span>
+                  <span>Works seamlessly for her, for him, or anniversary surprises</span>
                 </li>
                 <li>
                   <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Signed with your name or nickname</span>
+                  <span>Signed elegantly with your name or nickname</span>
                 </li>
               </ul>
             </div>
@@ -1971,7 +3380,7 @@
             </div>
           </article>
 
-          <!-- 03: Interactive Choices -->
+          <!-- 03: Regional Vibes & Choices -->
           <article class="feature-row">
             <div class="feature-copy">
               <div class="feature-top-meta">
@@ -1987,10 +3396,10 @@
                 </span>
                 <span class="feature-num">03 · Interactive Choices</span>
               </div>
-              <h3 class="feature-heading">She picks the vibe, you plan with confidence.</h3>
+              <h3 class="feature-heading">Curated for your city across Tanzania.</h3>
               <p class="feature-paragraph">
-                Let her choose the mood, venue style, and timing right inside the invitation. No endless back-and-forth
-                texting—she taps what she actually wants and confirms her answer on the spot.
+                Whether you are in Dar es Salaam, Mwanza, Dodoma, Arusha, Zanzibar, or beyond, the invitation adapts its
+                vibes and venue suggestions to match your region—so they pick what they truly want in one tap.
               </p>
               <ul class="feature-points">
                 <li>
@@ -1998,14 +3407,14 @@
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Curated dinner, lounge, and evening options</span>
+                  <span>Smart local spots for 10+ Tanzanian cities &amp; regions</span>
                 </li>
                 <li>
                   <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Saves her exact selections automatically</span>
+                  <span>Confirms vibe, place, date, and time automatically</span>
                 </li>
               </ul>
             </div>
@@ -2017,24 +3426,24 @@
             </div>
           </article>
 
-          <!-- 04: Live Tracking & QR Gift Card -->
+          <!-- 04: Instant Open Alerts & Boutique QR Card -->
           <article class="feature-row reverse">
             <div class="feature-copy">
               <div class="feature-top-meta">
                 <span class="feature-icon-box">
                   <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   </svg>
                 </span>
-                <span class="feature-num">04 · Live Alerts &amp; QR Card</span>
+                <span class="feature-num">04 · Instant Alerts &amp; Boutique QR</span>
               </div>
-              <h3 class="feature-heading">Instant response tracking and a printable QR card.</h3>
+              <h3 class="feature-heading">Instant open alerts and a luxury QR insert.</h3>
               <p class="feature-paragraph">
-                Follow everything from your private dashboard—know when she opens your link, see what she chose, and
-                receive live location updates. Want to surprise her in person? Print the luxury QR card and tuck it
-                inside a bouquet.
+                Follow everything privately—know when they open the invitation and see every choice they pick, without
+                ever showing scary browser location popups. Surprising them in person? Print our matte-black gold-foil
+                QR card and tuck it inside flowers.
               </p>
               <ul class="feature-points">
                 <li>
@@ -2042,14 +3451,14 @@
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>Private tracking link emailed to you instantly</span>
+                  <span>Private dashboard link emailed to you immediately</span>
                 </li>
                 <li>
                   <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>High-resolution PNG &amp; print-ready QR gift card</span>
+                  <span>Privacy-first: personal notes auto-expire after 30 days</span>
                 </li>
               </ul>
             </div>
@@ -2065,682 +3474,15 @@
     </section>
 
     <!-- ============================================================ -->
-    <!--  MOMENTS LOOKBOOK (ALL FULL HD PHOTOS, ZERO CROPPING)        -->
-    <!-- ============================================================ -->
-    <section class="lookbook-section" aria-label="NOIR Moments Gallery">
-      <div class="container">
-        <div class="lookbook-top">
-          <div>
-            <span class="section-label">The Mood</span>
-            <h2 class="section-title">Moments worth asking for.</h2>
-          </div>
-          <div class="lookbook-arrows">
-            <button type="button" class="slide-arrow" onclick="scrollLookbook(-1)" aria-label="Scroll gallery left">
-              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m15 18-6-6 6-6" />
-              </svg>
-            </button>
-            <button type="button" class="slide-arrow" onclick="scrollLookbook(1)" aria-label="Scroll gallery right">
-              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="lookbook-track" id="lookbookTrack">
-          <figure class="lookbook-item">
-            <img src="/pic/date-night.jpg" alt="Roses over the shoulder holding hands" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Evening Surprise</span>
-              <p class="lookbook-cap-text">Pair a fresh bouquet with your printed QR card for a night she will talk
-                about for months.</p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/window-embrace.jpg" alt="Monochrome couple embrace by sheer window" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Quiet Afternoon</span>
-              <p class="lookbook-cap-text">For unhurried coffee dates and slow conversations away from the noise.</p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/water-heart.jpg" alt="Hands forming a heart by the water" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">By The Water</span>
-              <p class="lookbook-cap-text">Ideal for seaside walks, sunset escapes, and moments that feel effortless.
-              </p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/moon-heart.jpg" alt="Palm trees and moonlight framed by hands forming a heart"
-              loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Under The Night Sky</span>
-              <p class="lookbook-cap-text">Late-evening beach air, moonlight, and a date planned with real intention.
-              </p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/engagement.jpg" alt="Surprise milestone moment" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Milestones &amp; Anniversaries</span>
-              <p class="lookbook-cap-text">When the night matters more than a casual text—turn the ask into a keepsake.
-              </p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/court-date.jpg" alt="Casual couple date outdoors" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Playful Hangouts</span>
-              <p class="lookbook-cap-text">Not every great date is formal—invite her to something relaxed, fun, and
-                genuinely you.</p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/hands-heart.jpg" alt="Two hands making a heart" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Just Because</span>
-              <p class="lookbook-cap-text">You don't need a holiday to remind her she's chosen—send a surprise midweek
-                invite.</p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/holding-hands.jpg" alt="Monochrome pinky promise silhouette" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Small Promises</span>
-              <p class="lookbook-cap-text">Make it official—she confirms the day and time right on her screen.</p>
-            </figcaption>
-          </figure>
-          <figure class="lookbook-item">
-            <img src="/pic/couple-love.jpg" alt="Monochrome hands holding with matching bracelets" loading="lazy" />
-            <figcaption class="lookbook-cap">
-              <span class="lookbook-cap-tag">Private &amp; Personal</span>
-              <p class="lookbook-cap-text">Built strictly for two—her private link, your private dashboard, zero public
-                noise.</p>
-            </figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ -->
-    <!--  HOW IT WORKS (3-COLUMN ARCHITECTURAL STRIP)                 -->
-    <!-- ============================================================ -->
-    <section id="howItWorks" class="process-section">
-      <div class="container">
-        <span class="section-label">Simple Process</span>
-        <h2 class="section-title">Three steps from start to sent.</h2>
-
-        <div class="process-grid">
-          <div class="process-step">
-            <div class="process-step-top">
-              <span class="process-icon">
-                <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="20" height="14" x="2" y="5" rx="2" />
-                  <line x1="2" x2="22" y1="10" y2="10" />
-                </svg>
-              </span>
-              <span class="process-index">STEP 01</span>
-            </div>
-            <h3 class="process-title">Pay TSh 1,000</h3>
-            <p class="process-text">
-              Send TSh 1,000 via Vodacom M-Pesa or NMB Bank and enter your receipt code to unlock the builder.
-            </p>
-          </div>
-
-          <div class="process-step">
-            <div class="process-step-top">
-              <span class="process-icon">
-                <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 20h9" />
-                  <path
-                    d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
-                </svg>
-              </span>
-              <span class="process-index">STEP 02</span>
-            </div>
-            <h3 class="process-title">Add Her Details</h3>
-            <p class="process-text">
-              Type her name, your name, and an optional personal note—paired with our signature soundtrack, Doucement.
-            </p>
-          </div>
-
-          <div class="process-step">
-            <div class="process-step-top">
-              <span class="process-icon">
-                <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m22 2-7 20-4-9-9-4Z" />
-                  <path d="M22 2 11 13" />
-                </svg>
-              </span>
-              <span class="process-index">STEP 03</span>
-            </div>
-            <h3 class="process-title">Send &amp; Track Live</h3>
-            <p class="process-text">
-              Share directly on WhatsApp or print her QR card, then watch her response come in live on your dashboard.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ -->
-    <!--  CREATION STUDIO (#createSection)                            -->
-    <!-- ============================================================ -->
-    <section id="createSection" class="studio-section">
-      <div class="container studio-layout">
-
-        <!-- Left Column: Summary & Concierge -->
-        <aside class="studio-summary">
-          <span class="section-label">Create Your Invitation</span>
-          <h2 class="section-title">One flat price, no subscription.</h2>
-          <div class="studio-price-line">
-            <span class="studio-price">TSh 1,000</span>
-            <span class="studio-price-unit">per invitation</span>
-          </div>
-          <p class="studio-copy">
-            Complete your payment first to verify your request, then personalize her invitation and get your live links
-            immediately.
-          </p>
-
-          <ul class="studio-checklist">
-            <li>
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Personalized invitation link &amp; WhatsApp preview</span>
-            </li>
-            <li>
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Downloadable PNG &amp; printable QR gift card</span>
-            </li>
-            <li>
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Private live response &amp; GPS tracking dashboard</span>
-            </li>
-            <li>
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Instant email copy of all links &amp; QR code</span>
-            </li>
-          </ul>
-
-          <div class="concierge-card">
-            <p>Want our team to handle custom arrangements or set everything up for you personally?</p>
-            <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20would%20like%20you%20to%20personally%20set%20up%20a%20date%20invitation%20for%20me"
-              target="_blank" rel="noopener noreferrer" class="concierge-btn">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-              </svg>
-              <span>Reach NOIR Studio on WhatsApp</span>
-            </a>
-          </div>
-        </aside>
-
-        <!-- Right Column: Interactive Builder Card -->
-        <div class="studio-card">
-
-          <!-- VIEW 1: PAYMENT FIRST -->
-          <div id="stepPaymentView" class="step-view active-step">
-            <div class="stepper">
-              <div class="step-pill active">
-                <span class="step-num">1</span>
-                <span>Payment</span>
-              </div>
-              <div class="step-divider"></div>
-              <div class="step-pill">
-                <span class="step-num">2</span>
-                <span>Details</span>
-              </div>
-              <div class="step-divider"></div>
-              <div class="step-pill">
-                <span class="step-num">3</span>
-                <span>Delivery</span>
-              </div>
-            </div>
-
-            <h3 class="card-heading">Complete Payment</h3>
-            <p class="card-sub">Send TSh 1,000 using M-Pesa or NMB, then enter your receipt code below.</p>
-
-            <div class="error-banner" id="paymentError">
-              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" x2="12" y1="8" y2="12" />
-                <line x1="12" x2="12.01" y1="16" y2="16" />
-              </svg>
-              <span id="paymentErrorText"></span>
-            </div>
-
-            <div class="channel-switch">
-              <button type="button" class="channel-btn active" onclick="switchChannel('mpesa', this)">
-                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
-                  <path d="M12 18h.01" />
-                </svg>
-                <span>Vodacom M-Pesa</span>
-              </button>
-              <button type="button" class="channel-btn" onclick="switchChannel('nmb', this)">
-                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="3" x2="21" y1="22" y2="22" />
-                  <line x1="6" x2="6" y1="18" y2="11" />
-                  <line x1="10" x2="10" y1="18" y2="11" />
-                  <line x1="14" x2="14" y1="18" y2="11" />
-                  <line x1="18" x2="18" y1="18" y2="11" />
-                  <polygon points="12 2 20 7 4 7" />
-                </svg>
-                <span>NMB Bank</span>
-              </button>
-            </div>
-
-            <div class="account-box">
-              <div>
-                <div class="account-label" id="channelLabel">Vodacom M-Pesa Number</div>
-                <div class="account-number" id="channelNumber">0753058298</div>
-                <div class="account-holder" id="channelName">MAGRETH MAPINDA</div>
-              </div>
-              <button type="button" class="copy-btn" id="copyBtn" onclick="copyPaymentNumber()">
-                <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                </svg>
-                <span>Copy</span>
-              </button>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="clientEmail">
-                Your Email <span>Private dashboard link is sent here</span>
-              </label>
-              <div class="input-wrap">
-                <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <input type="email" id="clientEmail" class="field-input has-icon" placeholder="you@gmail.com" required
-                  autocomplete="email" />
-              </div>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="clientPhone">
-                Your Phone <span>Optional</span>
-              </label>
-              <div class="input-wrap">
-                <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <path
-                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-                <input type="tel" id="clientPhone" class="field-input has-icon" placeholder="0753058298"
-                  autocomplete="tel" />
-              </div>
-            </div>
-
-            <div class="field" style="margin-bottom: 22px;">
-              <label class="field-label" for="transactionRef">
-                Receipt / Reference Code <span>From M-Pesa or NMB SMS</span>
-              </label>
-              <div class="input-wrap">
-                <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="4" x2="20" y1="9" y2="9" />
-                  <line x1="4" x2="20" y1="15" y2="15" />
-                  <line x1="10" x2="8" y1="3" y2="21" />
-                  <line x1="16" x2="14" y1="3" y2="21" />
-                </svg>
-                <input type="text" id="transactionRef" class="field-input has-icon" placeholder="e.g. 5K928X7Q" required
-                  autocomplete="off" />
-              </div>
-            </div>
-
-            <button type="button" class="btn-primary btn-full" onclick="verifyPaymentAndProceed()">
-              <span>Continue to Personalize</span>
-              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- VIEW 2: PERSONALIZE -->
-          <div id="stepPersonalizeView" class="step-view">
-            <div class="stepper">
-              <div class="step-pill done">
-                <span class="step-num">
-                  <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </span>
-                <span>Paid</span>
-              </div>
-              <div class="step-divider"></div>
-              <div class="step-pill active">
-                <span class="step-num">2</span>
-                <span>Details</span>
-              </div>
-              <div class="step-divider"></div>
-              <div class="step-pill">
-                <span class="step-num">3</span>
-                <span>Delivery</span>
-              </div>
-            </div>
-
-            <h3 class="card-heading">Personalize Invitation</h3>
-            <p class="card-sub">Add her name, your signature, and an optional note to pair with Doucement.</p>
-
-            <div class="error-banner" id="personalizeError">
-              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" x2="12" y1="8" y2="12" />
-                <line x1="12" x2="12.01" y1="16" y2="16" />
-              </svg>
-              <span id="personalizeErrorText"></span>
-            </div>
-
-            <form id="personalizeForm" onsubmit="handleFinalSubmit(event)">
-              <div class="field">
-                <label class="field-label" for="recipientName">
-                  Her Name <span>Required</span>
-                </label>
-                <div class="input-wrap">
-                  <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                  <input type="text" id="recipientName" class="field-input has-icon"
-                    placeholder="e.g. Anna, Neema, Sarah" required autocomplete="off" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="senderName">
-                  Your Name <span>Shown as the sender</span>
-                </label>
-                <div class="input-wrap">
-                  <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path
-                      d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-                  </svg>
-                  <input type="text" id="senderName" class="field-input has-icon"
-                    placeholder="e.g. David, Eric, or your nickname" autocomplete="off" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="clientRegion">
-                  City / Region <span>Matches local vibes &amp; places</span>
-                </label>
-                <div class="input-wrap">
-                  <svg class="icon input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  <select id="clientRegion" class="field-input has-icon" style="appearance: auto; cursor: pointer;">
-                    <option value="dar_es_salaam" style="background:#140e1c;color:#f6f1ea;">Dar es Salaam</option>
-                    <option value="mwanza" style="background:#140e1c;color:#f6f1ea;">Mwanza (Lake Victoria)</option>
-                    <option value="dodoma" style="background:#140e1c;color:#f6f1ea;">Dodoma</option>
-                    <option value="arusha" style="background:#140e1c;color:#f6f1ea;">Arusha</option>
-                    <option value="zanzibar" style="background:#140e1c;color:#f6f1ea;">Zanzibar</option>
-                    <option value="mbeya" style="background:#140e1c;color:#f6f1ea;">Mbeya</option>
-                    <option value="morogoro" style="background:#140e1c;color:#f6f1ea;">Morogoro</option>
-                    <option value="moshi" style="background:#140e1c;color:#f6f1ea;">Moshi / Kilimanjaro</option>
-                    <option value="tanga" style="background:#140e1c;color:#f6f1ea;">Tanga</option>
-                    <option value="other" style="background:#140e1c;color:#f6f1ea;">Other Region in Tanzania</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="customNote">
-                  Personal Note <span>Optional</span>
-                </label>
-                <textarea id="customNote" class="field-textarea"
-                  placeholder="Leave blank to use our signature invitation note, or write your own words..."></textarea>
-              </div>
-
-              <div class="field" style="margin-bottom: 24px;">
-                <label class="field-label">
-                  Signature Soundtrack <span>Included on every invitation</span>
-                </label>
-                <div class="track-card">
-                  <div class="track-meta">
-                    <span class="track-icon">
-                      <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 18V5l12-2v13" />
-                        <circle cx="6" cy="18" r="3" />
-                        <circle cx="18" cy="16" r="3" />
-                      </svg>
-                    </span>
-                    <div>
-                      <div class="track-title">Doucement</div>
-                      <div class="track-sub">NOIR Signature Romantic Song</div>
-                    </div>
-                  </div>
-                  <button type="button" class="track-play-btn" id="doucementPreviewBtn"
-                    onclick="toggleDoucementPreview()">
-                    <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="6 3 20 12 6 21 6 3" />
-                    </svg>
-                    <span>Preview</span>
-                  </button>
-                </div>
-                <audio id="doucementPreviewAudio" src="/doucement.mp3" preload="none"></audio>
-              </div>
-
-              <button type="submit" class="btn-primary btn-full" id="generateBtn">
-                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-                <span>Generate Invitation</span>
-              </button>
-
-              <button type="button" class="btn-text-back" onclick="switchFormStep('payment')">
-                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 19-7-7 7-7" />
-                  <path d="M19 12H5" />
-                </svg>
-                <span>Back to Payment</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- VIEW 3: SUCCESS & DELIVERY -->
-          <div id="stepSuccessView" class="step-view">
-            <div class="stepper">
-              <div class="step-pill done">
-                <span class="step-num">
-                  <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </span>
-                <span>Paid</span>
-              </div>
-              <div class="step-divider"></div>
-              <div class="step-pill done">
-                <span class="step-num">
-                  <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </span>
-                <span>Details</span>
-              </div>
-              <div class="step-divider"></div>
-              <div class="step-pill active">
-                <span class="step-num">3</span>
-                <span>Ready</span>
-              </div>
-            </div>
-
-            <div class="success-header">
-              <span class="success-badge">
-                <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </span>
-              <div>
-                <h3 class="card-heading" id="successTitle" style="margin-bottom: 2px;">Invitation Ready</h3>
-                <p class="card-sub" id="successSubtitle" style="margin-bottom: 0;">Your links and QR code have also been
-                  emailed to you.</p>
-              </div>
-            </div>
-
-            <!-- 1. Send to Her -->
-            <div class="delivery-block">
-              <div class="delivery-title" id="box1Label">
-                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m22 2-7 20-4-9-9-4Z" />
-                  <path d="M22 2 11 13" />
-                </svg>
-                <span>1. Link to Send to Her</span>
-              </div>
-              <div class="url-code" id="inviteLinkDisplay">https://noirdate.live/?plan=...</div>
-              <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-solid">
-                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-                </svg>
-                <span>Send via WhatsApp</span>
-              </a>
-              <div class="btn-row">
-                <a id="previewBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">
-                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span>Preview Invitation</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- 2. QR Gift Card -->
-            <div class="delivery-block" style="text-align: center;">
-              <div class="delivery-title" style="text-align: left;">
-                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="5" height="5" x="3" y="3" rx="1" />
-                  <rect width="5" height="5" x="16" y="3" rx="1" />
-                  <rect width="5" height="5" x="3" y="16" rx="1" />
-                  <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
-                  <path d="M21 21v.01" />
-                  <path d="M12 7v3a2 2 0 0 1-2 2H7" />
-                </svg>
-                <span>2. Printable QR Gift Card</span>
-              </div>
-              <p class="delivery-desc" style="text-align: left;">
-                Download or print this QR code to attach to flowers, chocolate, or a card. Scanning it opens her
-                invitation directly.
-              </p>
-              <div class="qr-preview-box">
-                <img id="successQrImg" src="" alt="Invitation QR Code" />
-              </div>
-              <div class="btn-row">
-                <a id="downloadQrBtn" href="#" download="noir-date-invitation-qr.png" class="btn-outline">
-                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" x2="12" y1="15" y2="3" />
-                  </svg>
-                  <span>Download PNG</span>
-                </a>
-                <button type="button" onclick="printQrCard()" class="btn-outline">
-                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 6 2 18 2 18 9" />
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                    <rect width="12" height="8" x="6" y="14" />
-                  </svg>
-                  <span>Print Gift Card</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 3. Private Tracking Dashboard -->
-            <div class="delivery-block">
-              <div class="delivery-title">
-                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                <span>3. Private Live Tracking Dashboard</span>
-              </div>
-              <p class="delivery-desc">
-                Keep this link private to view her live opens, chosen date vibe, and GPS updates.
-              </p>
-              <div class="url-code" id="customerLinkDisplay">https://noirdate.live/date?c=...</div>
-              <div class="btn-row">
-                <a id="dashboardBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline">
-                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" x2="21" y1="14" y2="3" />
-                  </svg>
-                  <span>Open Tracking Dashboard</span>
-                </a>
-              </div>
-            </div>
-
-            <button type="button" class="btn-text-back" onclick="resetToNewCreation()">
-              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14" />
-                <path d="M12 5v14" />
-              </svg>
-              <span>Create Another Invitation</span>
-            </button>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ -->
-    <!--  FOOTER                                                      -->
+    <!--  FOOTER WITH LEGAL & SUPPORT MODALS                          -->
     <!-- ============================================================ -->
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© 2026 NOIR Date Studio</span>
+        <span>© 2026 NOIR Date Studio · Tanzania</span>
         <div class="footer-links">
-          <a href="#experience">What's Included</a>
-          <a href="#howItWorks">How It Works</a>
-          <a href="#createSection">Create</a>
+          <button type="button" onclick="openLegalModal('privacy')">Privacy Policy</button>
+          <button type="button" onclick="openLegalModal('terms')">Terms of Use</button>
+          <button type="button" onclick="openLegalModal('support')">Contact &amp; Support</button>
           <a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20have%20a%20question%20about%20my%20date%20invitation"
             target="_blank" rel="noopener noreferrer">Reach NOIR Studio on WhatsApp</a>
         </div>
@@ -2773,140 +3515,258 @@
     </div>
   </div>
 
+  <!-- LEGAL & SUPPORT MODAL -->
+  <div id="legalModal" class="qr-modal" onclick="if(event.target===this) closeLegalModal()">
+    <div class="qr-modal-box legal-modal-box">
+      <button type="button" class="qr-close" onclick="closeLegalModal()" aria-label="Close">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+      <span class="section-label" id="legalModalKicker" style="margin-bottom: 4px;">NOIR Date Studio</span>
+      <h3 class="card-heading" id="legalModalTitle" style="font-size: 26px; margin-bottom: 12px;">Privacy Policy</h3>
+      <div class="legal-body" id="legalModalBody"></div>
+      <button type="button" onclick="closeLegalModal()" class="btn-outline" style="width: 100%;">
+        <span>Close</span>
+      </button>
+    </div>
+  </div>
+
   <script>
     // ============================================================
-    //  HERO COMPACT SLIDESHOW
+    //  THEMES & AMBIENT SLIDESHOW
     // ============================================================
-    const SHOWCASE_ITEMS = [
-      {
-        src: '/pic/city-lights.jpg',
-        caption: 'City lights, Doucement playing, and a night for two'
+    const VISUAL_THEMES = {
+      candlelit: {
+        name: 'Candlelit Evening',
+        img: '/pic/date-night.jpg',
+        pos: 'center 38%'
       },
-      {
-        src: '/pic/date-night.jpg',
-        caption: 'Roses, music, and a proper invitation'
+      rooftop: {
+        name: 'City Lights Rooftop',
+        img: '/pic/city-lights.jpg',
+        pos: 'center 62%'
       },
-      {
-        src: '/pic/warm-embrace.jpg',
-        caption: 'Real chemistry starts with how you ask'
+      water: {
+        name: 'Sunset by the Water',
+        img: '/pic/water-heart.jpg',
+        pos: 'center 52%'
       },
-      {
-        src: '/pic/engagement.jpg',
-        caption: 'The look when she realizes it was made for her'
+      cozy: {
+        name: 'Cozy Night In',
+        img: '/pic/cozy-phone.jpg',
+        pos: 'center 42%'
       },
-      {
-        src: '/pic/window-embrace.jpg',
-        caption: 'Quiet moments, kept between the two of you'
-      },
-      {
-        src: '/pic/ring.jpg',
-        caption: 'Pair your link with a printed QR card'
+      milestone: {
+        name: 'Anniversary Milestone',
+        img: '/pic/ring.jpg',
+        pos: 'center 42%'
       }
+    };
+
+    const AMBIENT_PHOTOS = [
+      '/pic/city-lights.jpg',
+      '/pic/date-night.jpg',
+      '/pic/warm-embrace.jpg',
+      '/pic/water-heart.jpg',
+      '/pic/window-embrace.jpg',
+      '/pic/ring.jpg'
     ];
 
-    function scrollLookbook(dir) {
-      const track = document.getElementById('lookbookTrack');
-      if (track) {
-        track.scrollBy({ left: dir * 280, behavior: 'smooth' });
-      }
-    }
+    const HERO_NOTIFICATIONS = [
+      { kicker: 'Instant Open Alert', msg: 'Neema opened your private invitation' },
+      { kicker: 'Live Response Alert', msg: 'She tapped: Yes, I would love to!' },
+      { kicker: 'Live Response Alert', msg: 'She chose: Rooftop Dinner · Friday 7:30 PM' }
+    ];
 
-    let showcaseIdx = 0;
-    let showcaseTimer = null;
+    let ambientIdx = 0;
+    let toastIdx = 0;
     let activeBgLayer = 'A';
 
-    function renderShowcase(idx) {
-      if (idx < 0) idx = SHOWCASE_ITEMS.length - 1;
-      if (idx >= SHOWCASE_ITEMS.length) idx = 0;
-      showcaseIdx = idx;
-
-      const item = SHOWCASE_ITEMS[idx];
-      const img = document.getElementById('showcaseImg');
-      const caption = document.getElementById('showcaseCaption');
-      const counter = document.getElementById('showcaseCounter');
+    function cycleAmbientBackground() {
+      ambientIdx = (ambientIdx + 1) % AMBIENT_PHOTOS.length;
+      const nextSrc = AMBIENT_PHOTOS[ambientIdx];
       const bgA = document.getElementById('bgPhotoA');
       const bgB = document.getElementById('bgPhotoB');
-
-      if (caption) caption.textContent = item.caption;
-      if (counter) counter.textContent = `0${idx + 1} / 0${SHOWCASE_ITEMS.length}`;
-
       if (bgA && bgB) {
         const nextLayer = activeBgLayer === 'A' ? bgB : bgA;
         const prevLayer = activeBgLayer === 'A' ? bgA : bgB;
-        nextLayer.style.backgroundImage = `url('${item.src}')`;
+        nextLayer.style.backgroundImage = `url('${nextSrc}')`;
         nextLayer.classList.add('active');
         prevLayer.classList.remove('active');
         activeBgLayer = activeBgLayer === 'A' ? 'B' : 'A';
       }
-
-      if (img) {
-        img.style.opacity = '0.35';
+      const heroPhoneImg = document.getElementById('heroPhoneImg');
+      if (heroPhoneImg) {
+        heroPhoneImg.style.opacity = '0.4';
         setTimeout(() => {
-          img.src = item.src;
-          img.style.opacity = '1';
-        }, 140);
+          heroPhoneImg.src = nextSrc;
+          heroPhoneImg.style.opacity = '1';
+        }, 180);
       }
     }
 
-    function nextShowcase() {
-      renderShowcase(showcaseIdx + 1);
-      startShowcaseTimer();
+    function cycleHeroToast() {
+      const toast = document.getElementById('heroPhoneToast');
+      const kicker = document.getElementById('heroToastKicker');
+      const msg = document.getElementById('heroToastMsg');
+      if (!toast || !kicker || !msg) return;
+      toast.classList.add('fading');
+      setTimeout(() => {
+        toastIdx = (toastIdx + 1) % HERO_NOTIFICATIONS.length;
+        kicker.textContent = HERO_NOTIFICATIONS[toastIdx].kicker;
+        msg.textContent = HERO_NOTIFICATIONS[toastIdx].msg;
+        toast.classList.remove('fading');
+      }, 280);
     }
 
-    function prevShowcase() {
-      renderShowcase(showcaseIdx - 1);
-      startShowcaseTimer();
-    }
-
-    function startShowcaseTimer() {
-      if (showcaseTimer) clearInterval(showcaseTimer);
-      showcaseTimer = setInterval(() => {
-        renderShowcase(showcaseIdx + 1);
-      }, 6000);
-    }
-
-    startShowcaseTimer();
+    setInterval(cycleAmbientBackground, 6500);
+    setInterval(cycleHeroToast, 4200);
 
     // ============================================================
-    //  CREATION STUDIO STATE & FLOW
+    //  STATE & PRONOUN TOGGLE (FOR HER / FOR HIM)
     // ============================================================
     let chosenPaymentMethod = 'mpesa';
     const chosenMusicTheme = 'doucement';
+    let chosenVisualTheme = 'candlelit';
+    let pronounMode = 'her';
+    let lastCreatedPlan = null;
+
+    function setPronounMode(mode) {
+      pronounMode = mode === 'him' ? 'him' : 'her';
+      document.getElementById('toggleForHer').classList.toggle('active', pronounMode === 'her');
+      document.getElementById('toggleForHim').classList.toggle('active', pronounMode === 'him');
+
+      const isHim = pronounMode === 'him';
+      document.getElementById('recipientNameLabel').innerHTML = isHim
+        ? 'His Name <span>Required</span>'
+        : 'Her Name <span>Required</span>';
+      document.getElementById('recipientName').placeholder = isHim
+        ? 'e.g. Daniel, Kelvin, Brian'
+        : 'e.g. Neema, Anna, Sarah';
+      document.getElementById('senderName').placeholder = isHim
+        ? 'e.g. Grace, Neema'
+        : 'e.g. David, Eric';
+      document.getElementById('step1SubCopy').textContent = isHim
+        ? 'Enter his name and watch your live luxury invitation update instantly.'
+        : 'Enter her name and watch your live luxury invitation update instantly.';
+      document.getElementById('box3Desc').textContent = isHim
+        ? 'Keep this link private to see the exact moment he opens your invitation, says yes, and picks the vibe and venue.'
+        : 'Keep this link private to see the exact moment she opens your invitation, says yes, and picks the vibe and venue.';
+
+      updateLivePreview();
+    }
+
+    function selectVisualTheme(themeKey, shouldScroll) {
+      if (!VISUAL_THEMES[themeKey]) return;
+      chosenVisualTheme = themeKey;
+
+      document.querySelectorAll('#themesGrid .theme-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.theme === themeKey);
+      });
+      document.querySelectorAll('#builderThemePills .theme-pill-btn').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.theme === themeKey);
+      });
+
+      updateLivePreview();
+
+      if (shouldScroll) {
+        document.getElementById('createSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function updateLivePreview() {
+      const recInput = document.getElementById('recipientName').value.trim();
+      const senderInput = document.getElementById('senderName').value.trim();
+      const noteInput = document.getElementById('customNote').value.trim();
+      const regionSelect = document.getElementById('clientRegion');
+      const regionLabel = regionSelect ? regionSelect.options[regionSelect.selectedIndex].text : 'Dar es Salaam';
+      const theme = VISUAL_THEMES[chosenVisualTheme] || VISUAL_THEMES.candlelit;
+
+      const defaultName = pronounMode === 'him' ? 'Daniel' : 'Neema';
+      const displayName = recInput || defaultName;
+      const displayNote = noteInput
+        ? `“${noteInput}”`
+        : '“I’ve been thinking how lovely it would be to spend a little time together. So here’s a small invitation, made just for you.”';
+
+      document.getElementById('livePreviewName').textContent = displayName;
+      document.getElementById('livePreviewNote').textContent = displayNote;
+      document.getElementById('livePreviewSig').textContent = senderInput ? `— ${senderInput}` : '— From You';
+      document.getElementById('livePreviewRegion').textContent = regionLabel;
+      document.getElementById('livePreviewThemeLabel').textContent = theme.name;
+
+      const imgEl = document.getElementById('livePreviewImg');
+      if (imgEl && imgEl.getAttribute('src') !== theme.img) {
+        imgEl.style.opacity = '0.45';
+        setTimeout(() => {
+          imgEl.src = theme.img;
+          imgEl.style.objectPosition = theme.pos;
+          imgEl.style.opacity = '1';
+        }, 120);
+      }
+    }
+
+    // ============================================================
+    //  DOUCEMENT AUDIO PREVIEW (SYNCED ACROSS HERO & STUDIO)
+    // ============================================================
+    const PLAY_SVG = '<svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+    const PAUSE_SVG = '<svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
+    function syncAudioButtons(isPlaying) {
+      const studioBtn = document.getElementById('doucementPreviewBtn');
+      const liveBtn = document.getElementById('liveCardPlayBtn');
+      const heroBtn = document.getElementById('heroPlayBtn');
+      const heroSub = document.getElementById('heroAudioSub');
+      const waveform = document.getElementById('heroWaveform');
+
+      if (studioBtn) {
+        studioBtn.classList.toggle('playing', isPlaying);
+        studioBtn.innerHTML = isPlaying ? `${PAUSE_SVG}<span>Pause</span>` : `${PLAY_SVG}<span>Preview</span>`;
+      }
+      if (liveBtn) {
+        liveBtn.classList.toggle('playing', isPlaying);
+        liveBtn.innerHTML = isPlaying ? `${PAUSE_SVG}<span>Playing</span>` : `${PLAY_SVG}<span>Doucement</span>`;
+      }
+      if (heroBtn) {
+        heroBtn.innerHTML = isPlaying ? PAUSE_SVG : PLAY_SVG;
+      }
+      if (heroSub) {
+        heroSub.textContent = isPlaying ? 'Now playing · Doucement' : 'Tap to hear soundtrack';
+      }
+      if (waveform) {
+        waveform.classList.toggle('playing', isPlaying);
+      }
+    }
 
     function stopDoucementPreview() {
       const audio = document.getElementById('doucementPreviewAudio');
-      const btn = document.getElementById('doucementPreviewBtn');
       if (audio && !audio.paused) {
         audio.pause();
         audio.currentTime = 0;
       }
-      if (btn) {
-        btn.classList.remove('playing');
-        btn.innerHTML = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Preview</span>';
-      }
+      syncAudioButtons(false);
     }
 
     function toggleDoucementPreview() {
       const audio = document.getElementById('doucementPreviewAudio');
-      const btn = document.getElementById('doucementPreviewBtn');
-      if (!audio || !btn) return;
+      if (!audio) return;
       if (audio.paused) {
-        audio.play().then(() => {
-          btn.classList.add('playing');
-          btn.innerHTML = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Pause</span>';
-        }).catch(() => { });
+        audio.play().then(() => syncAudioButtons(true)).catch(() => { });
       } else {
         audio.pause();
-        btn.classList.remove('playing');
-        btn.innerHTML = '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Preview</span>';
+        syncAudioButtons(false);
       }
     }
 
+    // ============================================================
+    //  STEP FLOW: BUILD FIRST -> UNLOCK & PAY -> INSTANT DELIVERY
+    // ============================================================
     function switchFormStep(step) {
-      stopDoucementPreview();
       const views = {
-        payment: document.getElementById('stepPaymentView'),
         personalize: document.getElementById('stepPersonalizeView'),
+        payment: document.getElementById('stepPaymentView'),
         success: document.getElementById('stepSuccessView')
       };
 
@@ -2920,6 +3780,46 @@
       }
     }
 
+    function showError(bannerId, textId, msg) {
+      const banner = document.getElementById(bannerId);
+      const textEl = document.getElementById(textId);
+      if (textEl) textEl.textContent = msg;
+      if (banner) banner.classList.add('visible');
+    }
+
+    function hideError(bannerId) {
+      const banner = document.getElementById(bannerId);
+      if (banner) banner.classList.remove('visible');
+    }
+
+    function proceedToUnlock(e) {
+      e.preventDefault();
+      hideError('personalizeError');
+      const recipientName = document.getElementById('recipientName').value.trim();
+      if (!recipientName || recipientName.length < 2) {
+        showError(
+          'personalizeError',
+          'personalizeErrorText',
+          pronounMode === 'him' ? 'Please enter his name (at least 2 letters).' : 'Please enter her name (at least 2 letters).'
+        );
+        document.getElementById('recipientName').focus();
+        return;
+      }
+
+      const regionSelect = document.getElementById('clientRegion');
+      const regionText = regionSelect ? regionSelect.options[regionSelect.selectedIndex].text : 'Dar es Salaam';
+      const theme = VISUAL_THEMES[chosenVisualTheme] || VISUAL_THEMES.candlelit;
+
+      document.getElementById('recapRecipient').textContent = recipientName;
+      document.getElementById('recapCity').textContent = regionText;
+      document.getElementById('recapTheme').textContent = theme.name;
+
+      const helpMsg = encodeURIComponent(`Hello NOIR Studio, I need help verifying my TSh 1,000 invitation payment for ${recipientName}.`);
+      document.getElementById('waVerifyHelpLink').href = `https://wa.me/255753058298?text=${helpMsg}`;
+
+      switchFormStep('payment');
+    }
+
     function switchChannel(channel, btn) {
       chosenPaymentMethod = channel;
       document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('active'));
@@ -2928,15 +3828,21 @@
       const label = document.getElementById('channelLabel');
       const number = document.getElementById('channelNumber');
       const name = document.getElementById('channelName');
+      const trust = document.getElementById('merchantTrustText');
+      const refInput = document.getElementById('transactionRef');
 
       if (channel === 'mpesa') {
-        label.textContent = 'Vodacom M-Pesa Number';
+        label.textContent = 'Vodacom M-Pesa Number · TSh 1,000';
         number.textContent = '0753058298';
         name.textContent = 'MAGRETH MAPINDA';
+        trust.textContent = 'Official NOIR Studio Merchant Account (Magreth Mapinda). Fast verification by NOIR Studio.';
+        refInput.placeholder = 'e.g. BGH82K91PL';
       } else if (channel === 'nmb') {
-        label.textContent = 'NMB Bank Account';
+        label.textContent = 'NMB Bank Account · TSh 1,000';
         number.textContent = '31010108809';
         name.textContent = 'IVAN MARINYA';
+        trust.textContent = 'Official NOIR Studio Bank Account (Ivan Marinya). Fast verification by NOIR Studio.';
+        refInput.placeholder = 'e.g. NMB948201K';
       }
     }
 
@@ -2960,55 +3866,30 @@
       });
     }
 
-    function showError(bannerId, textId, msg) {
-      const banner = document.getElementById(bannerId);
-      const textEl = document.getElementById(textId);
-      if (textEl) textEl.textContent = msg;
-      if (banner) banner.classList.add('visible');
-    }
-
-    function hideError(bannerId) {
-      const banner = document.getElementById(bannerId);
-      if (banner) banner.classList.remove('visible');
-    }
-
-    function verifyPaymentAndProceed() {
-      const email = document.getElementById('clientEmail').value.trim();
-      const ref = document.getElementById('transactionRef').value.trim();
-      hideError('paymentError');
-
-      if (!email || !email.includes('@')) {
-        showError('paymentError', 'paymentErrorText', 'Please enter a valid email address so we can send your private tracking link.');
-        return;
-      }
-      if (!ref || ref.length < 5) {
-        showError('paymentError', 'paymentErrorText', 'Please enter a valid M-Pesa or NMB receipt code (at least 5 characters).');
-        return;
-      }
-
-      switchFormStep('personalize');
-    }
-
     async function handleFinalSubmit(e) {
       e.preventDefault();
-      hideError('personalizeError');
-      const generateBtn = document.getElementById('generateBtn');
+      hideError('paymentError');
 
+      const generateBtn = document.getElementById('generateBtn');
       const email = document.getElementById('clientEmail').value.trim();
       const phone = document.getElementById('clientPhone').value.trim();
-      const transactionRef = document.getElementById('transactionRef').value.trim();
+      const transactionRef = document.getElementById('transactionRef').value.trim().toUpperCase();
       const recipientName = document.getElementById('recipientName').value.trim();
       const senderName = document.getElementById('senderName').value.trim();
       const region = document.getElementById('clientRegion') ? document.getElementById('clientRegion').value : 'dar_es_salaam';
       const customNote = document.getElementById('customNote').value.trim();
 
-      if (!recipientName) {
-        showError('personalizeError', 'personalizeErrorText', 'Please enter her name.');
+      if (!email || !email.includes('@')) {
+        showError('paymentError', 'paymentErrorText', 'Please enter a valid email address so we can send your private open alerts and links.');
+        return;
+      }
+      if (!transactionRef || transactionRef.length < 5) {
+        showError('paymentError', 'paymentErrorText', 'Please enter a valid M-Pesa or NMB transaction ID (at least 5 characters, e.g., BGH82K91PL).');
         return;
       }
 
       generateBtn.disabled = true;
-      generateBtn.innerHTML = '<span>Creating Invitation...</span>';
+      generateBtn.innerHTML = '<span>Unlocking Invitation...</span>';
 
       try {
         const response = await fetch('/api/public/create-plan', {
@@ -3018,6 +3899,7 @@
             recipientName,
             senderName,
             region,
+            visualTheme: chosenVisualTheme,
             email,
             phone,
             customNote,
@@ -3029,16 +3911,29 @@
 
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.error || 'Could not generate invitation. Please try again.');
+          throw new Error(data.error || 'Could not unlock invitation. Please verify your receipt code and try again.');
         }
+
+        stopDoucementPreview();
+        lastCreatedPlan = {
+          inviteLink: data.inviteLink,
+          customerLink: data.customerLink,
+          recipientName: data.recipientName || recipientName,
+          senderName: senderName || ''
+        };
 
         switchFormStep('success');
 
-        document.getElementById('successTitle').textContent = `Ready for ${data.recipientName}`;
-        document.getElementById('successSubtitle').textContent = `Receipt ${transactionRef.toUpperCase()} recorded. Links were also emailed to ${email}.`;
+        const isPendingReview = data.paymentStatus === 'pending';
+        document.getElementById('successTitle').textContent = isPendingReview
+          ? `Payment Submitted for ${lastCreatedPlan.recipientName}`
+          : `Ready for ${lastCreatedPlan.recipientName}`;
+        document.getElementById('successSubtitle').textContent = isPendingReview
+          ? `Receipt ${transactionRef} is being verified. Your invitation link activates once approved, and a confirmation will be emailed to ${email}.`
+          : `Receipt ${transactionRef} verified. A copy was also emailed to ${email}.`;
         document.getElementById('box1Label').innerHTML = `
           <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <span>1. Link to Send to ${data.recipientName}</span>
+          <span>1. Link to Send to ${lastCreatedPlan.recipientName}</span>
         `;
         document.getElementById('inviteLinkDisplay').textContent = data.inviteLink;
         document.getElementById('customerLinkDisplay').textContent = data.customerLink;
@@ -3047,27 +3942,159 @@
         document.getElementById('previewBtn').href = data.inviteLink;
         document.getElementById('dashboardBtn').href = data.customerLink;
 
-        const qrSvgUrl = `/api/qr?text=${encodeURIComponent(data.inviteLink)}&format=svg`;
-        const qrPngUrl = `/api/qr?text=${encodeURIComponent(data.inviteLink)}&format=png`;
-        document.getElementById('successQrImg').src = qrSvgUrl;
-        document.getElementById('downloadQrBtn').href = qrPngUrl;
-        document.getElementById('downloadQrBtn').setAttribute('download', `noir-invitation-${(data.recipientName || 'date').replace(/\s+/g, '_')}.png`);
+        document.getElementById('boutiqueCardFor').textContent = `For ${lastCreatedPlan.recipientName}`;
+        document.getElementById('boutiqueCardFrom').textContent = lastCreatedPlan.senderName
+          ? `Prepared by ${lastCreatedPlan.senderName}`
+          : 'Private Invitation · NOIR';
+
+        const qrGoldUrl = `/api/qr?text=${encodeURIComponent(data.inviteLink)}&format=png&dark=%23eecf8f&light=%230b0712`;
+        document.getElementById('successQrImg').src = qrGoldUrl;
 
       } catch (err) {
-        showError('personalizeError', 'personalizeErrorText', err.message);
+        showError('paymentError', 'paymentErrorText', err.message);
         generateBtn.disabled = false;
-        generateBtn.innerHTML = '<span>Generate Invitation</span>';
+        generateBtn.innerHTML = '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Verify &amp; Unlock Invitation</span>';
       }
+    }
+
+    function copyInviteLink() {
+      const link = document.getElementById('inviteLinkDisplay').textContent.trim();
+      const btn = document.getElementById('copyInviteLinkBtn');
+      if (!link) return;
+      navigator.clipboard.writeText(link).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<span>Copied!</span>';
+        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+      }).catch(() => {
+        prompt('Copy invitation link:', link);
+      });
+    }
+
+    // ============================================================
+    //  LUXURY BOUTIQUE QR GIFT CARD (1080x1440 CANVAS PNG & PRINT)
+    // ============================================================
+    function downloadBoutiqueCardPng() {
+      if (!lastCreatedPlan || !lastCreatedPlan.inviteLink) return;
+      const btn = document.getElementById('downloadQrBtn');
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = '<span>Rendering Card...</span>';
+      btn.disabled = true;
+
+      const qrUrl = `/api/qr?text=${encodeURIComponent(lastCreatedPlan.inviteLink)}&format=png&dark=%23eecf8f&light=%230b0712`;
+      const qrImg = new Image();
+      qrImg.crossOrigin = 'anonymous';
+      qrImg.onload = function () {
+        const w = 1080;
+        const h = 1440;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        // Matte obsidian background gradient
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#130c1d');
+        grad.addColorStop(0.55, '#0b0712');
+        grad.addColorStop(1, '#07040c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle radial champagne sheen at top
+        const sheen = ctx.createRadialGradient(w / 2, 220, 40, w / 2, 220, 520);
+        sheen.addColorStop(0, 'rgba(212, 175, 55, 0.14)');
+        sheen.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, w, h);
+
+        // Double gold-foil boutique border
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(48, 48, w - 96, h - 96);
+
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(68, 68, w - 136, h - 136);
+
+        // Brand header
+        ctx.fillStyle = '#d4af37';
+        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('N O I R   D A T E   S T U D I O', w / 2, 176);
+
+        // Thin gold rule
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - 90, 212);
+        ctx.lineTo(w / 2 + 90, 212);
+        ctx.stroke();
+
+        // Recipient title
+        ctx.fillStyle = '#f6f1ea';
+        ctx.font = 'italic 500 76px Georgia, serif';
+        ctx.fillText(`For ${lastCreatedPlan.recipientName}`, w / 2, 326);
+
+        ctx.fillStyle = '#b8afc5';
+        ctx.font = '400 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('A private evening awaits', w / 2, 384);
+
+        // Gold-framed QR container
+        const qrSize = 510;
+        const qrX = (w - qrSize) / 2;
+        const qrY = 456;
+
+        ctx.fillStyle = '#0b0712';
+        ctx.fillRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+        // Boutique caption
+        ctx.fillStyle = '#eecf8f';
+        ctx.font = 'italic 500 34px Georgia, serif';
+        ctx.fillText('Scan me — someone planned something', w / 2, 1082);
+        ctx.fillText('special for you', w / 2, 1130);
+
+        // Instructions
+        ctx.fillStyle = '#9e94ad';
+        ctx.font = '400 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Point your phone camera at the code above to break the seal', w / 2, 1212);
+
+        // Sender signature
+        ctx.fillStyle = '#d4af37';
+        ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+        const fromText = lastCreatedPlan.senderName
+          ? `PREPARED BY ${lastCreatedPlan.senderName.toUpperCase()}`
+          : 'PRIVATE INVITATION · NOIRDATE.LIVE';
+        ctx.fillText(fromText, w / 2, 1316);
+
+        const link = document.createElement('a');
+        const safeFile = (lastCreatedPlan.recipientName || 'date').replace(/[^a-z0-9_-]/gi, '_');
+        link.download = `NOIR-Boutique-Card-${safeFile}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      };
+      qrImg.onerror = function () {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        window.open(qrUrl, '_blank');
+      };
+      qrImg.src = qrUrl;
     }
 
     function printQrCard() {
       const qrSrc = document.getElementById('successQrImg').src;
-      const recipientName = document.getElementById('recipientName').value.trim() || 'You';
-      const senderName = document.getElementById('senderName').value.trim() || 'NOIR Date Studio';
+      const recipientName = (lastCreatedPlan && lastCreatedPlan.recipientName) || document.getElementById('recipientName').value.trim() || 'You';
+      const senderName = (lastCreatedPlan && lastCreatedPlan.senderName) || document.getElementById('senderName').value.trim() || 'NOIR Date Studio';
 
       const printWin = window.open('', '_blank');
       if (!printWin) {
-        alert('Please allow popups to print your QR gift card.');
+        alert('Please allow popups to print your boutique QR gift card.');
         return;
       }
 
@@ -3075,61 +4102,78 @@
         <!DOCTYPE html>
         <html>
         <head>
-          <title>NOIR Invitation Card · ${recipientName}</title>
+          <title>NOIR Boutique Invitation Card · ${recipientName}</title>
           <style>
-            @page { size: auto; margin: 15mm; }
+            @page { size: auto; margin: 14mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
             body {
               font-family: Georgia, serif;
-              background: #fff;
-              color: #16121b;
+              background: #0b0712;
+              color: #f6f1ea;
               display: flex;
               align-items: center;
               justify-content: center;
-              min-height: 90vh;
+              min-height: 92vh;
               margin: 0;
             }
             .card {
-              border: 1.5px solid #c9933b;
+              background: linear-gradient(160deg, #130c1d 0%, #09060e 100%);
+              border: 2px solid #d4af37;
+              box-shadow: inset 0 0 0 8px #0b0712, inset 0 0 0 9.5px rgba(212, 175, 55, 0.42);
               border-radius: 14px;
-              padding: 36px 30px;
-              max-width: 340px;
+              padding: 44px 36px;
+              max-width: 380px;
+              width: 100%;
               text-align: center;
             }
             .logo {
+              font-family: sans-serif;
               font-size: 11px;
               font-weight: 700;
-              letter-spacing: 3px;
-              color: #b88635;
+              letter-spacing: 3.5px;
+              color: #d4af37;
               text-transform: uppercase;
-              margin-bottom: 10px;
+              margin-bottom: 14px;
             }
             .title {
-              font-size: 24px;
+              font-size: 30px;
+              font-style: italic;
               font-weight: normal;
+              color: #f6f1ea;
               margin-bottom: 6px;
             }
             .subtitle {
-              font-size: 13px;
-              color: #666;
+              font-family: sans-serif;
+              font-size: 12.5px;
+              color: #b8afc5;
+              margin-bottom: 24px;
+            }
+            .qr-wrap {
+              display: inline-block;
+              padding: 12px;
+              background: #0b0712;
+              border: 1.5px solid #d4af37;
+              border-radius: 10px;
               margin-bottom: 22px;
-              font-style: italic;
             }
             .qr-img {
-              width: 185px;
-              height: 185px;
-              margin: 0 auto 18px;
+              width: 196px;
+              height: 196px;
               display: block;
             }
             .instructions {
-              font-size: 12px;
-              color: #555;
+              font-size: 14px;
+              font-style: italic;
+              color: #eecf8f;
               line-height: 1.55;
+              margin-bottom: 18px;
             }
             .footer {
-              margin-top: 22px;
-              font-size: 11px;
-              color: #888;
-              letter-spacing: 1px;
+              font-family: sans-serif;
+              font-size: 10.5px;
+              color: #9e94ad;
+              letter-spacing: 1.8px;
+              text-transform: uppercase;
             }
           </style>
         </head>
@@ -3137,12 +4181,14 @@
           <div class="card">
             <div class="logo">NOIR DATE STUDIO</div>
             <div class="title">For ${recipientName}</div>
-            <div class="subtitle">A private invitation awaits</div>
-            <img class="qr-img" src="${qrSrc}" alt="Scan to open" />
-            <div class="instructions">
-              Point your phone camera at this code to open your invitation.
+            <div class="subtitle">A private evening awaits</div>
+            <div class="qr-wrap">
+              <img class="qr-img" src="${qrSrc}" alt="Scan to open" />
             </div>
-            <div class="footer">From ${senderName}</div>
+            <div class="instructions">
+              Scan me — someone planned something special for you.
+            </div>
+            <div class="footer">Prepared by ${senderName}</div>
           </div>
           <script>
             window.onload = function() { window.print(); };
@@ -3155,15 +4201,18 @@
 
     function resetToNewCreation() {
       document.getElementById('personalizeForm').reset();
-      document.getElementById('clientEmail').value = '';
-      document.getElementById('clientPhone').value = '';
-      document.getElementById('transactionRef').value = '';
+      document.getElementById('unlockForm').reset();
+      lastCreatedPlan = null;
       const generateBtn = document.getElementById('generateBtn');
       generateBtn.disabled = false;
-      generateBtn.innerHTML = '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Generate Invitation</span>';
-      switchFormStep('payment');
+      generateBtn.innerHTML = '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Verify &amp; Unlock Invitation</span>';
+      updateLivePreview();
+      switchFormStep('personalize');
     }
 
+    // ============================================================
+    //  STUDIO QR & LEGAL MODALS
+    // ============================================================
     function openStudioQrModal() {
       document.getElementById('studioQrImg').src = `/api/qr?text=${encodeURIComponent(window.location.origin)}&format=svg`;
       document.getElementById('studioQrModal').classList.add('show');
@@ -3172,6 +4221,63 @@
     function closeStudioQrModal() {
       document.getElementById('studioQrModal').classList.remove('show');
     }
+
+    const LEGAL_CONTENT = {
+      privacy: {
+        kicker: 'Privacy & Data Protection',
+        title: 'Privacy Policy',
+        html: `
+          <p>NOIR Date Studio is designed strictly for two people. We treat every private invitation, note, and response with complete discretion.</p>
+          <h4>What We Store</h4>
+          <p>We store only the details you provide to render your invitation (recipient name, sender name, city, visual theme, personal note, and your email address for delivering your links and open alerts).</p>
+          <h4>Zero Invasive Permissions</h4>
+          <p>Your recipient is never prompted for browser GPS coordinates, camera access, or microphone access. Our Instant Open Alerts record only when the invitation is opened and which date vibe, venue, and time they choose to confirm.</p>
+          <h4>30-Day Automatic Deletion</h4>
+          <p>Access logs, personal notes, and response tracking records are kept strictly private and automatically deleted after 30 days. You may also request immediate deletion at any time via WhatsApp support.</p>
+        `
+      },
+      terms: {
+        kicker: 'Studio Terms',
+        title: 'Terms of Use',
+        html: `
+          <p>By creating an invitation on NOIR Date Studio, you agree to use the service respectfully for genuine personal invitations.</p>
+          <h4>Flat Pricing &amp; Delivery</h4>
+          <p>Personalizing and previewing your invitation is completely free. Unlocking your shareable private link, live response dashboard, and downloadable boutique QR card costs a flat one-time fee of TSh 1,000 paid via Vodacom M-Pesa or NMB Bank.</p>
+          <h4>Single-Invitation Fairness</h4>
+          <p>Each TSh 1,000 receipt code unlocks one unique private invitation link intended for one recipient. Duplicate or reused transaction IDs are rejected automatically.</p>
+          <h4>Support &amp; Verification</h4>
+          <p>If your SMS receipt code does not verify immediately, reach NOIR Studio on WhatsApp with your screenshot and our team will resolve it promptly.</p>
+        `
+      },
+      support: {
+        kicker: 'Concierge & Assistance',
+        title: 'Contact & Support',
+        html: `
+          <p>Need help verifying a payment, customizing a special anniversary invitation, or requesting early data deletion?</p>
+          <h4>Official WhatsApp Concierge</h4>
+          <p>Message NOIR Studio directly on WhatsApp at <strong>+255 753 058 298</strong> for fast personal assistance.</p>
+          <h4>Official Payment Accounts</h4>
+          <p><strong>Vodacom M-Pesa:</strong> 0753058298 (MAGRETH MAPINDA)<br />
+          <strong>NMB Bank:</strong> 31010108809 (IVAN MARINYA)</p>
+          <p><a href="https://wa.me/255753058298?text=Hello%20NOIR%20Studio%2C%20I%20need%20assistance%20with%20my%20date%20invitation" target="_blank" rel="noopener noreferrer" style="color:#eecf8f;font-weight:600;text-decoration:underline;">Open WhatsApp Chat with NOIR Studio &rarr;</a></p>
+        `
+      }
+    };
+
+    function openLegalModal(type) {
+      const content = LEGAL_CONTENT[type] || LEGAL_CONTENT.privacy;
+      document.getElementById('legalModalKicker').textContent = content.kicker;
+      document.getElementById('legalModalTitle').textContent = content.title;
+      document.getElementById('legalModalBody').innerHTML = content.html;
+      document.getElementById('legalModal').classList.add('show');
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legalModal').classList.remove('show');
+    }
+
+    // Initialize live preview on load
+    updateLivePreview();
   </script>
 </body>
 
