@@ -7,6 +7,9 @@
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="theme-color" content="#0b0710">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b0712">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Noir Love Dashboard - Secret Back Office</title>
 
     <!-- Font Awesome for Icons -->
@@ -3051,6 +3054,15 @@
                         </div>
                         <div class="stat-icon" style="color: #00ffaa;"><i class="fas fa-check-circle"></i></div>
                     </div>
+
+                    <div class="card stat-card" style="border-color: rgba(212,175,55,0.45); background: rgba(212,175,55,0.06);">
+                        <div>
+                            <div class="stat-title" style="color:#eecf8f;"><i class="fas fa-coins"></i> Verified Revenue</div>
+                            <div class="stat-value" id="totalRevenueTzs" style="color:#eecf8f; font-size:24px;">TSh 0</div>
+                            <div id="pendingRevenueNote" style="font-size:11px; color:#fbbf24; margin-top:4px;">Pending: TSh 0</div>
+                        </div>
+                        <div class="stat-icon" style="color: #d4af37;"><i class="fas fa-wallet"></i></div>
+                    </div>
                 </div>
 
                 <!-- PENDING PAYMENTS ALERT CARD (SHOWN ON MAIN DASHBOARD) -->
@@ -3096,6 +3108,21 @@
                             </button>
                         </div>
                     </h2>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+                        <input id="adminPlanSearch" type="search" placeholder="Search recipient, email, or receipt code..."
+                            oninput="applyAdminPlansFilter()"
+                            style="flex:1; min-width:210px; padding:9px 13px; border-radius:9px; background:rgba(10,6,15,0.8); border:1px solid rgba(238,207,143,0.28); color:#f6f1ea; font-size:13px; outline:none;" />
+                        <select id="adminPlanFilter" onchange="applyAdminPlansFilter()"
+                            style="padding:9px 12px; border-radius:9px; background:#140e1c; border:1px solid rgba(238,207,143,0.28); color:#eecf8f; font-size:12.5px; font-weight:600; cursor:pointer;">
+                            <option value="all">All Invitations</option>
+                            <option value="pending">Unverified Payments</option>
+                            <option value="active">Active Only</option>
+                            <option value="paused">Paused Only</option>
+                            <option value="signature">Signature (TSh 3,000)</option>
+                            <option value="yes">Said YES</option>
+                        </select>
+                        <span id="adminFilterCount" style="font-size:12px; color:#a09cb0;"></span>
+                    </div>
                     <div class="table-responsive">
                         <table>
                             <thead>
@@ -3970,12 +3997,39 @@
             }
         }
 
+        let lastLoadedAdminData = { plans: [] };
+
+        function applyAdminPlansFilter() {
+            renderData(lastLoadedAdminData);
+        }
+
         function renderData(data) {
-            const plans = data.plans || [];
+            lastLoadedAdminData = data || { plans: [] };
+            const plans = lastLoadedAdminData.plans || [];
             document.getElementById('totalViewed').textContent = plans.filter(p => p.page_viewed).length;
             document.getElementById('totalYes').textContent = plans.filter(p => p.yes_clicked).length;
             document.getElementById('totalCustomers').textContent = [...new Set(plans.map(p => p.user_email))].length;
             document.getElementById('totalConfirmed').textContent = plans.filter(p => p.date_confirmed).length;
+
+            // Compute Verified & Pending TSh Revenue
+            let verifiedRev = 0;
+            let pendingRev = 0;
+            let pendingCount = 0;
+            plans.forEach(p => {
+                const fee = p.tier === 'signature' ? 3000 : 1000;
+                if (p.payment_status === 'approved') {
+                    verifiedRev += fee;
+                } else if (p.payment_status === 'pending') {
+                    pendingRev += fee;
+                    pendingCount += 1;
+                }
+            });
+            const revEl = document.getElementById('totalRevenueTzs');
+            const pendRevEl = document.getElementById('pendingRevenueNote');
+            if (revEl) revEl.textContent = `TSh ${verifiedRev.toLocaleString()}`;
+            if (pendRevEl) pendRevEl.textContent = pendingCount > 0
+                ? `Pending (${pendingCount}): TSh ${pendingRev.toLocaleString()}`
+                : 'No pending orders';
 
             const tbody = document.getElementById('plansBody');
             const pendingCard = document.getElementById('dashboardPendingPaymentsCard');
@@ -4025,12 +4079,34 @@
                 }
             }
 
-            if (plans.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(140,133,157,0.6);">No plans yet</td></tr>';
+            const searchTerm = (document.getElementById('adminPlanSearch')?.value || '').trim().toLowerCase();
+            const filterMode = document.getElementById('adminPlanFilter')?.value || 'all';
+            const filteredPlans = plans.filter(p => {
+                if (filterMode === 'pending' && p.payment_status !== 'pending') return false;
+                if (filterMode === 'active' && p.invite_disabled) return false;
+                if (filterMode === 'paused' && !p.invite_disabled) return false;
+                if (filterMode === 'signature' && p.tier !== 'signature') return false;
+                if (filterMode === 'yes' && !p.yes_clicked) return false;
+                if (searchTerm) {
+                    const hay = `${p.recipient || ''} ${p.user_email || ''} ${p.transaction_reference || ''} ${p.sender_name || ''}`.toLowerCase();
+                    if (!hay.includes(searchTerm)) return false;
+                }
+                return true;
+            });
+
+            const countEl = document.getElementById('adminFilterCount');
+            if (countEl) {
+                countEl.textContent = filteredPlans.length === plans.length
+                    ? `${plans.length} total`
+                    : `Showing ${filteredPlans.length} of ${plans.length}`;
+            }
+
+            if (filteredPlans.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(140,133,157,0.6);">No matching invitations found</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = plans.slice(0, 50).map(plan => {
+            tbody.innerHTML = filteredPlans.slice(0, 100).map(plan => {
                 let statusBadge = '';
                 if (plan.invite_disabled) {
                     const pausedLabel = plan.payment_status === 'pending'

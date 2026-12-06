@@ -24,6 +24,9 @@
   <meta name="twitter:description" content="Someone special has planned a lovely moment for you... Tap to open ♥">
   <meta name="twitter:image" content="https://noirdate.live/background1.jpg">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b0712">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>NOIR · A little date invitation</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3570,7 +3573,8 @@
             <!-- ===== CONFIRMATION ACTIONS ===== -->
             <div class="confirm-actions" id="confirmActions">
               <button class="confirm-action whatsapp" id="whatsappBtn" type="button">💬 Share on WhatsApp</button>
-              <button class="confirm-action calendar" id="calendarBtn" type="button">📅 Add to Calendar</button>
+              <button class="confirm-action calendar" id="googleCalendarBtn" type="button">🗓️ Google Calendar</button>
+              <button class="confirm-action calendar" id="calendarBtn" type="button">📅 Apple / .ics Calendar</button>
               <button class="confirm-action bolt" id="boltBtn" type="button">⚡ Ride with Bolt</button>
               <button class="confirm-action ride" id="rideBtn" type="button">🚗 Ride with Uber</button>
               <button class="confirm-action back" id="goBackBtn" type="button">
@@ -4320,6 +4324,22 @@
       }
       const enterLbl = document.getElementById('enterBtnLabel');
       if (enterLbl) enterLbl.textContent = isSw ? 'Gusa Kufungua' : 'Tap to Open';
+      const greetingEl = document.querySelector('#nameEntry .greeting');
+      if (greetingEl) greetingEl.textContent = isSw ? 'Habari, mpenzi' : 'Hello, lovely stranger';
+      const subGreetingEl = document.querySelector('#nameEntry .sub-greeting');
+      if (subGreetingEl) subGreetingEl.textContent = isSw ? 'Niandike jina gani kwenye mwaliko huu?' : 'What name should I put on this little note?';
+      const nameBtnEl = document.getElementById('nameSubmitBtn');
+      if (nameBtnEl) nameBtnEl.innerHTML = isSw ? 'Endelea <span aria-hidden="true">♥</span>' : 'Continue <span aria-hidden="true">♥</span>';
+      const truthPromptEl = document.querySelector('#truthSection > p');
+      if (truthPromptEl) truthPromptEl.textContent = isSw ? 'kama moyo wako unakubali, utasema ndiyo?' : 'if it feels right, would you say yes?';
+      const yesBtnEl = document.getElementById('yesBtn');
+      if (yesBtnEl) yesBtnEl.textContent = isSw ? 'ndiyo' : 'yes';
+      const noBtnEl = document.getElementById('noBtn');
+      if (noBtnEl) noBtnEl.textContent = isSw ? 'hapana' : 'no';
+      const confirmH2 = document.querySelector('#confirmView h2');
+      if (confirmH2) confirmH2.textContent = isSw ? 'Ni date rasmi!' : "It's a date.";
+      const confirmP = document.querySelector('#confirmView > p');
+      if (confirmP) confirmP.textContent = isSw ? 'Ndiyo moja ndogo inaweza kuwa kumbukumbu nzuri sana.' : 'A little yes can become a beautiful memory.';
       const viralCopy = document.getElementById('viralCtaCopy');
       if (viralCopy) {
         viralCopy.textContent = isSw
@@ -5764,6 +5784,25 @@
       const text = `It's a date! 💛\n\n📅 When: ${getSelectedDate()} at ${getSelectedTime()}\n✨ Vibe: ${chosenVibeLabel || chosenVibe}\n📍 Place: ${chosenPlace}\n\nCan't wait! ✨`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       trackStep('whatsapp_share_clicked', { vibe: chosenVibeLabel || chosenVibe, place: chosenPlace });
+    });
+
+    // 2a. 1-Tap Google Calendar Link
+    document.getElementById('googleCalendarBtn')?.addEventListener('click', () => {
+      const year = document.getElementById('yearSelect').value;
+      const month = Number(document.getElementById('monthSelect').value) + 1;
+      const day = Number(document.getElementById('daySelect').value);
+      const hour = Number(document.getElementById('hourSelect').value);
+      const minute = Number(document.getElementById('minuteSelect').value);
+      const pad = n => String(n).padStart(2, '0');
+      const startDate = new Date(year, month - 1, day, hour, minute);
+      const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+      const fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+      const title = encodeURIComponent(`NOIR Date Night — ${chosenVibeLabel || chosenVibe || 'Evening Out'}`);
+      const loc = encodeURIComponent(chosenPlace || '');
+      const details = encodeURIComponent(`Private date invitation prepared via NOIR Date Studio${planSenderName ? ' by ' + planSenderName : ''}.`);
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(startDate)}/${fmt(endDate)}&location=${loc}&details=${details}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      trackStep('calendar_downloaded', { provider: 'google', date: getSelectedDate(), time: getSelectedTime() });
     });
 
     // 2. Calendar (.ics Download)

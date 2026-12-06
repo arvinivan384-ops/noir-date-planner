@@ -14,6 +14,10 @@
     content="Ask her out properly. Build and preview your private invitation with Doucement playing, then unlock your shareable link and boutique QR card for TSh 1,000." />
   <meta property="og:image" content="https://noirdate.live/pic/city-lights.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0b0712" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>NOIR Date Studio · Private Date Invitations</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3042,7 +3046,7 @@
                       placeholder="e.g. BGH82K91PL" required autocomplete="off"
                       style="text-transform: uppercase; letter-spacing: 0.05em;" />
                   </div>
-                  <p class="field-helper">
+                  <p class="field-helper" id="receiptHelperText">
                     Copy the alphanumeric transaction ID at the start of your M-Pesa or NMB confirmation SMS (e.g., <code>BGH82K91PL</code>), not the amount or time.
                   </p>
                 </div>
@@ -3830,8 +3834,24 @@
         ? 'Fungua Mwaliko Wako'
         : 'Unlock Your Invitation';
       document.getElementById('step2SubCopy').textContent = isSw
-        ? `Tuma TSh ${amt} kupitia M-Pesa au NMB kisha weka namba ya risiti kutoka kwenye SMS yako.`
+        ? `Tuma TSh ${amt} kupitia M-Pesa (*150*00#) au NMB Mkononi (*150*66#) kisha weka namba ya risiti kutoka kwenye SMS yako.`
         : `Send TSh ${amt} via M-Pesa or NMB Bank and enter your receipt ID for verification.`;
+      const helperEl = document.getElementById('receiptHelperText');
+      if (helperEl) {
+        helperEl.innerHTML = isSw
+          ? 'Nakili namba ya muamala yenye herufi na tarakimu mwanzoni mwa SMS ya M-Pesa au NMB (mfano: <code>BGH82K91PL</code>), siyo kiasi wala muda.'
+          : 'Copy the alphanumeric transaction ID at the start of your M-Pesa or NMB confirmation SMS (e.g., <code>BGH82K91PL</code>), not the amount or time.';
+      }
+      const trustEl = document.getElementById('merchantTrustText');
+      if (trustEl) {
+        trustEl.textContent = isSw
+          ? (chosenPaymentMethod === 'nmb'
+              ? 'Akaunti Rasmi ya Benki ya NOIR Studio (Ivan Marinya). Uthibitisho wa haraka.'
+              : 'Akaunti Rasmi ya NOIR Studio (Magreth Mapinda). Piga *150*00# kutuma, uthibitisho wa haraka.')
+          : (chosenPaymentMethod === 'nmb'
+              ? 'Official NOIR Studio Bank Account (Ivan Marinya). Fast verification by NOIR Studio.'
+              : 'Official NOIR Studio Merchant Account (Magreth Mapinda). Fast verification by NOIR Studio.');
+      }
       updateChannelAmountLabel();
     }
 
@@ -3846,8 +3866,24 @@
         ? `Pata Link na Kadi ya QR · TSh ${amt}`
         : `Get Shareable Link & QR Code · TSh ${amt}`;
       document.getElementById('step2SubCopy').textContent = isSw
-        ? `Tuma TSh ${amt} kupitia M-Pesa au NMB kisha weka namba ya risiti kutoka kwenye SMS yako.`
+        ? `Tuma TSh ${amt} kupitia M-Pesa (*150*00#) au NMB Mkononi (*150*66#) kisha weka namba ya risiti kutoka kwenye SMS yako.`
         : `Send TSh ${amt} via M-Pesa or NMB Bank and enter your receipt ID for verification.`;
+      const helperEl = document.getElementById('receiptHelperText');
+      if (helperEl) {
+        helperEl.innerHTML = isSw
+          ? 'Nakili namba ya muamala yenye herufi na tarakimu mwanzoni mwa SMS ya M-Pesa au NMB (mfano: <code>BGH82K91PL</code>), siyo kiasi wala muda.'
+          : 'Copy the alphanumeric transaction ID at the start of your M-Pesa or NMB confirmation SMS (e.g., <code>BGH82K91PL</code>), not the amount or time.';
+      }
+      const trustEl = document.getElementById('merchantTrustText');
+      if (trustEl) {
+        trustEl.textContent = isSw
+          ? (chosenPaymentMethod === 'nmb'
+              ? 'Akaunti Rasmi ya Benki ya NOIR Studio (Ivan Marinya). Uthibitisho wa haraka.'
+              : 'Akaunti Rasmi ya NOIR Studio (Magreth Mapinda). Piga *150*00# kutuma, uthibitisho wa haraka.')
+          : (chosenPaymentMethod === 'nmb'
+              ? 'Official NOIR Studio Bank Account (Ivan Marinya). Fast verification by NOIR Studio.'
+              : 'Official NOIR Studio Merchant Account (Magreth Mapinda). Fast verification by NOIR Studio.');
+      }
       updateChannelAmountLabel();
       updateLivePreview();
     }
@@ -4659,8 +4695,11 @@
       document.getElementById('legalModal').classList.remove('show');
     }
 
-    // Initialize live preview on load
+    // Initialize live preview on load & register lightweight PWA service worker
     updateLivePreview();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => { });
+    }
   </script>
 </body>
 

@@ -1113,16 +1113,25 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         const safeCustomerLink = escapeHtml(customerLink);
         const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`Hey ${recipientName}, I have a little question for you... ✨💛\n\n${inviteLink}`)}`;
 
-        // Send confirmation email to creator
+        // Send confirmation email to creator (English or Kiswahili)
+        const isSw = lang === 'sw';
         const emailResult = await sendEmail(
             email,
-            `Your NOIR payment (TSh ${tierAmount.toLocaleString()}) is under review for ${recipientName}`,
-            `Hello,\n\nWe received your TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()}) payment reference (${transactionRef}) for ${recipientName}. It is under quick verification. We will email your invitation and private dashboard links as soon as the transfer is verified.\n\nNOIR Date Studio`,
+            isSw
+                ? `Malipo yako ya NOIR (TSh ${tierAmount.toLocaleString()}) yanahakikiwa kwa ${recipientName}`
+                : `Your NOIR payment (TSh ${tierAmount.toLocaleString()}) is under review for ${recipientName}`,
+            isSw
+                ? `Habari,\n\nTumepokea namba yako ya muamala (${transactionRef}) ya TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()}) kwa mwaliko wa ${recipientName}. Tunahakiki malipo yako sasa na tutakutumia link ya mwaliko pamoja na dashboard yako ya siri mara tu tukithibitisha.\n\nNOIR Date Studio`
+                : `Hello,\n\nWe received your TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()}) payment reference (${transactionRef}) for ${recipientName}. It is under quick verification. We will email your invitation and private dashboard links as soon as the transfer is verified.\n\nNOIR Date Studio`,
             `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#140e1c;border:1px solid rgba(212,175,55,0.35);border-radius:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f6f1ea;">
                 <span style="display:inline-block;letter-spacing:4px;font-size:11px;font-weight:700;color:#d4af37;text-transform:uppercase;">NOIR DATE STUDIO</span>
-                <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:16px 0 8px;color:#ffffff;">Payment under review</h1>
-                <p style="font-size:15px;line-height:1.6;color:#cfcadb;">We received your <strong style="color:#eecf8f;">TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()})</strong> payment reference (<code style="color:#eecf8f;">${escapeHtml(transactionRef)}</code>) for <strong style="color:#eecf8f;">${safeRecipientName}</strong>.</p>
-                <p style="font-size:13px;line-height:1.6;color:#b5acc2;">We will email the invitation and private dashboard links immediately after verifying the transfer.</p>
+                <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:16px 0 8px;color:#ffffff;">${isSw ? 'Malipo yanahakikiwa' : 'Payment under review'}</h1>
+                <p style="font-size:15px;line-height:1.6;color:#cfcadb;">${isSw
+                    ? `Tumepokea kumbukumbu ya malipo ya <strong style="color:#eecf8f;">TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()})</strong> (<code style="color:#eecf8f;">${escapeHtml(transactionRef)}</code>) kwa ajili ya <strong style="color:#eecf8f;">${safeRecipientName}</strong>.`
+                    : `We received your <strong style="color:#eecf8f;">TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()})</strong> payment reference (<code style="color:#eecf8f;">${escapeHtml(transactionRef)}</code>) for <strong style="color:#eecf8f;">${safeRecipientName}</strong>.`}</p>
+                <p style="font-size:13px;line-height:1.6;color:#b5acc2;">${isSw
+                    ? 'Tutakutumia link ya mwaliko na dashboard yako ya siri kwenye barua pepe hii mara tu malipo yakithibitishwa.'
+                    : 'We will email the invitation and private dashboard links immediately after verifying the transfer.'}</p>
             </div>`
         );
 
@@ -2117,7 +2126,7 @@ app.post('/api/admin/reuse-payments/:paymentId/approve', requireAdmin, async (re
         await client.query('BEGIN');
         transactionStarted = true;
         const result = await client.query(`
-            SELECT rp.plan_key, rp.content_type, dp.invite_key, dp.invite_disabled, dp.recipient_name, u.email
+            SELECT rp.plan_key, rp.content_type, dp.invite_key, dp.invite_disabled, dp.recipient_name, dp.lang, u.email
             FROM reuse_payment_requests rp
             JOIN date_plans dp ON dp.plan_key = rp.plan_key
             JOIN users u ON u.id = dp.user_id
@@ -2143,11 +2152,16 @@ app.post('/api/admin/reuse-payments/:paymentId/approve', requireAdmin, async (re
 
             const inviteLink = `${baseUrl}/?plan=${payment.invite_key}`;
             const customerLink = `${baseUrl}/customer?plan=${payment.plan_key}`;
+            const isSwApproved = payment.lang === 'sw';
             const emailResult = payment.email
                 ? await sendEmail(
                     payment.email,
-                    `Your NOIR invitation for ${payment.recipient_name || 'your date'} is ready`,
-                    `Hello,\n\nYour payment was approved. Your private date invitation is ready.\n\nSend this invitation link to ${payment.recipient_name || 'your date'}:\n${inviteLink}\n\nYour private response dashboard:\n${customerLink}\n\nNOIR Date Studio`
+                    isSwApproved
+                        ? `Mwaliko wako wa NOIR kwa ${payment.recipient_name || 'mpenzi wako'} uko tayari!`
+                        : `Your NOIR invitation for ${payment.recipient_name || 'your date'} is ready`,
+                    isSwApproved
+                        ? `Habari,\n\nMalipo yako yamethibitishwa! Mwaliko wako wa siri uko tayari kutumwa.\n\nTuma link hii kwa ${payment.recipient_name || 'mpenzi wako'}:\n${inviteLink}\n\nDashboard yako ya siri kufuatilia majibu:\n${customerLink}\n\nNOIR Date Studio`
+                        : `Hello,\n\nYour payment was approved. Your private date invitation is ready.\n\nSend this invitation link to ${payment.recipient_name || 'your date'}:\n${inviteLink}\n\nYour private response dashboard:\n${customerLink}\n\nNOIR Date Studio`
                 )
                 : { sent: false, error: 'Customer email address not found.' };
             res.json({ success: true, inviteKey: payment.invite_key, inviteLink, customerLink, emailAccepted: emailResult.sent });
