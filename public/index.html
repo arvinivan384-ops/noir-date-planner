@@ -3275,16 +3275,20 @@
             d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
         </svg>
       </div>
+      <div style="display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,55,0.35);margin-bottom:16px;">
+        <button type="button" id="invLangEn" onclick="applyInviteLanguage('en')" style="padding:4px 10px;border:none;border-radius:999px;background:rgba(212,175,55,0.22);color:#eecf8f;font-size:11px;font-weight:700;cursor:pointer;">EN</button>
+        <button type="button" id="invLangSw" onclick="applyInviteLanguage('sw')" style="padding:4px 10px;border:none;border-radius:999px;background:transparent;color:#b5acc2;font-size:11px;font-weight:700;cursor:pointer;">SW</button>
+      </div>
       <div class="badge" style="letter-spacing:0.18em;text-transform:uppercase;">NOIR Date Studio</div>
-      <h1 class="headline" style="font-size:clamp(34px,7.5vw,52px);line-height:1.15;margin-bottom:16px;">
+      <h1 class="headline" id="coverHeadline" style="font-size:clamp(34px,7.5vw,52px);line-height:1.15;margin-bottom:16px;">
         A private invitation<br />for <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">you</span></em>
       </h1>
-      <p class="sub-headline" style="max-width:340px;margin:0 auto 24px;opacity:0.9;">
+      <p class="sub-headline" id="coverSubHeadline" style="max-width:340px;margin:0 auto 24px;opacity:0.9;">
         Someone special planned an evening for you. Turn your sound on — <em>Doucement</em> begins as you open.
       </p>
       <button class="enter-btn" id="enterBtn"
         style="display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(212,175,55,0.65);">
-        <span>Tap to Open</span>
+        <span id="enterBtnLabel">Tap to Open</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12h14" />
@@ -3579,6 +3583,20 @@
               id="romanticClosingText">
               ✦ Every love story is beautiful, but ours is my favorite ✦
             </div>
+
+            <!-- ===== POST-YES VIRAL ACQUISITION CARD ===== -->
+            <div style="margin-top: 18px; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(20,14,28,0.85)); border: 1px solid rgba(212,175,55,0.38); text-align: center;">
+              <div style="font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #d4af37; font-weight: 700; margin-bottom: 5px;">
+                NOIR DATE STUDIO
+              </div>
+              <p id="viralCtaCopy" style="font-size: 13px; color: #e6deed; margin: 0 0 11px; line-height: 1.5;">
+                Loved this surprise? Plan an unforgettable private invitation for someone special — from TSh 1,000.
+              </p>
+              <a href="/" target="_blank" rel="noopener noreferrer"
+                style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; border-radius: 9px; background: linear-gradient(135deg, #f2d79c, #d4af37); color: #140d19; font-size: 12.5px; font-weight: 700; text-decoration: none;">
+                <span id="viralCtaBtn">Create Your Own Invitation &rarr;</span>
+              </a>
+            </div>
           </div>
 
           <div class="trademark-footer">
@@ -3854,16 +3872,38 @@
       }
     }
 
-    // ===== Start music =====
+    // ===== Start music (Streaming HTML5 Audio first for instant mobile playback) =====
     async function startMusic() {
       if (musicPlaying) return;
 
       try {
-        // Try AudioContext first (more reliable for sleep detection)
+        if (!screenAwake) {
+          console.log('⏸️ Screen is asleep - waiting to play');
+          return;
+        }
+
+        if (!audioPlayer) {
+          audioPlayer = new Audio(AUDIO_URL);
+          audioPlayer.loop = true;
+          audioPlayer.preload = 'metadata';
+          audioPlayer.volume = MUSIC_VOLUME;
+        }
+
+        await audioPlayer.play();
+        musicPlaying = true;
+        soundBtn.textContent = '🎵 Marioo · Doucement';
+        soundBtn.setAttribute('aria-pressed', 'true');
+        soundBtn.classList.add('playing');
+        console.log('🎵 Streaming Doucement immediately at 35% volume');
+        return;
+      } catch (streamErr) {
+        console.warn('Streaming Audio fallback to AudioContext:', streamErr);
+      }
+
+      try {
         const audioBuffer = await loadAudioWithContext();
 
         if (audioBuffer) {
-          // Use Web Audio API
           const ctx = createAudioContext();
           if (ctx.state === 'suspended') await ctx.resume();
 
@@ -3878,38 +3918,13 @@
 
           musicSource.start(0);
 
-          // Store source for stopping
           audioPlayer = null;
           musicPlaying = true;
           soundBtn.textContent = '🎵 Marioo · Doucement';
           soundBtn.setAttribute('aria-pressed', 'true');
           soundBtn.classList.add('playing');
-
-          console.log('🎵 Music playing via Web Audio (reliable sleep detection)');
           return;
         }
-
-        // Fallback to HTML5 Audio
-        if (!audioPlayer) {
-          audioPlayer = new Audio(AUDIO_URL);
-          audioPlayer.loop = true;
-          audioPlayer.preload = 'auto';
-          audioPlayer.volume = MUSIC_VOLUME;
-        }
-
-        // Only play if screen is awake
-        if (!screenAwake) {
-          console.log('⏸️ Screen is asleep - waiting to play');
-          return;
-        }
-
-        await audioPlayer.play();
-        musicPlaying = true;
-        soundBtn.textContent = '🎵 Marioo · Doucement';
-        soundBtn.setAttribute('aria-pressed', 'true');
-        soundBtn.classList.add('playing');
-
-        console.log('Invitation music is playing at 35% volume');
       } catch (error) {
         console.warn('Could not play music:', error);
         soundBtn.textContent = '♪ play music';
@@ -4243,7 +4258,15 @@
               coverFooter.textContent = `Prepared with care by ${planSenderName}`;
             }
           }
-          if (meta.visual_theme) {
+          if (meta.has_custom_photo) {
+            const imgEl = document.getElementById('momentPhotoImg');
+            const capEl = document.getElementById('momentPhotoCaption');
+            if (imgEl) {
+              imgEl.src = `/api/public/plan-photo/${encodeURIComponent(planParamNote)}`;
+              imgEl.style.objectPosition = 'center center';
+              if (capEl) capEl.textContent = meta.sender_name ? `A special moment chosen for you by ${meta.sender_name}.` : 'A special moment chosen just for you.';
+            }
+          } else if (meta.visual_theme) {
             const themePhotoMap = {
               candlelit: { img: '/pic/date-night.jpg', pos: 'center 38%', caption: 'Roses, candlelight, and an evening made for two.' },
               rooftop: { img: '/pic/city-lights.jpg', pos: 'center 72%', caption: 'Golden city lights under the night sky, just the two of us.' },
@@ -4260,11 +4283,51 @@
               if (capEl) capEl.textContent = chosen.caption;
             }
           }
+          if (meta.lang === 'sw') {
+            applyInviteLanguage('sw');
+          }
           if (meta.region && typeof applyRegion === 'function') {
             applyRegion(meta.region);
           }
         })
         .catch(() => { });
+    }
+
+    let currentInviteLang = 'en';
+    function applyInviteLanguage(lang) {
+      currentInviteLang = lang === 'sw' ? 'sw' : 'en';
+      const isSw = currentInviteLang === 'sw';
+      const enBtn = document.getElementById('invLangEn');
+      const swBtn = document.getElementById('invLangSw');
+      if (enBtn && swBtn) {
+        enBtn.style.background = isSw ? 'transparent' : 'rgba(212,175,55,0.22)';
+        enBtn.style.color = isSw ? '#b5acc2' : '#eecf8f';
+        swBtn.style.background = isSw ? 'rgba(212,175,55,0.22)' : 'transparent';
+        swBtn.style.color = isSw ? '#eecf8f' : '#b5acc2';
+      }
+      const coverName = document.getElementById('coverRecipientName')?.textContent || 'you';
+      const headline = document.getElementById('coverHeadline');
+      if (headline) {
+        headline.innerHTML = isSw
+          ? `Mwaliko wa siri<br />kwa <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">${coverName}</span></em>`
+          : `A private invitation<br />for <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">${coverName}</span></em>`;
+      }
+      const sub = document.getElementById('coverSubHeadline');
+      if (sub) {
+        sub.innerHTML = isSw
+          ? 'Mtu maalum amekuandalia jioni nzuri. Washa sauti — wimbo wa <em>Doucement</em> utaanza ukifungua.'
+          : 'Someone special planned an evening for you. Turn your sound on — <em>Doucement</em> begins as you open.';
+      }
+      const enterLbl = document.getElementById('enterBtnLabel');
+      if (enterLbl) enterLbl.textContent = isSw ? 'Gusa Kufungua' : 'Tap to Open';
+      const viralCopy = document.getElementById('viralCtaCopy');
+      if (viralCopy) {
+        viralCopy.textContent = isSw
+          ? 'Umependa mwaliko huu? Mwandalie mtu wako maalum mwaliko wake wa siri — kuanzia TSh 1,000.'
+          : 'Loved this surprise? Plan an unforgettable private invitation for someone special — from TSh 1,000.';
+      }
+      const viralBtn = document.getElementById('viralCtaBtn');
+      if (viralBtn) viralBtn.innerHTML = isSw ? 'Tengeneza Mwaliko Wako &rarr;' : 'Create Your Own Invitation &rarr;';
     }
     let noteLineIndex = 0;
 

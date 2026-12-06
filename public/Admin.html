@@ -3990,14 +3990,20 @@
                     pendingBody.innerHTML = pendingPlans.map(plan => {
                         const refText = escapeHtml(plan.transaction_reference || '—');
                         const methodText = escapeHtml((plan.payment_method || 'mpesa').toUpperCase());
+                        const isSig = plan.tier === 'signature';
+                        const feeBadge = isSig
+                            ? '<span style="background:rgba(212,175,55,0.22);border:1px solid #d4af37;color:#eecf8f;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-left:4px;">SIGNATURE · TSh 3,000</span>'
+                            : '<span style="background:rgba(255,255,255,0.06);color:#b5acc2;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;margin-left:4px;">TSh 1,000</span>';
                         return `
                             <tr>
                                 <td style="font-size:12px;color:#cfcadb;">${escapeHtml(plan.user_email || 'Unknown')}</td>
                                 <td style="font-weight:600;">${escapeHtml(plan.recipient || 'Your Date')}</td>
                                 <td>
-                                    <span style="color:#fbbf24;font-weight:700;font-size:11px;">${methodText}</span>
-                                    <code style="background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:5px;color:#eecf8f;font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:4px;">${refText}</code>
-                                    <button class="action-btn" type="button" style="padding:2px 6px;font-size:10px;margin-left:3px;" onclick="navigator.clipboard.writeText('${refText}');showToast('Receipt code copied!','success')" title="Copy Receipt">Copy</button>
+                                    <span style="color:#fbbf24;font-weight:700;font-size:11px;">${methodText}</span>${feeBadge}
+                                    <div style="margin-top:4px;">
+                                        <code style="background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:5px;color:#eecf8f;font-family:'JetBrains Mono',monospace;font-size:12px;">${refText}</code>
+                                        <button class="action-btn" type="button" style="padding:2px 6px;font-size:10px;margin-left:3px;" onclick="navigator.clipboard.writeText('${refText}');showToast('Receipt code copied!','success')" title="Copy Receipt">Copy</button>
+                                    </div>
                                 </td>
                                 <td><span class="status-badge status-pending"><i class="fas fa-lock"></i> Locked · Unverified</span></td>
                                 <td style="text-align:center;white-space:nowrap;">
@@ -4055,8 +4061,9 @@
                         : plan.payment_status === 'rejected'
                             ? '<span style="color:#f87171;font-weight:700;"> · REJECTED</span>'
                             : '';
+                const tierLabel = plan.tier === 'signature' ? ' · TSh 3,000 ★' : ' · TSh 1,000';
                 const paymentPill = plan.transaction_reference
-                    ? `<div style="margin-top:3px;font-size:10px;color:#eecf8f;font-family:monospace;">${escapeHtml((plan.payment_method || 'mpesa').toUpperCase())} · ${escapeHtml(plan.transaction_reference)}${payStatusTag}</div>`
+                    ? `<div style="margin-top:3px;font-size:10px;color:#eecf8f;font-family:monospace;">${escapeHtml((plan.payment_method || 'mpesa').toUpperCase())} · ${escapeHtml(plan.transaction_reference)}${tierLabel}${payStatusTag}</div>`
                     : `<div style="margin-top:3px;font-size:10px;color:rgba(160,156,176,0.5);">Admin Concierge</div>`;
                 const pauseBtn = plan.invite_disabled
                     ? `<button class="action-btn success" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:5px 10px;font-size:11px;font-weight:700;" title="Activate / Unpause Invitation">
@@ -4215,9 +4222,9 @@
                             <button class="action-btn" type="button" style="padding:2px 5px;font-size:10px;cursor:pointer;" onclick="navigator.clipboard.writeText('${refCode}');showToast('Reference copied!','success')">📋</button>
                         </div>
                     ` : '<span style="color:#888;font-size:11px;">—</span>';
-                    const isPublicOrder = payment.content_type === 'public_order_1000';
+                    const isPublicOrder = payment.content_type === 'public_order_1000' || payment.content_type === 'public_order_3000';
                     const proofDisplay = isPublicOrder
-                        ? '<span style="color:#b5acc2;font-size:11px;">Reference only</span>'
+                        ? `<span style="color:#eecf8f;font-size:11px;font-weight:600;">${payment.content_type === 'public_order_3000' ? 'Signature (TSh 3,000)' : 'Standard (TSh 1,000)'}</span>`
                         : `<a href="/api/admin/reuse-payments/${Number(payment.id)}/screenshot" target="_blank" rel="noopener" style="color:#00f0ff;text-decoration:underline;">View proof</a>`;
 
                     return `

@@ -15,6 +15,7 @@ const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
 const REMEMBERED_ADMIN_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const MIN_ADMIN_PASSWORD_LENGTH = process.env.NODE_ENV === 'production' ? 12 : 8;
 
+app.use('/api/public/create-plan', express.json({ limit: '900kb' }));
 app.use(express.json({ limit: '32kb' }));
 app.set('trust proxy', 1);
 
@@ -164,6 +165,8 @@ function getClientIpHash(planKey, linkType, req) {
 
 async function purgeExpiredLinkAccesses() {
     await pool.query("DELETE FROM link_accesses WHERE created_at < datetime('now', '-30 days')");
+    await pool.query("DELETE FROM tracking_log WHERE created_at < datetime('now', '-30 days')");
+    await pool.query("DELETE FROM date_plans WHERE created_at < datetime('now', '-30 days')");
 }
 
 async function recordLinkAccess(planKey, linkType, req) {
@@ -302,6 +305,9 @@ async function createTables() {
         if (!existingPlanColumns.has('sender_name')) await pool.query('ALTER TABLE date_plans ADD COLUMN sender_name TEXT');
         if (!existingPlanColumns.has('region')) await pool.query("ALTER TABLE date_plans ADD COLUMN region TEXT DEFAULT 'dar_es_salaam'");
         if (!existingPlanColumns.has('visual_theme')) await pool.query("ALTER TABLE date_plans ADD COLUMN visual_theme TEXT DEFAULT 'candlelit'");
+        if (!existingPlanColumns.has('tier')) await pool.query("ALTER TABLE date_plans ADD COLUMN tier TEXT DEFAULT 'standard'");
+        if (!existingPlanColumns.has('custom_photo_data')) await pool.query('ALTER TABLE date_plans ADD COLUMN custom_photo_data TEXT');
+        if (!existingPlanColumns.has('lang')) await pool.query("ALTER TABLE date_plans ADD COLUMN lang TEXT DEFAULT 'en'");
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -721,7 +727,26 @@ async function sendSms(to, message) {
     }
 }
 
+async function sendTelegramAlert(subject, message) {
+    const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+    if (!token || !chatId) return { sent: false };
+    try {
+        const text = `NOIR Date Studio\n${subject}\n\n${message}`.slice(0, 3900);
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true })
+        });
+        return { sent: res.ok };
+    } catch (err) {
+        console.error('❌ Telegram alert error:', err.message);
+        return { sent: false };
+    }
+}
+
 function sendAdminNotification(subject, message) {
+    void sendTelegramAlert(subject, message);
     const recipient = process.env.ADMIN_NOTIFICATION_EMAIL;
     if (!recipient) return;
     void sendEmail(recipient, subject, message);
@@ -794,13 +819,13 @@ app.get('/api/plan/:planKey', async (req, res) => {
         await pool.query(
             `INSERT INTO plan_views (plan_id, viewer_ip, user_agent, device_type, is_original_recipient)
              VALUES ($1, $2, $3, $4, $5)`,
-            [plan.id, viewerIp, userAgent, deviceType, isOriginal]
+            [plan.id, viewerIp, userAgent, deviceType, isOriginal ? 1 : 0]
         );
 
         // Also update page_viewed in date_plans if not already viewed
         if (!plan.page_viewed) {
             await pool.query(
-                'UPDATE date_plans SET page_viewed = TRUE, viewed_at = NOW() WHERE id = $1',
+                'UPDATE date_plans SET page_viewed = TRUE, viewed_at = CURRENT_TIMESTAMP WHERE id = $1',
                 [plan.id]
             );
         }
@@ -981,6 +1006,21 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         const visualTheme = typeof input.visualTheme === 'string' && ALLOWED_THEMES.includes(input.visualTheme.trim().toLowerCase())
             ? input.visualTheme.trim().toLowerCase()
             : 'candlelit';
+        const tier = typeof input.tier === 'string' && input.tier.trim().toLowerCase() === 'signature'
+            ? 'signature'
+            : 'standard';
+        const tierAmount = tier === 'signature' ? 3000 : 1000;
+        const orderContentType = tier === 'signature' ? 'public_order_3000' : 'public_order_1000';
+        const lang = typeof input.lang === 'string' && input.lang.trim().toLowerCase() === 'sw' ? 'sw' : 'en';
+        let customPhotoData = null;
+        if (tier === 'signature' && typeof input.customPhoto === 'string' && input.customPhoto.trim()) {
+            const rawPhoto = input.customPhoto.trim();
+            if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(rawPhoto) && rawPhoto.length <= 750000) {
+                customPhotoData = rawPhoto;
+            } else {
+                return res.status(400).json({ error: 'Custom couple photo must be a valid JPEG, PNG, or WebP image under 500 KB.' });
+            }
+        }
         const musicTheme = typeof input.musicTheme === 'string' && ['doucement', 'golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
             ? input.musicTheme.trim()
             : 'doucement';
@@ -1050,17 +1090,17 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         }
 
         await pool.query(
-            `INSERT INTO date_plans (plan_key, invite_key, invite_disabled, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region, visual_theme)
-             VALUES ($1, $2, TRUE, $3, $4, $5, $6, $7, $8, $9, $10)`,
-            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region, visualTheme]
+            `INSERT INTO date_plans (plan_key, invite_key, invite_disabled, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region, visual_theme, tier, custom_photo_data, lang)
+             VALUES ($1, $2, TRUE, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region, visualTheme, tier, customPhotoData, lang]
         );
 
-        // Record the TSh 1,000 payment transaction
+        // Record the public payment transaction (TSh 1,000 Standard or TSh 3,000 Signature)
         try {
             await pool.query(
                 `INSERT INTO reuse_payment_requests (plan_key, content_type, status, payment_method, transaction_reference)
                  VALUES ($1, $2, 'pending', $3, $4)`,
-                [planKey, 'public_order_1000', paymentMethod, transactionRef]
+                [planKey, orderContentType, paymentMethod, transactionRef]
             );
         } catch (payErr) {
             console.warn('Payment record note:', payErr.message);
@@ -1076,25 +1116,27 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         // Send confirmation email to creator
         const emailResult = await sendEmail(
             email,
-            `Your NOIR payment is under review for ${recipientName}`,
-            `Hello,\n\nWe received your TSh 1,000 payment reference for ${recipientName}. It is under manual review. We will email the invitation and private dashboard links after the transfer is verified.\n\nNOIR Date Studio`,
+            `Your NOIR payment (TSh ${tierAmount.toLocaleString()}) is under review for ${recipientName}`,
+            `Hello,\n\nWe received your TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()}) payment reference (${transactionRef}) for ${recipientName}. It is under quick verification. We will email your invitation and private dashboard links as soon as the transfer is verified.\n\nNOIR Date Studio`,
             `<div style="max-width:580px;margin:0 auto;padding:36px 28px;background:#140e1c;border:1px solid rgba(212,175,55,0.35);border-radius:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f6f1ea;">
                 <span style="display:inline-block;letter-spacing:4px;font-size:11px;font-weight:700;color:#d4af37;text-transform:uppercase;">NOIR DATE STUDIO</span>
                 <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:normal;margin:16px 0 8px;color:#ffffff;">Payment under review</h1>
-                <p style="font-size:15px;line-height:1.6;color:#cfcadb;">We received your TSh 1,000 payment reference for <strong style="color:#eecf8f;">${safeRecipientName}</strong>. It is waiting for manual verification.</p>
-                <p style="font-size:13px;line-height:1.6;color:#b5acc2;">We will email the invitation and private dashboard links after the transfer is verified.</p>
+                <p style="font-size:15px;line-height:1.6;color:#cfcadb;">We received your <strong style="color:#eecf8f;">TSh ${tierAmount.toLocaleString()} (${tier.toUpperCase()})</strong> payment reference (<code style="color:#eecf8f;">${escapeHtml(transactionRef)}</code>) for <strong style="color:#eecf8f;">${safeRecipientName}</strong>.</p>
+                <p style="font-size:13px;line-height:1.6;color:#b5acc2;">We will email the invitation and private dashboard links immediately after verifying the transfer.</p>
             </div>`
         );
 
-        // Admin Notification of new 1,000 TSh order
+        // Admin Notification of new order (Email + Telegram instant ping)
         sendAdminNotification(
-            `New Public Plan (TSh 1,000) · ${paymentMethod.toUpperCase()} ${transactionRef}`,
-            `Recipient: ${recipientName}\nSender: ${senderName || '—'}\nCustomer Email: ${email}\nPhone: ${rawPhone || '—'}\nMethod: ${paymentMethod.toUpperCase()}\nReceipt Code: ${transactionRef}\nPlan Key: ${planKey}\n\nVerify or pause in Admin Portal:\n${baseUrl}/admin`
+            `New ${tier.toUpperCase()} Order (TSh ${tierAmount.toLocaleString()}) · ${paymentMethod.toUpperCase()} ${transactionRef}`,
+            `Tier: ${tier.toUpperCase()} (TSh ${tierAmount.toLocaleString()})\nRecipient: ${recipientName}\nSender: ${senderName || '—'}\nCustomer Email: ${email}\nPhone: ${rawPhone || '—'}\nMethod: ${paymentMethod.toUpperCase()}\nReceipt Code: ${transactionRef}\nCustom Photo: ${customPhotoData ? 'Yes' : 'No'}\nPlan Key: ${planKey}\n\nVerify or activate in Admin Portal:\n${baseUrl}/admin`
         );
 
         res.json({
             success: true,
             planKey,
+            tier,
+            amountTzs: tierAmount,
             inviteLink,
             customerLink,
             recipientName,
@@ -1112,13 +1154,169 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
     try {
         const inviteKey = req.params.inviteKey;
         const result = await pool.query(
-            'SELECT recipient_name, sender_name, custom_note, music_theme, region, visual_theme FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            'SELECT recipient_name, sender_name, custom_note, music_theme, region, visual_theme, tier, lang, (custom_photo_data IS NOT NULL) AS has_custom_photo FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
             [inviteKey]
         );
         if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
-        res.json(result.rows[0]);
+        const row = result.rows[0];
+        res.json({
+            recipient_name: row.recipient_name,
+            sender_name: row.sender_name,
+            custom_note: row.custom_note,
+            music_theme: row.music_theme,
+            region: row.region,
+            visual_theme: row.visual_theme,
+            tier: row.tier || 'standard',
+            lang: row.lang || 'en',
+            has_custom_photo: Boolean(row.has_custom_photo)
+        });
     } catch (e) {
         res.status(500).json({ error: 'Error fetching plan metadata' });
+    }
+});
+
+app.get('/api/public/plan-photo/:inviteKey', async (req, res) => {
+    const inviteKey = req.params.inviteKey;
+    if (!/^[a-f0-9]{16}$/.test(inviteKey)) {
+        return res.status(404).send('Not found');
+    }
+    try {
+        const result = await pool.query(
+            'SELECT custom_photo_data FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            [inviteKey]
+        );
+        const dataUri = result.rows[0]?.custom_photo_data;
+        if (!dataUri) return res.status(404).send('Not found');
+        const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUri);
+        if (!match) return res.status(404).send('Not found');
+        const mime = match[1] === 'image/jpg' ? 'image/jpeg' : match[1];
+        const buffer = Buffer.from(match[2], 'base64');
+        res.type(mime)
+            .set('Cache-Control', 'public, max-age=86400')
+            .send(buffer);
+    } catch (e) {
+        res.status(500).send('Unable to load photo');
+    }
+});
+
+// ============================================================
+//  PLUG-AND-PLAY MOBILE MONEY STK PUSH & WEBHOOK (CLICKPESA / AZAMPAY / SELCOM)
+// ============================================================
+function getAutomatedGatewayConfig() {
+    const provider = (process.env.PAYMENT_GATEWAY_PROVIDER || '').trim().toLowerCase();
+    const apiKey = (process.env.PAYMENT_GATEWAY_API_KEY || '').trim();
+    const endpoint = (process.env.PAYMENT_GATEWAY_ENDPOINT || '').trim();
+    const webhookSecret = (process.env.PAYMENT_WEBHOOK_SECRET || '').trim();
+    const enabled = Boolean(provider && apiKey && endpoint);
+    return { enabled, provider: provider || null, apiKey, endpoint, webhookSecret };
+}
+
+app.get('/api/payments/config', (req, res) => {
+    const gw = getAutomatedGatewayConfig();
+    res.json({
+        automatedStkPush: gw.enabled,
+        provider: gw.enabled ? gw.provider : null,
+        tiers: {
+            standard: { amountTzs: 1000, label: 'Standard' },
+            signature: { amountTzs: 3000, label: 'Signature' }
+        }
+    });
+});
+
+app.post('/api/payments/stk-push', publicCreatePlanLimiter, async (req, res) => {
+    const gw = getAutomatedGatewayConfig();
+    if (!gw.enabled) {
+        return res.status(503).json({
+            automated: false,
+            error: 'Automated mobile-money STK push is not configured yet. Please complete payment using the M-Pesa / NMB details shown.'
+        });
+    }
+    const { planKey, phone, amountTzs } = req.body || {};
+    if (!planKey || !/^[a-f0-9]{16}$/.test(String(planKey))) {
+        return res.status(400).json({ error: 'Invalid plan key.' });
+    }
+    const normalizedPhone = typeof phone === 'string' ? normalizePhone(phone) : null;
+    if (!normalizedPhone) {
+        return res.status(400).json({ error: 'Enter a valid Tanzanian mobile number (e.g., 0753058298).' });
+    }
+    try {
+        const orderRef = `NOIR-${String(planKey).toUpperCase()}`;
+        const gatewayRes = await fetch(gw.endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${gw.apiKey}`
+            },
+            body: JSON.stringify({
+                provider: gw.provider,
+                amount: Number(amountTzs) || 1000,
+                currency: 'TZS',
+                phoneNumber: normalizedPhone.replace(/^\+/, ''),
+                orderReference: orderRef
+            })
+        });
+        const payload = await gatewayRes.json().catch(() => ({}));
+        if (!gatewayRes.ok) {
+            return res.status(502).json({ error: payload.message || 'Mobile money prompt could not be initiated. Please pay manually.' });
+        }
+        res.json({ success: true, automated: true, orderReference: orderRef, message: 'Check your phone to enter your Mobile Money PIN.' });
+    } catch (err) {
+        console.error('❌ STK push error:', err.message);
+        res.status(502).json({ error: 'Unable to reach mobile-money gateway right now.' });
+    }
+});
+
+app.post('/api/payments/webhook', async (req, res) => {
+    const gw = getAutomatedGatewayConfig();
+    if (!gw.webhookSecret) {
+        return res.status(503).json({ error: 'Webhook secret not configured.' });
+    }
+    const signature = String(req.get('x-noir-signature') || req.get('x-signature') || '');
+    const expectedSig = crypto.createHmac('sha256', gw.webhookSecret)
+        .update(JSON.stringify(req.body || {}))
+        .digest('hex');
+    if (!signature || !safeEqual(signature, expectedSig)) {
+        return res.status(401).json({ error: 'Invalid webhook signature.' });
+    }
+    const body = req.body || {};
+    const status = String(body.status || '').toLowerCase();
+    const rawOrderRef = String(body.orderReference || body.planKey || '');
+    const planKey = rawOrderRef.replace(/^NOIR-/i, '').toLowerCase();
+    if (!/^[a-f0-9]{16}$/.test(planKey)) {
+        return res.status(400).json({ error: 'Invalid order reference.' });
+    }
+    if (!['success', 'succeeded', 'completed', 'paid'].includes(status)) {
+        return res.json({ received: true, activated: false });
+    }
+    try {
+        const planRes = await pool.query(
+            `SELECT dp.plan_key, dp.invite_key, dp.recipient_name, u.email
+             FROM date_plans dp JOIN users u ON u.id = dp.user_id
+             WHERE dp.plan_key = $1`,
+            [planKey]
+        );
+        if (planRes.rows.length === 0) return res.status(404).json({ error: 'Plan not found.' });
+        const plan = planRes.rows[0];
+        await pool.query('UPDATE date_plans SET invite_disabled = 0, updated_at = CURRENT_TIMESTAMP WHERE plan_key = $1', [planKey]);
+        await pool.query(
+            "UPDATE reuse_payment_requests SET status = 'approved', reviewed_at = CURRENT_TIMESTAMP WHERE plan_key = $1 AND status = 'pending'",
+            [planKey]
+        );
+        const baseUrl = getPublicBaseUrl(req);
+        const inviteLink = `${baseUrl}/?plan=${plan.invite_key}`;
+        const customerLink = `${baseUrl}/customer?plan=${plan.plan_key}`;
+        if (plan.email) {
+            void sendEmail(
+                plan.email,
+                `Your NOIR invitation for ${plan.recipient_name || 'your date'} is live!`,
+                `Hello,\n\nYour mobile-money payment was confirmed automatically!\n\nSend this invitation link:\n${inviteLink}\n\nPrivate Live Response Dashboard:\n${customerLink}\n\nNOIR Date Studio`
+            );
+        }
+        sendAdminNotification(`Auto-Verified Payment (${gw.provider || 'Gateway'})`, `Plan ${planKey} for ${plan.recipient_name} activated automatically.`);
+        res.json({ received: true, activated: true, planKey });
+    } catch (err) {
+        console.error('❌ Webhook processing error:', err.message);
+        res.status(500).json({ error: 'Webhook processing failed.' });
     }
 });
 
@@ -1314,13 +1512,13 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                     WHERE la.plan_key = dp.plan_key AND la.link_type = 'client_status'
                       AND la.created_at >= datetime('now', '-30 days')) AS status_network_count,
                    (SELECT rpr.payment_method FROM reuse_payment_requests rpr
-                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type IN ('public_order_1000', 'public_order_3000')
                     ORDER BY rpr.id DESC LIMIT 1) AS public_payment_method,
                    (SELECT rpr.transaction_reference FROM reuse_payment_requests rpr
-                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type IN ('public_order_1000', 'public_order_3000')
                     ORDER BY rpr.id DESC LIMIT 1) AS public_transaction_ref,
                    (SELECT rpr.status FROM reuse_payment_requests rpr
-                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type IN ('public_order_1000', 'public_order_3000')
                     ORDER BY rpr.id DESC LIMIT 1) AS public_payment_status,
                    (SELECT rpr.id FROM reuse_payment_requests rpr
                     WHERE rpr.plan_key = dp.plan_key AND rpr.status = 'pending'
@@ -1337,6 +1535,7 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                 invite_disabled: Boolean(row.invite_disabled),
                 recipient: row.recipient_name,
                 sender_name: row.sender_name || null,
+                tier: row.tier || 'standard',
                 payment_method: row.public_payment_method || null,
                 transaction_reference: row.public_transaction_ref || null,
                 payment_status: row.public_payment_status || null,
@@ -1386,7 +1585,7 @@ app.post('/api/admin/toggle-invite/:planKey', requireAdmin, async (req, res) => 
         );
         if (!nextDisabled) {
             await pool.query(
-                "UPDATE reuse_payment_requests SET status = 'approved', reviewed_at = CURRENT_TIMESTAMP WHERE plan_key = $1 AND content_type = 'public_order_1000' AND status = 'pending'",
+                "UPDATE reuse_payment_requests SET status = 'approved', reviewed_at = CURRENT_TIMESTAMP WHERE plan_key = $1 AND content_type IN ('public_order_1000', 'public_order_3000') AND status = 'pending'",
                 [planKey]
             );
         }
@@ -1930,7 +2129,7 @@ app.post('/api/admin/reuse-payments/:paymentId/approve', requireAdmin, async (re
             return res.status(404).json({ error: 'Pending payment review not found.' });
         }
         const payment = result.rows[0];
-        if (payment.content_type === 'public_order_1000') {
+        if (payment.content_type === 'public_order_1000' || payment.content_type === 'public_order_3000') {
             await client.query(
                 'UPDATE date_plans SET invite_disabled = FALSE, updated_at = CURRENT_TIMESTAMP WHERE plan_key = $1',
                 [payment.plan_key]
@@ -2040,7 +2239,7 @@ app.get('/', async (req, res) => {
         }
         try {
             const result = await pool.query(
-                'SELECT plan_key, recipient_name, visual_theme, invite_disabled FROM date_plans WHERE invite_key = $1',
+                'SELECT plan_key, recipient_name, visual_theme, (custom_photo_data IS NOT NULL) AS has_custom_photo, invite_disabled FROM date_plans WHERE invite_key = $1',
                 [inviteKey]
             );
             if (result.rows.length === 0) {
@@ -2081,7 +2280,10 @@ app.get('/', async (req, res) => {
                 cozy: 'https://noirdate.live/pic/cozy-phone.jpg',
                 milestone: 'https://noirdate.live/pic/ring.jpg'
             };
-            const ogImg = themeOgImages[visualTheme] || 'https://noirdate.live/pic/city-lights.jpg';
+            const baseUrlOg = (() => { try { return getPublicBaseUrl(req); } catch { return 'https://noirdate.live'; } })();
+            const ogImg = result.rows[0].has_custom_photo
+                ? `${baseUrlOg}/api/public/plan-photo/${encodeURIComponent(inviteKey)}`
+                : (themeOgImages[visualTheme] || 'https://noirdate.live/pic/city-lights.jpg');
             let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
             const safeName = recipientName ? escapeHtml(recipientName) : 'You';
             const ogTitle = `A Private Invitation for ${safeName} · NOIR Date Studio`;
@@ -2111,7 +2313,13 @@ app.get('/login', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+    setHeaders(res, filePath) {
+        if (/\.(mp3|jpg|jpeg|png|webp|svg)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=2592000');
+        }
+    }
+}));
 
 // ============================================================
 //  START SERVER

@@ -2308,6 +2308,91 @@
         font-size: 16px;
       }
     }
+
+    /* EN / SW Language Pill & Tier Cards */
+    .lang-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .lang-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .lang-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold-foil);
+    }
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tier-card {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 11px;
+      background: rgba(10, 6, 15, 0.78);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+    .tier-card:hover {
+      border-color: var(--line-strong);
+    }
+    .tier-card.active {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--gold-foil);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4);
+    }
+    .tier-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .tier-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .tier-price {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .tier-desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+    .photo-upload-box {
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px dashed var(--gold-foil);
+      margin-bottom: 15px;
+    }
+    @media (max-width: 520px) {
+      .tier-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 
@@ -2321,7 +2406,7 @@
   </div>
 
   <!-- Shared Doucement Audio Element -->
-  <audio id="doucementPreviewAudio" src="/doucement.mp3" preload="none"></audio>
+  <audio id="doucementPreviewAudio" src="/doucement.mp3" preload="metadata"></audio>
 
   <div class="site-shell">
 
@@ -2350,6 +2435,10 @@
         </nav>
 
         <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" id="langBtnEn" onclick="setStudioLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="langBtnSw" onclick="setStudioLang('sw')">SW</button>
+          </div>
           <button type="button" class="btn-icon-ghost" onclick="openStudioQrModal()">
             <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -2395,19 +2484,19 @@
             <span>Private Date Invitations · Tanzania</span>
           </span>
 
-          <h1 class="hero-title">
+          <h1 class="hero-title" id="heroTitleEl">
             Ask her out the way <em>she deserves.</em>
           </h1>
 
-          <p class="hero-lead">
+          <p class="hero-lead" id="heroLeadEl">
             Skip the ordinary chat message. Build and preview a private invitation with her name, <em>Doucement</em>
-            playing, your personal note, curated local date choices, and a matte-black gold-foil QR card. Pay TSh 1,000
+            playing, your personal note, curated local date choices, and a matte-black gold-foil QR card. Pay from TSh 1,000
             only when you are ready to share.
           </p>
 
           <div class="hero-actions">
             <a href="#createSection" class="btn-primary">
-              <span>Create Invitation · TSh 1,000</span>
+              <span id="heroPrimaryCtaText">Create Invitation · TSh 1,000</span>
               <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 12h14" />
@@ -2420,7 +2509,7 @@
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-              <span>Preview Sample Invite</span>
+              <span id="heroSampleCtaText">Preview Sample Invite</span>
             </a>
           </div>
 
@@ -2718,6 +2807,40 @@
 
                 <div class="field">
                   <label class="field-label">
+                    <span id="tierLabelTitle" style="color:var(--ink);font-weight:600;font-size:12.5px;">Invitation Package</span>
+                    <span>Choose Standard or add your couple photo</span>
+                  </label>
+                  <div class="tier-grid">
+                    <button type="button" class="tier-card active" id="tierBtnStandard" onclick="selectTier('standard')">
+                      <div class="tier-card-top">
+                        <span class="tier-name">Standard</span>
+                        <span class="tier-price">TSh 1,000</span>
+                      </div>
+                      <div class="tier-desc">5 curated NOIR themes, Doucement, boutique QR card &amp; live alerts.</div>
+                    </button>
+                    <button type="button" class="tier-card" id="tierBtnSignature" onclick="selectTier('signature')">
+                      <div class="tier-card-top">
+                        <span class="tier-name">Signature</span>
+                        <span class="tier-price">TSh 3,000</span>
+                      </div>
+                      <div class="tier-desc">Everything in Standard + upload your own couple photo on the cover &amp; WhatsApp card.</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="photo-upload-box" id="customPhotoBox" style="display:none;">
+                  <label class="field-label" for="customPhotoInput" style="margin-bottom:8px;">
+                    Upload Your Couple Photo <span>Shown on cover &amp; WhatsApp preview</span>
+                  </label>
+                  <input type="file" id="customPhotoInput" accept="image/jpeg,image/png,image/webp" onchange="handleCustomPhotoSelect(event)"
+                    style="width:100%;font-size:12.5px;color:var(--ink-muted);" />
+                  <div id="customPhotoStatus" style="font-size:11.5px;color:var(--gold);margin-top:6px;">
+                    Automatically resized for fast mobile loading.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">
                     Visual Theme <span>Sets card &amp; WhatsApp preview</span>
                   </label>
                   <div class="theme-pills" id="builderThemePills">
@@ -2768,7 +2891,7 @@
                 </div>
 
                 <button type="submit" class="btn-primary btn-full">
-                  <span>Get Shareable Link &amp; QR Code · TSh 1,000</span>
+                  <span id="step1ContinueText">Get Shareable Link &amp; QR Code · TSh 1,000</span>
                   <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12h14" />
@@ -2802,8 +2925,8 @@
                 </div>
               </div>
 
-              <h3 class="card-heading">Unlock Your Invitation</h3>
-              <p class="card-sub">Send TSh 1,000 via M-Pesa or NMB Bank and enter your receipt ID for instant delivery.</p>
+              <h3 class="card-heading" id="step2Heading">Unlock Your Invitation</h3>
+              <p class="card-sub" id="step2SubCopy">Send TSh 1,000 via M-Pesa or NMB Bank and enter your receipt ID for verification.</p>
 
               <div class="order-recap-bar">
                 <div>
@@ -3672,8 +3795,109 @@
     let chosenPaymentMethod = 'mpesa';
     const chosenMusicTheme = 'doucement';
     let chosenVisualTheme = 'candlelit';
+    let chosenTier = 'standard';
+    let uploadedCustomPhotoData = null;
+    let currentStudioLang = 'en';
     let pronounMode = 'her';
     let lastCreatedPlan = null;
+
+    function getTierAmount() {
+      return chosenTier === 'signature' ? 3000 : 1000;
+    }
+
+    function setStudioLang(lang) {
+      currentStudioLang = lang === 'sw' ? 'sw' : 'en';
+      document.getElementById('langBtnEn').classList.toggle('active', currentStudioLang === 'en');
+      document.getElementById('langBtnSw').classList.toggle('active', currentStudioLang === 'sw');
+      const isSw = currentStudioLang === 'sw';
+      const amt = getTierAmount().toLocaleString();
+      document.getElementById('heroTitleEl').innerHTML = isSw
+        ? 'Mwalike date kwa njia <em>anayostahili.</em>'
+        : 'Ask her out the way <em>she deserves.</em>';
+      document.getElementById('heroLeadEl').innerHTML = isSw
+        ? 'Acha meseji za kawaida. Tengeneza na hakiki mwaliko wa siri wenye jina lake, wimbo wa <em>Doucement</em>, ujumbe wako binafsi, maeneo ya date Tanzania na kadi ya QR. Lipa kuanzia TSh 1,000 ukiwa tayari kutuma.'
+        : 'Skip the ordinary chat message. Build and preview a private invitation with her name, <em>Doucement</em> playing, your personal note, curated local date choices, and a matte-black gold-foil QR card. Pay from TSh 1,000 only when you are ready to share.';
+      document.getElementById('heroPrimaryCtaText').textContent = isSw
+        ? `Tengeneza Mwaliko · TSh ${amt}`
+        : `Create Invitation · TSh ${amt}`;
+      document.getElementById('heroSampleCtaText').textContent = isSw
+        ? 'Angalia Mfano Halisi'
+        : 'Preview Sample Invite';
+      document.getElementById('step1ContinueText').textContent = isSw
+        ? `Pata Link na Kadi ya QR · TSh ${amt}`
+        : `Get Shareable Link & QR Code · TSh ${amt}`;
+      document.getElementById('step2Heading').textContent = isSw
+        ? 'Fungua Mwaliko Wako'
+        : 'Unlock Your Invitation';
+      document.getElementById('step2SubCopy').textContent = isSw
+        ? `Tuma TSh ${amt} kupitia M-Pesa au NMB kisha weka namba ya risiti kutoka kwenye SMS yako.`
+        : `Send TSh ${amt} via M-Pesa or NMB Bank and enter your receipt ID for verification.`;
+      updateChannelAmountLabel();
+    }
+
+    function selectTier(tier) {
+      chosenTier = tier === 'signature' ? 'signature' : 'standard';
+      document.getElementById('tierBtnStandard').classList.toggle('active', chosenTier === 'standard');
+      document.getElementById('tierBtnSignature').classList.toggle('active', chosenTier === 'signature');
+      document.getElementById('customPhotoBox').style.display = chosenTier === 'signature' ? 'block' : 'none';
+      const amt = getTierAmount().toLocaleString();
+      const isSw = currentStudioLang === 'sw';
+      document.getElementById('step1ContinueText').textContent = isSw
+        ? `Pata Link na Kadi ya QR · TSh ${amt}`
+        : `Get Shareable Link & QR Code · TSh ${amt}`;
+      document.getElementById('step2SubCopy').textContent = isSw
+        ? `Tuma TSh ${amt} kupitia M-Pesa au NMB kisha weka namba ya risiti kutoka kwenye SMS yako.`
+        : `Send TSh ${amt} via M-Pesa or NMB Bank and enter your receipt ID for verification.`;
+      updateChannelAmountLabel();
+      updateLivePreview();
+    }
+
+    function updateChannelAmountLabel() {
+      const amt = getTierAmount().toLocaleString();
+      const label = document.getElementById('channelLabel');
+      if (!label) return;
+      label.textContent = chosenPaymentMethod === 'nmb'
+        ? `NMB Bank Account · TSh ${amt}`
+        : `Vodacom M-Pesa Number · TSh ${amt}`;
+    }
+
+    function handleCustomPhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      const statusEl = document.getElementById('customPhotoStatus');
+      if (!file) {
+        uploadedCustomPhotoData = null;
+        if (statusEl) statusEl.textContent = 'Automatically resized for fast mobile loading.';
+        updateLivePreview();
+        return;
+      }
+      if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+        if (statusEl) statusEl.textContent = 'Please pick a JPG, PNG, or WebP photo.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          uploadedCustomPhotoData = canvas.toDataURL('image/jpeg', 0.82);
+          const kb = Math.round((uploadedCustomPhotoData.length * 3) / 4 / 1024);
+          if (statusEl) statusEl.textContent = `Custom couple photo ready (${kb} KB) — preview updated!`;
+          updateLivePreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
     function setPronounMode(mode) {
       pronounMode = mode === 'him' ? 'him' : 'her';
@@ -3739,7 +3963,14 @@
       document.getElementById('livePreviewThemeLabel').textContent = theme.name;
 
       const imgEl = document.getElementById('livePreviewImg');
-      if (imgEl && imgEl.getAttribute('src') !== theme.img) {
+      if (chosenTier === 'signature' && uploadedCustomPhotoData) {
+        if (imgEl) {
+          imgEl.src = uploadedCustomPhotoData;
+          imgEl.style.objectPosition = 'center center';
+          imgEl.style.opacity = '1';
+        }
+        document.getElementById('livePreviewThemeLabel').textContent = 'Signature · Custom Couple Photo';
+      } else if (imgEl && imgEl.getAttribute('src') !== theme.img) {
         imgEl.style.opacity = '0.45';
         setTimeout(() => {
           imgEl.src = theme.img;
@@ -3872,14 +4103,15 @@
       const trust = document.getElementById('merchantTrustText');
       const refInput = document.getElementById('transactionRef');
 
+      const amt = getTierAmount().toLocaleString();
       if (channel === 'mpesa') {
-        label.textContent = 'Vodacom M-Pesa Number · TSh 1,000';
+        label.textContent = `Vodacom M-Pesa Number · TSh ${amt}`;
         number.textContent = '0753058298';
         name.textContent = 'MAGRETH MAPINDA';
         trust.textContent = 'Official NOIR Studio Merchant Account (Magreth Mapinda). Fast verification by NOIR Studio.';
         refInput.placeholder = 'e.g. BGH82K91PL';
       } else if (channel === 'nmb') {
-        label.textContent = 'NMB Bank Account · TSh 1,000';
+        label.textContent = `NMB Bank Account · TSh ${amt}`;
         number.textContent = '31010108809';
         name.textContent = 'IVAN MARINYA';
         trust.textContent = 'Official NOIR Studio Bank Account (Ivan Marinya). Fast verification by NOIR Studio.';
@@ -3963,6 +4195,9 @@
             senderName,
             region,
             visualTheme: chosenVisualTheme,
+            tier: chosenTier,
+            lang: currentStudioLang,
+            customPhoto: chosenTier === 'signature' ? uploadedCustomPhotoData : null,
             email,
             phone,
             customNote,
@@ -4047,10 +4282,11 @@
           badge.style.color = '#fbbf24';
           badge.innerHTML = '<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
         }
+        const amtStr = getTierAmount().toLocaleString();
         title.textContent = `Awaiting Verification · ${lastCreatedPlan.recipientName}`;
-        sub.textContent = `Receipt ${lastCreatedPlan.transactionRef} is locked until NOIR Studio confirms your TSh 1,000 transfer.`;
-        document.getElementById('pendingRefDisplay').textContent = `Submitted Receipt: ${lastCreatedPlan.transactionRef}`;
-        const waText = encodeURIComponent(`Hello NOIR Studio, I just paid TSh 1,000 for ${lastCreatedPlan.recipientName}'s invitation. Receipt code: ${lastCreatedPlan.transactionRef}. Please verify and activate.`);
+        sub.textContent = `Receipt ${lastCreatedPlan.transactionRef} is locked until NOIR Studio confirms your TSh ${amtStr} transfer.`;
+        document.getElementById('pendingRefDisplay').textContent = `Submitted Receipt: ${lastCreatedPlan.transactionRef} (${chosenTier.toUpperCase()} · TSh ${amtStr})`;
+        const waText = encodeURIComponent(`Hello NOIR Studio, I just paid TSh ${amtStr} (${chosenTier.toUpperCase()}) for ${lastCreatedPlan.recipientName}'s invitation. Receipt code: ${lastCreatedPlan.transactionRef}. Please verify and activate.`);
         document.getElementById('pendingWaProofBtn').href = `https://wa.me/255753058298?text=${waText}`;
         document.getElementById('pendingStatusFeedback').textContent = 'Checking automatically every 12 seconds...';
         if (gate) gate.style.display = 'block';
