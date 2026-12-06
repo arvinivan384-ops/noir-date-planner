@@ -997,8 +997,27 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         if (!recipientName || recipientName.length < 2) {
             return res.status(400).json({ error: 'Please enter the name of your date.' });
         }
-        if (!transactionRef || transactionRef.length < 5) {
-            return res.status(400).json({ error: 'Please enter a valid transaction reference code (at least 5 characters) from your M-Pesa or NMB SMS.' });
+        const rawRefDigits = transactionRef.replace(/[^0-9]/g, '');
+        const rawRefLetters = transactionRef.replace(/[^A-Z]/g, '');
+        const isPhoneNumber = /^(?:255|0)[67]\d{8}$/.test(transactionRef);
+        const hasRepeatedChars = /(.)\1{4,}/.test(transactionRef);
+        const hasSequentialDigits = /(?:01234|12345|23456|34567|45678|56789|98765|87654|76543|65432|54321|43210)/.test(transactionRef);
+        const minLetters = paymentMethod === 'mpesa' ? 2 : 1;
+        if (
+            !transactionRef ||
+            transactionRef.length < 8 ||
+            transactionRef.length > 20 ||
+            isPhoneNumber ||
+            hasRepeatedChars ||
+            hasSequentialDigits ||
+            rawRefLetters.length < minLetters ||
+            rawRefDigits.length < 2
+        ) {
+            return res.status(400).json({
+                error: paymentMethod === 'mpesa'
+                    ? 'Invalid M-Pesa receipt code. Enter the 8–16 character alphanumeric transaction ID from your Vodacom M-Pesa SMS (e.g., BGH82K91PL) — not random numbers or a phone number.'
+                    : 'Invalid NMB Bank reference code. Enter the alphanumeric receipt reference from your NMB SMS/slip (8–20 characters with letters and digits).'
+            });
         }
 
         const existingRef = await pool.query(
@@ -1100,6 +1119,32 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
         res.json(result.rows[0]);
     } catch (e) {
         res.status(500).json({ error: 'Error fetching plan metadata' });
+    }
+});
+
+const publicPaymentStatusLimiter = rateLimit(60, 15 * 60 * 1000);
+app.get('/api/public/payment-status/:planKey', publicPaymentStatusLimiter, async (req, res) => {
+    const planKey = req.params.planKey;
+    if (!/^[a-f0-9]{16}$/.test(planKey)) {
+        return res.status(404).json({ error: 'Plan not found' });
+    }
+    try {
+        const result = await pool.query(
+            `SELECT dp.invite_disabled,
+                    (SELECT rpr.status FROM reuse_payment_requests rpr
+                     WHERE rpr.plan_key = dp.plan_key
+                     ORDER BY rpr.id DESC LIMIT 1) AS payment_status
+             FROM date_plans dp
+             WHERE dp.plan_key = $1`,
+            [planKey]
+        );
+        if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
+        const row = result.rows[0];
+        const activated = !Boolean(row.invite_disabled);
+        const paymentStatus = row.payment_status || (activated ? 'approved' : 'pending');
+        res.json({ activated, paymentStatus });
+    } catch (e) {
+        res.status(500).json({ error: 'Unable to check payment status' });
     }
 });
 
@@ -1273,7 +1318,13 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                     ORDER BY rpr.id DESC LIMIT 1) AS public_payment_method,
                    (SELECT rpr.transaction_reference FROM reuse_payment_requests rpr
                     WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
-                    ORDER BY rpr.id DESC LIMIT 1) AS public_transaction_ref
+                    ORDER BY rpr.id DESC LIMIT 1) AS public_transaction_ref,
+                   (SELECT rpr.status FROM reuse_payment_requests rpr
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.content_type = 'public_order_1000'
+                    ORDER BY rpr.id DESC LIMIT 1) AS public_payment_status,
+                   (SELECT rpr.id FROM reuse_payment_requests rpr
+                    WHERE rpr.plan_key = dp.plan_key AND rpr.status = 'pending'
+                    ORDER BY rpr.id DESC LIMIT 1) AS pending_payment_id
             FROM date_plans dp
             JOIN users u ON dp.user_id = u.id
             ORDER BY dp.created_at DESC
@@ -1288,6 +1339,8 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                 sender_name: row.sender_name || null,
                 payment_method: row.public_payment_method || null,
                 transaction_reference: row.public_transaction_ref || null,
+                payment_status: row.public_payment_status || null,
+                pending_payment_id: row.pending_payment_id ? Number(row.pending_payment_id) : null,
                 user_email: row.user_email,
                 viewer_name: row.viewer_name || null,
                 page_viewed: row.page_viewed,
@@ -1325,11 +1378,18 @@ app.post('/api/admin/toggle-invite/:planKey', requireAdmin, async (req, res) => 
             return res.status(404).json({ error: 'Plan not found.' });
         }
         const nextDisabled = !Boolean(existing.rows[0].invite_disabled);
+        const nextDisabledInt = nextDisabled ? 1 : 0;
         const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
         await pool.query(
-            'UPDATE date_plans SET invite_disabled = $1, invite_disabled_at = $2, updated_at = $3 WHERE plan_key = $4',
-            [nextDisabled, nextDisabled ? now : null, now, planKey]
+            'UPDATE date_plans SET invite_disabled = $1, updated_at = $2 WHERE plan_key = $3',
+            [nextDisabledInt, now, planKey]
         );
+        if (!nextDisabled) {
+            await pool.query(
+                "UPDATE reuse_payment_requests SET status = 'approved', reviewed_at = CURRENT_TIMESTAMP WHERE plan_key = $1 AND content_type = 'public_order_1000' AND status = 'pending'",
+                [planKey]
+            );
+        }
         res.json({ success: true, plan_key: planKey, invite_disabled: nextDisabled });
     } catch (err) {
         console.error('❌ Toggle invite error:', err.message);

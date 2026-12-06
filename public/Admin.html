@@ -3053,6 +3053,33 @@
                     </div>
                 </div>
 
+                <!-- PENDING PAYMENTS ALERT CARD (SHOWN ON MAIN DASHBOARD) -->
+                <div id="dashboardPendingPaymentsCard" class="card table-section" style="display:none; margin-bottom:20px; border:1px solid rgba(251,191,36,0.45); background:rgba(251,191,36,0.04);">
+                    <h2>
+                        <span style="color:#fbbf24;"><i class="fas fa-shield-alt"></i> Unverified Payments — Action Required (<span id="pendingPaymentsCount">0</span>)</span>
+                        <button class="action-btn primary" onclick="loadData(); loadReusePayments();" style="font-size:11px; padding:4px 12px;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </h2>
+                    <p style="font-size:12.5px; color:#cfcadb; margin:-6px 0 14px;">
+                        These invitations are <strong>PAUSED / LOCKED</strong> until you verify the transfer in your Vodacom M-Pesa or NMB statement. Click <strong>Approve &amp; Activate</strong> only after confirming money arrived.
+                    </p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Recipient</th>
+                                    <th>Receipt Code</th>
+                                    <th>Status</th>
+                                    <th style="text-align:center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardPendingPaymentsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- LIVE TABLE -->
                 <div class="card table-section">
                     <h2>
@@ -3123,10 +3150,11 @@
                                     <th>Place</th>
                                     <th>Confirmed</th>
                                     <th>Date</th>
+                                    <th style="text-align:center;">Control</th>
                                 </tr>
                             </thead>
                             <tbody id="responsesBody">
-                                <tr><td colspan="11" class="loading-text">Loading responses...</td></tr>
+                                <tr><td colspan="12" class="loading-text">Loading responses...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -3706,7 +3734,12 @@
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Failed to update status');
 
-                showToast(data.invite_disabled ? 'Invitation paused' : 'Invitation resumed', 'success');
+                showToast(
+                    data.invite_disabled
+                        ? 'Invitation PAUSED — link is now blocked until you activate it.'
+                        : 'Invitation ACTIVATED — link is now live.',
+                    'success'
+                );
                 loadData();
                 loadResponses();
                 if (reloadModal) {
@@ -3945,6 +3978,47 @@
             document.getElementById('totalConfirmed').textContent = plans.filter(p => p.date_confirmed).length;
 
             const tbody = document.getElementById('plansBody');
+            const pendingCard = document.getElementById('dashboardPendingPaymentsCard');
+            const pendingBody = document.getElementById('dashboardPendingPaymentsBody');
+            const pendingCountEl = document.getElementById('pendingPaymentsCount');
+
+            const pendingPlans = plans.filter(p => p.payment_status === 'pending' && p.pending_payment_id);
+            if (pendingCard && pendingBody) {
+                if (pendingPlans.length > 0) {
+                    pendingCard.style.display = 'block';
+                    if (pendingCountEl) pendingCountEl.textContent = String(pendingPlans.length);
+                    pendingBody.innerHTML = pendingPlans.map(plan => {
+                        const refText = escapeHtml(plan.transaction_reference || '—');
+                        const methodText = escapeHtml((plan.payment_method || 'mpesa').toUpperCase());
+                        return `
+                            <tr>
+                                <td style="font-size:12px;color:#cfcadb;">${escapeHtml(plan.user_email || 'Unknown')}</td>
+                                <td style="font-weight:600;">${escapeHtml(plan.recipient || 'Your Date')}</td>
+                                <td>
+                                    <span style="color:#fbbf24;font-weight:700;font-size:11px;">${methodText}</span>
+                                    <code style="background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:5px;color:#eecf8f;font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:4px;">${refText}</code>
+                                    <button class="action-btn" type="button" style="padding:2px 6px;font-size:10px;margin-left:3px;" onclick="navigator.clipboard.writeText('${refText}');showToast('Receipt code copied!','success')" title="Copy Receipt">Copy</button>
+                                </td>
+                                <td><span class="status-badge status-pending"><i class="fas fa-lock"></i> Locked · Unverified</span></td>
+                                <td style="text-align:center;white-space:nowrap;">
+                                    <div style="display:inline-flex;gap:6px;align-items:center;justify-content:center;">
+                                        <button class="action-btn success" onclick="reviewReusePayment(${Number(plan.pending_payment_id)}, 'approve')" style="padding:5px 10px;font-size:11px;font-weight:700;">
+                                            <i class="fas fa-check"></i> Approve &amp; Activate
+                                        </button>
+                                        <button class="action-btn danger" onclick="reviewReusePayment(${Number(plan.pending_payment_id)}, 'reject')" style="padding:5px 10px;font-size:11px;font-weight:700;">
+                                            <i class="fas fa-ban"></i> Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    pendingCard.style.display = 'none';
+                    pendingBody.innerHTML = '';
+                }
+            }
+
             if (plans.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(140,133,157,0.6);">No plans yet</td></tr>';
                 return;
@@ -3953,33 +4027,43 @@
             tbody.innerHTML = plans.slice(0, 50).map(plan => {
                 let statusBadge = '';
                 if (plan.invite_disabled) {
-                    statusBadge = `<span class="status-badge status-pending"><i class="fas fa-pause"></i> Invite paused</span>`;
+                    const pausedLabel = plan.payment_status === 'pending'
+                        ? 'Locked (Unverified)'
+                        : plan.payment_status === 'rejected'
+                            ? 'Paused (Rejected)'
+                            : 'Paused';
+                    statusBadge = `<span class="status-badge" style="background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;"><i class="fas fa-pause-circle"></i> ${pausedLabel}</span>`;
                 } else if (plan.yes_clicked) {
                     statusBadge = `<span class="status-badge status-yes"><i class="fas fa-heart"></i> YES! · ${Number(plan.visit_count) || 0} opens</span>`;
                 } else if (plan.page_viewed) {
                     statusBadge = `<span class="status-badge status-opened"><i class="fas fa-eye"></i> Opened · ${Number(plan.visit_count) || 0}</span>`;
                 } else {
-                    statusBadge = '<span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span>';
+                    statusBadge = '<span class="status-badge status-pending"><i class="fas fa-clock"></i> Active · Waiting</span>';
                 }
                 const confirmedText = plan.date_confirmed ? '✅ Yes' : '⏳ Pending';
                 const hasLocation = plan.latitude !== null && plan.latitude !== undefined && plan.longitude !== null && plan.longitude !== undefined;
                 const locBtn = hasLocation
                     ? `<button class="action-btn" onclick="window.open('https://www.google.com/maps?q=${plan.latitude},${plan.longitude}', '_blank')" style="padding:4px 8px;font-size:10px;background:rgba(0,240,255,0.18);border:1px solid rgba(0,240,255,0.45);color:#00f0ff;cursor:pointer;font-weight:600;" title="📍 Open GPS Coordinates (${plan.latitude.toFixed(4)}, ${plan.longitude.toFixed(4)}) · Accuracy: ±${Math.round(plan.location_accuracy || 0)}m">
-                        <i class="fas fa-map-marker-alt"></i> Location
+                        <i class="fas fa-map-marker-alt"></i> Map
                        </button>`
-                    : `<button class="action-btn" onclick="alert('No GPS coordinates captured yet for ${escapeHtml(plan.recipient || 'this invitation')}. Location is recorded after she writes her name and taps Continue.')" style="padding:4px 8px;font-size:10px;opacity:0.45;color:#a09cb0;cursor:pointer;" title="No GPS coordinates captured yet">
-                        <i class="fas fa-map-marker-alt"></i> No GPS
-                       </button>`;
+                    : '';
 
+                const payStatusTag = plan.payment_status === 'pending'
+                    ? '<span style="color:#fbbf24;font-weight:700;"> · UNVERIFIED</span>'
+                    : plan.payment_status === 'approved'
+                        ? '<span style="color:#6ee7a0;font-weight:700;"> · PAID</span>'
+                        : plan.payment_status === 'rejected'
+                            ? '<span style="color:#f87171;font-weight:700;"> · REJECTED</span>'
+                            : '';
                 const paymentPill = plan.transaction_reference
-                    ? `<div style="margin-top:3px;font-size:10px;color:#eecf8f;font-family:monospace;">${escapeHtml((plan.payment_method || 'mpesa').toUpperCase())} · ${escapeHtml(plan.transaction_reference)}</div>`
+                    ? `<div style="margin-top:3px;font-size:10px;color:#eecf8f;font-family:monospace;">${escapeHtml((plan.payment_method || 'mpesa').toUpperCase())} · ${escapeHtml(plan.transaction_reference)}${payStatusTag}</div>`
                     : `<div style="margin-top:3px;font-size:10px;color:rgba(160,156,176,0.5);">Admin Concierge</div>`;
                 const pauseBtn = plan.invite_disabled
-                    ? `<button class="action-btn success" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;" title="Resume Invitation">
-                        <i class="fas fa-play"></i>
+                    ? `<button class="action-btn success" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:5px 10px;font-size:11px;font-weight:700;" title="Activate / Unpause Invitation">
+                        <i class="fas fa-play"></i> Activate
                        </button>`
-                    : `<button class="action-btn" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:4px 8px;font-size:10px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;" title="Pause Invitation">
-                        <i class="fas fa-pause"></i>
+                    : `<button class="action-btn" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:5px 10px;font-size:11px;font-weight:700;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.55);color:#fbbf24;" title="Pause Invitation immediately if unpaid">
+                        <i class="fas fa-pause"></i> Pause
                        </button>`;
 
                 return `
@@ -4179,7 +4263,7 @@
         // --- LOAD RESPONSES ---
         async function loadResponses() {
             const tbody = document.getElementById('responsesBody');
-            tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
             
             try {
                 const response = await fetch('/api/admin/plans');
@@ -4187,7 +4271,7 @@
                 const plans = data.plans || [];
                 
                 if (plans.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);">No responses yet</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:30px;color:rgba(106,90,106,0.6);">No responses yet</td></tr>';
                     return;
                 }
                 
@@ -4195,7 +4279,10 @@
                     const hasCoords = plan.latitude !== null && plan.longitude !== null;
                     const locDisplay = hasCoords
                         ? `<a href="https://www.google.com/maps?q=${plan.latitude},${plan.longitude}" target="_blank" rel="noopener" style="color:#00f0ff;text-decoration:none;font-weight:600;font-size:11px;display:inline-flex;align-items:center;gap:3px;background:rgba(0,240,255,0.08);padding:3px 8px;border-radius:6px;border:1px solid rgba(0,240,255,0.25);" title="Accuracy: ±${Math.round(plan.location_accuracy || 0)}m">📍 Map (${plan.latitude.toFixed(3)}, ${plan.longitude.toFixed(3)})</a>`
-                        : '<span style="color:#8c859d;font-size:11px;">⏳ Not captured</span>';
+                        : '<span style="color:#8c859d;font-size:11px;">—</span>';
+                    const pauseActionBtn = plan.invite_disabled
+                        ? `<button class="action-btn success" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:4px 9px;font-size:11px;font-weight:700;"><i class="fas fa-play"></i> Activate</button>`
+                        : `<button class="action-btn" onclick="toggleInvitePause('${escapeHtml(plan.plan_key)}')" style="padding:4px 9px;font-size:11px;font-weight:700;background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.55);color:#fbbf24;"><i class="fas fa-pause"></i> Pause</button>`;
 
                     return `
                     <tr>
@@ -4210,11 +4297,12 @@
                         <td style="font-size:12px;">${escapeHtml(plan.place || '—')}</td>
                         <td>${plan.date_confirmed ? '✅' : '⏳'}</td>
                         <td style="font-size:10px;color:rgba(140,133,157,0.6);">${plan.created_at ? new Date(plan.created_at).toLocaleDateString() : '—'}</td>
+                        <td style="text-align:center;white-space:nowrap;">${pauseActionBtn}</td>
                     </tr>
                     `;
                 }).join('');
             } catch (error) {
-                tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:30px;color:rgba(232,130,159,0.6);">❌ Error loading</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:30px;color:rgba(232,130,159,0.6);">❌ Error loading</td></tr>`;
             }
         }
 

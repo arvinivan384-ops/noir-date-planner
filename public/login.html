@@ -178,6 +178,30 @@
             color: rgba(160, 156, 176, 0.3);
         }
 
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: rgba(160, 156, 176, 0.55);
+            cursor: pointer;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .password-toggle:hover,
+        .password-toggle:focus-visible {
+            color: #eecf8f;
+            background: rgba(238, 207, 143, 0.08);
+            outline: none;
+        }
+
+        .form-group input.password-input {
+            padding-right: 52px;
+        }
+
         .form-options {
             display: flex;
             justify-content: space-between;
@@ -238,6 +262,12 @@
 
         .login-btn i {
             margin-right: 8px;
+        }
+
+        .login-btn:disabled {
+            cursor: wait;
+            opacity: 0.75;
+            transform: none;
         }
 
         .error-message {
@@ -341,19 +371,30 @@
 
             <form class="login-form" id="loginForm" onsubmit="return handleLogin(event)">
                 <div class="form-group">
-                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <label for="loginEmail"><i class="fas fa-envelope"></i> Email</label>
                     <div class="input-wrapper">
                         <i class="fas fa-envelope"></i>
-                        <input type="email" id="loginEmail" placeholder="Admin email" autocomplete="username" required>
+                        <input type="email" id="loginEmail" placeholder="Admin email" autocomplete="username" autofocus required>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label><i class="fas fa-lock"></i> Password</label>
+                    <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
                     <div class="input-wrapper">
                         <i class="fas fa-lock"></i>
-                        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+                        <input class="password-input" type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-controls="loginPassword" aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
                     </div>
+                </div>
+
+                <div class="form-options">
+                    <label for="rememberMe">
+                        <input type="checkbox" id="rememberMe">
+                        Remember me
+                    </label>
+                    <a href="#" id="forgotPassword">Forgot password?</a>
                 </div>
 
                 <div class="error-message" id="errorMessage">
@@ -361,12 +402,12 @@
                     Invalid credentials. Please try again.
                 </div>
 
-                <button type="submit" class="login-btn">
-                    <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                <button type="submit" class="login-btn" id="loginButton">
+                    <i class="fas fa-sign-in-alt"></i> <span>Login to Dashboard</span>
                 </button>
             </form>
 
-            <div class="login-footer">
+            <div class="login-footer" aria-live="polite">
                 <span>✦</span> Secured Access <span class="heart">♥</span> NOIR Admin <span>✦</span>
             </div>
         </div>
@@ -396,18 +437,25 @@
 
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('rememberMe').checked;
             const errorEl = document.getElementById('errorMessage');
+            const loginButton = document.getElementById('loginButton');
             errorEl.classList.remove('show');
+
+            loginButton.disabled = true;
+            loginButton.querySelector('span').textContent = 'Signing in...';
+            loginButton.querySelector('i').className = 'fas fa-spinner fa-spin';
 
             try {
                 const response = await fetch('/api/admin/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ email, password, remember })
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Unable to sign in');
                 showToast('✅ Login successful! Redirecting...', 'success');
+                loginButton.querySelector('span').textContent = 'Login successful';
                 setTimeout(() => {
                     window.location.href = '/admin';
                 }, 500);
@@ -416,6 +464,9 @@
                 errorEl.classList.add('show');
                 showToast(`❌ ${error.message}`, 'error');
                 document.querySelector('.login-box').style.animation = 'shake 0.4s ease';
+                loginButton.disabled = false;
+                loginButton.querySelector('span').textContent = 'Login to Dashboard';
+                loginButton.querySelector('i').className = 'fas fa-sign-in-alt';
                 setTimeout(() => {
                     document.querySelector('.login-box').style.animation = 'fadeIn 0.8s ease forwards';
                 }, 500);
@@ -423,6 +474,24 @@
 
             return false;
         }
+
+        // --- PASSWORD VISIBILITY ---
+        const passwordInput = document.getElementById('loginPassword');
+        const passwordToggle = document.getElementById('passwordToggle');
+        passwordToggle.addEventListener('click', () => {
+            const showing = passwordInput.type === 'text';
+            passwordInput.type = showing ? 'password' : 'text';
+            passwordToggle.setAttribute('aria-pressed', String(!showing));
+            passwordToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            passwordToggle.querySelector('i').className = showing ? 'fas fa-eye' : 'fas fa-eye-slash';
+            passwordInput.focus();
+        });
+
+        // Password reset is managed outside this login page.
+        document.getElementById('forgotPassword').addEventListener('click', event => {
+            event.preventDefault();
+            showToast('Contact the system administrator to reset the admin password.', 'error');
+        });
 
         // --- TOAST NOTIFICATION ---
         function showToast(message, type = '') {
