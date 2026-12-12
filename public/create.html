@@ -2811,21 +2811,37 @@
 
                 <div class="field">
                   <label class="field-label">
+                    Occasion <span>Adapts cover &amp; WhatsApp preview</span>
+                  </label>
+                  <div class="theme-pills" id="occasionPills">
+                    <button type="button" class="theme-pill-btn active" data-occasion="date" onclick="selectOccasion('date')">Date Night</button>
+                    <button type="button" class="theme-pill-btn" data-occasion="anniversary" onclick="selectOccasion('anniversary')">Anniversary</button>
+                    <button type="button" class="theme-pill-btn" data-occasion="birthday" onclick="selectOccasion('birthday')">Birthday</button>
+                    <button type="button" class="theme-pill-btn" data-occasion="proposal" onclick="selectOccasion('proposal')">Proposal</button>
+                    <button type="button" class="theme-pill-btn" data-occasion="apology" onclick="selectOccasion('apology')">Make It Right</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">
                     <span id="tierLabelTitle" style="color:var(--ink);font-weight:600;font-size:12.5px;">Invitation Package</span>
-                    <span>Choose Standard or add your couple photo</span>
+                    <span class="lang-switch" role="group" aria-label="Currency">
+                      <button type="button" class="lang-btn active" id="currBtnTzs" onclick="setCurrencyMode('TZS')">TZS</button>
+                      <button type="button" class="lang-btn" id="currBtnUsd" onclick="setCurrencyMode('USD')">USD</button>
+                    </span>
                   </label>
                   <div class="tier-grid">
                     <button type="button" class="tier-card active" id="tierBtnStandard" onclick="selectTier('standard')">
                       <div class="tier-card-top">
                         <span class="tier-name">Standard</span>
-                        <span class="tier-price">TSh 1,000</span>
+                        <span class="tier-price" id="stdTierPrice">TSh 1,000</span>
                       </div>
                       <div class="tier-desc">5 curated NOIR themes, Doucement, boutique QR card &amp; live alerts.</div>
                     </button>
                     <button type="button" class="tier-card" id="tierBtnSignature" onclick="selectTier('signature')">
                       <div class="tier-card-top">
                         <span class="tier-name">Signature</span>
-                        <span class="tier-price">TSh 3,000</span>
+                        <span class="tier-price" id="sigTierPrice">TSh 3,000</span>
                       </div>
                       <div class="tier-desc">Everything in Standard + upload your own couple photo on the cover &amp; WhatsApp card.</div>
                     </button>
@@ -2948,6 +2964,18 @@
                   <line x1="12" x2="12.01" y1="16" y2="16" />
                 </svg>
                 <span id="paymentErrorText"></span>
+              </div>
+
+              <div class="field" style="margin-bottom: 14px;">
+                <label class="field-label" for="promoCodeInput">
+                  Promo / Creator Referral Code <span>Optional</span>
+                </label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="promoCodeInput" class="field-input" placeholder="e.g. DAR20" autocomplete="off"
+                    style="text-transform: uppercase; letter-spacing: 0.06em;" />
+                  <button type="button" class="copy-btn" id="applyPromoBtn" onclick="applyPromoCode()" style="white-space:nowrap;">Apply</button>
+                </div>
+                <p id="promoFeedback" class="field-helper" style="display:none;"></p>
               </div>
 
               <div class="channel-switch">
@@ -3317,8 +3345,8 @@
                   </svg>
                 </div>
                 <div class="live-preview-kicker">Wax-Sealed Cover · Tap to Open</div>
-                <div class="live-preview-title">
-                  A private invitation for <em id="livePreviewName">Neema</em>
+                <div class="live-preview-title" id="livePreviewTitleWrap">
+                  <span id="livePreviewTitlePrefix">A private invitation for</span> <em id="livePreviewName">Neema</em>
                 </div>
                 <div class="live-preview-note" id="livePreviewNote">
                   “I’ve been thinking how lovely it would be to spend a little time together. So here’s a small
@@ -3799,14 +3827,118 @@
     let chosenPaymentMethod = 'mpesa';
     const chosenMusicTheme = 'doucement';
     let chosenVisualTheme = 'candlelit';
+    let chosenOccasion = 'date';
     let chosenTier = 'standard';
+    let chosenCurrency = 'TZS';
+    let appliedPromoCode = null;
+    let appliedDiscountPercent = 0;
     let uploadedCustomPhotoData = null;
     let currentStudioLang = 'en';
     let pronounMode = 'her';
     let lastCreatedPlan = null;
 
+    const OCCASION_PRESETS = {
+      date: {
+        prefix: 'A private invitation for',
+        note: '“I’ve been thinking how lovely it would be to spend a little time together. So here’s a small invitation, made just for you.”'
+      },
+      anniversary: {
+        prefix: 'Happy Anniversary,',
+        note: '“Every moment with you has been my favorite chapter. Let’s celebrate us with an evening made just for two.”'
+      },
+      birthday: {
+        prefix: 'A birthday surprise for',
+        note: '“You deserve to be celebrated properly. Here’s a private birthday evening I planned just for you.”'
+      },
+      proposal: {
+        prefix: 'A special question for',
+        note: '“From our first laugh to every quiet moment since, you’ve meant everything to me. Open this—I have something important to ask.”'
+      },
+      apology: {
+        prefix: 'A private note for',
+        note: '“I value us too much to leave things unsaid. Let me make it up to you with a calm, unhurried evening together.”'
+      }
+    };
+
     function getTierAmount() {
-      return chosenTier === 'signature' ? 3000 : 1000;
+      const base = chosenTier === 'signature' ? 3000 : 1000;
+      return Math.max(500, Math.round((base * (100 - appliedDiscountPercent)) / 100));
+    }
+
+    function getFormattedPrice() {
+      if (chosenCurrency === 'USD') {
+        const baseUsd = chosenTier === 'signature' ? 9.99 : 4.99;
+        return `$${((baseUsd * (100 - appliedDiscountPercent)) / 100).toFixed(2)}`;
+      }
+      return `TSh ${getTierAmount().toLocaleString()}`;
+    }
+
+    function selectOccasion(occ) {
+      if (!OCCASION_PRESETS[occ]) return;
+      chosenOccasion = occ;
+      document.querySelectorAll('#occasionPills .theme-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.occasion === occ);
+      });
+      updateLivePreview();
+    }
+
+    function setCurrencyMode(curr) {
+      chosenCurrency = curr === 'USD' ? 'USD' : 'TZS';
+      document.getElementById('currBtnTzs').classList.toggle('active', chosenCurrency === 'TZS');
+      document.getElementById('currBtnUsd').classList.toggle('active', chosenCurrency === 'USD');
+      document.getElementById('stdTierPrice').textContent = chosenCurrency === 'USD' ? '$4.99' : 'TSh 1,000';
+      document.getElementById('sigTierPrice').textContent = chosenCurrency === 'USD' ? '$9.99' : 'TSh 3,000';
+      refreshPriceLabels();
+    }
+
+    function refreshPriceLabels() {
+      const priceLabel = getFormattedPrice();
+      const isSw = currentStudioLang === 'sw';
+      document.getElementById('heroPrimaryCtaText').textContent = isSw
+        ? `Tengeneza Mwaliko · ${priceLabel}`
+        : `Create Invitation · ${priceLabel}`;
+      document.getElementById('step1ContinueText').textContent = isSw
+        ? `Pata Link na Kadi ya QR · ${priceLabel}`
+        : `Get Shareable Link & QR Code · ${priceLabel}`;
+      document.getElementById('step2SubCopy').textContent = isSw
+        ? `Tuma ${priceLabel} kupitia M-Pesa (*150*00#) au NMB Mkononi (*150*66#) kisha weka namba ya risiti kutoka kwenye SMS yako.`
+        : (chosenCurrency === 'USD'
+            ? `Send ${priceLabel} (or TSh equivalent via M-Pesa/NMB/WhatsApp Concierge) and enter your receipt reference below.`
+            : `Send ${priceLabel} via M-Pesa or NMB Bank and enter your receipt ID for verification.`);
+      updateChannelAmountLabel();
+    }
+
+    async function applyPromoCode() {
+      const input = document.getElementById('promoCodeInput');
+      const fb = document.getElementById('promoFeedback');
+      const code = (input.value || '').trim().toUpperCase();
+      if (!code || code.length < 3) {
+        appliedPromoCode = null;
+        appliedDiscountPercent = 0;
+        if (fb) { fb.style.display = 'block'; fb.style.color = '#f08a8a'; fb.textContent = 'Enter a valid promo code first.'; }
+        refreshPriceLabels();
+        return;
+      }
+      try {
+        const res = await fetch(`/api/public/validate-promo/${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (!res.ok || !data.valid) {
+          appliedPromoCode = null;
+          appliedDiscountPercent = 0;
+          if (fb) { fb.style.display = 'block'; fb.style.color = '#f08a8a'; fb.textContent = data.error || 'Invalid promo code.'; }
+        } else {
+          appliedPromoCode = data.code;
+          appliedDiscountPercent = Number(data.discountPercent) || 0;
+          if (fb) {
+            fb.style.display = 'block';
+            fb.style.color = '#6ee7a0';
+            fb.textContent = `Code ${data.code} applied (${appliedDiscountPercent}% off${data.ownerName ? ' · via ' + data.ownerName : ''}) — New total: ${getFormattedPrice()}`;
+          }
+        }
+        refreshPriceLabels();
+      } catch (e) {
+        if (fb) { fb.style.display = 'block'; fb.style.color = '#f08a8a'; fb.textContent = 'Could not verify code right now.'; }
+      }
     }
 
     function setStudioLang(lang) {
@@ -3889,12 +4021,12 @@
     }
 
     function updateChannelAmountLabel() {
-      const amt = getTierAmount().toLocaleString();
+      const priceStr = getFormattedPrice();
       const label = document.getElementById('channelLabel');
       if (!label) return;
       label.textContent = chosenPaymentMethod === 'nmb'
-        ? `NMB Bank Account · TSh ${amt}`
-        : `Vodacom M-Pesa Number · TSh ${amt}`;
+        ? `NMB Bank Account · ${priceStr}`
+        : `Vodacom M-Pesa Number · ${priceStr}`;
     }
 
     function handleCustomPhotoSelect(event) {
@@ -3988,10 +4120,11 @@
 
       const defaultName = pronounMode === 'him' ? 'Daniel' : 'Neema';
       const displayName = recInput || defaultName;
-      const displayNote = noteInput
-        ? `“${noteInput}”`
-        : '“I’ve been thinking how lovely it would be to spend a little time together. So here’s a small invitation, made just for you.”';
+      const preset = OCCASION_PRESETS[chosenOccasion] || OCCASION_PRESETS.date;
+      const displayNote = noteInput ? `“${noteInput}”` : preset.note;
 
+      const prefixEl = document.getElementById('livePreviewTitlePrefix');
+      if (prefixEl) prefixEl.textContent = preset.prefix;
       document.getElementById('livePreviewName').textContent = displayName;
       document.getElementById('livePreviewNote').textContent = displayNote;
       document.getElementById('livePreviewSig').textContent = senderInput ? `— ${senderInput}` : '— From You';
@@ -4231,7 +4364,10 @@
             senderName,
             region,
             visualTheme: chosenVisualTheme,
+            occasion: chosenOccasion,
             tier: chosenTier,
+            currency: chosenCurrency,
+            promoCode: appliedPromoCode,
             lang: currentStudioLang,
             customPhoto: chosenTier === 'signature' ? uploadedCustomPhotoData : null,
             email,

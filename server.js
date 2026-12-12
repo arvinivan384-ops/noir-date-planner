@@ -308,6 +308,20 @@ async function createTables() {
         if (!existingPlanColumns.has('tier')) await pool.query("ALTER TABLE date_plans ADD COLUMN tier TEXT DEFAULT 'standard'");
         if (!existingPlanColumns.has('custom_photo_data')) await pool.query('ALTER TABLE date_plans ADD COLUMN custom_photo_data TEXT');
         if (!existingPlanColumns.has('lang')) await pool.query("ALTER TABLE date_plans ADD COLUMN lang TEXT DEFAULT 'en'");
+        if (!existingPlanColumns.has('occasion')) await pool.query("ALTER TABLE date_plans ADD COLUMN occasion TEXT DEFAULT 'date'");
+        if (!existingPlanColumns.has('promo_code')) await pool.query('ALTER TABLE date_plans ADD COLUMN promo_code TEXT');
+        if (!existingPlanColumns.has('currency')) await pool.query("ALTER TABLE date_plans ADD COLUMN currency TEXT DEFAULT 'TZS'");
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT UNIQUE NOT NULL,
+                discount_percent INTEGER NOT NULL DEFAULT 10,
+                owner_name TEXT,
+                uses_count INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
         await pool.query('UPDATE date_plans SET invite_key = plan_key WHERE invite_key IS NULL');
         await pool.query('UPDATE date_plans SET invite_issued_at = CURRENT_TIMESTAMP WHERE invite_issued_at IS NULL');
         await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_date_plans_invite_key ON date_plans(invite_key)');
@@ -1006,12 +1020,34 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         const visualTheme = typeof input.visualTheme === 'string' && ALLOWED_THEMES.includes(input.visualTheme.trim().toLowerCase())
             ? input.visualTheme.trim().toLowerCase()
             : 'candlelit';
+        const ALLOWED_OCCASIONS = ['date', 'anniversary', 'birthday', 'proposal', 'apology'];
+        const occasion = typeof input.occasion === 'string' && ALLOWED_OCCASIONS.includes(input.occasion.trim().toLowerCase())
+            ? input.occasion.trim().toLowerCase()
+            : 'date';
+        const currency = typeof input.currency === 'string' && input.currency.trim().toUpperCase() === 'USD' ? 'USD' : 'TZS';
         const tier = typeof input.tier === 'string' && input.tier.trim().toLowerCase() === 'signature'
             ? 'signature'
             : 'standard';
-        const tierAmount = tier === 'signature' ? 3000 : 1000;
+        const baseTzs = tier === 'signature' ? 3000 : 1000;
+        const baseUsd = tier === 'signature' ? 9.99 : 4.99;
         const orderContentType = tier === 'signature' ? 'public_order_3000' : 'public_order_1000';
         const lang = typeof input.lang === 'string' && input.lang.trim().toLowerCase() === 'sw' ? 'sw' : 'en';
+        const rawPromo = typeof input.promoCode === 'string'
+            ? input.promoCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32)
+            : '';
+        let appliedPromo = null;
+        let discountPercent = 0;
+        if (rawPromo) {
+            const promoRow = await pool.query('SELECT code, discount_percent, owner_name FROM promo_codes WHERE UPPER(code) = $1 AND active = 1 LIMIT 1', [rawPromo]);
+            if (promoRow.rows.length > 0) {
+                appliedPromo = promoRow.rows[0].code;
+                discountPercent = Math.min(50, Math.max(0, Number(promoRow.rows[0].discount_percent) || 0));
+            }
+        }
+        const tierAmount = Math.max(500, Math.round((baseTzs * (100 - discountPercent)) / 100));
+        const displayPrice = currency === 'USD'
+            ? `$${(baseUsd * (100 - discountPercent) / 100).toFixed(2)}`
+            : `TSh ${tierAmount.toLocaleString()}`;
         let customPhotoData = null;
         if (tier === 'signature' && typeof input.customPhoto === 'string' && input.customPhoto.trim()) {
             const rawPhoto = input.customPhoto.trim();
@@ -1024,9 +1060,8 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         const musicTheme = typeof input.musicTheme === 'string' && ['doucement', 'golden_noir', 'midnight_piano', 'acoustic_sunset', 'lofi_romance'].includes(input.musicTheme.trim())
             ? input.musicTheme.trim()
             : 'doucement';
-        const paymentMethod = typeof input.paymentMethod === 'string' && input.paymentMethod.trim().toLowerCase() === 'nmb'
-            ? 'nmb'
-            : 'mpesa';
+        const rawMethod = typeof input.paymentMethod === 'string' ? input.paymentMethod.trim().toLowerCase() : 'mpesa';
+        const paymentMethod = ['nmb', 'global'].includes(rawMethod) ? rawMethod : 'mpesa';
         const transactionRef = typeof input.transactionRef === 'string'
             ? input.transactionRef.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '').slice(0, 100)
             : '';
@@ -1090,10 +1125,13 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
         }
 
         await pool.query(
-            `INSERT INTO date_plans (plan_key, invite_key, invite_disabled, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region, visual_theme, tier, custom_photo_data, lang)
-             VALUES ($1, $2, TRUE, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
-            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region, visualTheme, tier, customPhotoData, lang]
+            `INSERT INTO date_plans (plan_key, invite_key, invite_disabled, user_id, phone, recipient_name, sender_name, custom_note, music_theme, region, visual_theme, tier, custom_photo_data, lang, occasion, promo_code, currency)
+             VALUES ($1, $2, TRUE, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+            [planKey, planKey, userId, phone, recipientName, senderName || null, customNote || null, musicTheme, region, visualTheme, tier, customPhotoData, lang, occasion, appliedPromo, currency]
         );
+        if (appliedPromo) {
+            await pool.query('UPDATE promo_codes SET uses_count = uses_count + 1 WHERE UPPER(code) = $1', [appliedPromo]);
+        }
 
         // Record the public payment transaction (TSh 1,000 Standard or TSh 3,000 Signature)
         try {
@@ -1137,15 +1175,20 @@ app.post('/api/public/create-plan', publicCreatePlanLimiter, async (req, res) =>
 
         // Admin Notification of new order (Email + Telegram instant ping)
         sendAdminNotification(
-            `New ${tier.toUpperCase()} Order (TSh ${tierAmount.toLocaleString()}) · ${paymentMethod.toUpperCase()} ${transactionRef}`,
-            `Tier: ${tier.toUpperCase()} (TSh ${tierAmount.toLocaleString()})\nRecipient: ${recipientName}\nSender: ${senderName || '—'}\nCustomer Email: ${email}\nPhone: ${rawPhone || '—'}\nMethod: ${paymentMethod.toUpperCase()}\nReceipt Code: ${transactionRef}\nCustom Photo: ${customPhotoData ? 'Yes' : 'No'}\nPlan Key: ${planKey}\n\nVerify or activate in Admin Portal:\n${baseUrl}/admin`
+            `New ${tier.toUpperCase()} ${occasion.toUpperCase()} (${displayPrice}) · ${paymentMethod.toUpperCase()} ${transactionRef}`,
+            `Occasion: ${occasion.toUpperCase()}\nTier: ${tier.toUpperCase()} (${displayPrice})\nPromo Code: ${appliedPromo || 'None'}\nRecipient: ${recipientName}\nSender: ${senderName || '—'}\nCustomer Email: ${email}\nPhone: ${rawPhone || '—'}\nMethod: ${paymentMethod.toUpperCase()}\nReceipt Code: ${transactionRef}\nCustom Photo: ${customPhotoData ? 'Yes' : 'No'}\nPlan Key: ${planKey}\n\nVerify or activate in Admin Portal:\n${baseUrl}/admin`
         );
 
         res.json({
             success: true,
             planKey,
             tier,
+            occasion,
+            currency,
+            promoCode: appliedPromo,
+            discountPercent,
             amountTzs: tierAmount,
+            displayPrice,
             inviteLink,
             customerLink,
             recipientName,
@@ -1163,7 +1206,7 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
     try {
         const inviteKey = req.params.inviteKey;
         const result = await pool.query(
-            'SELECT recipient_name, sender_name, custom_note, music_theme, region, visual_theme, tier, lang, (custom_photo_data IS NOT NULL) AS has_custom_photo FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
+            'SELECT recipient_name, sender_name, custom_note, music_theme, region, visual_theme, tier, lang, occasion, (custom_photo_data IS NOT NULL) AS has_custom_photo FROM date_plans WHERE invite_key = $1 OR plan_key = $1',
             [inviteKey]
         );
         if (result.rows.length === 0) return res.status(404).json({ error: 'Plan not found' });
@@ -1177,10 +1220,64 @@ app.get('/api/public/plan-meta/:inviteKey', async (req, res) => {
             visual_theme: row.visual_theme,
             tier: row.tier || 'standard',
             lang: row.lang || 'en',
+            occasion: row.occasion || 'date',
             has_custom_photo: Boolean(row.has_custom_photo)
         });
     } catch (e) {
         res.status(500).json({ error: 'Error fetching plan metadata' });
+    }
+});
+
+const publicPaymentStatusLimiter = rateLimit(60, 15 * 60 * 1000);
+app.get('/api/public/validate-promo/:code', publicPaymentStatusLimiter, async (req, res) => {
+    const clean = String(req.params.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+    if (!clean || clean.length < 3) return res.status(400).json({ valid: false, error: 'Enter a valid promo code.' });
+    try {
+        const result = await pool.query('SELECT code, discount_percent, owner_name FROM promo_codes WHERE UPPER(code) = $1 AND active = 1 LIMIT 1', [clean]);
+        if (result.rows.length === 0) return res.status(404).json({ valid: false, error: 'Promo code not found or expired.' });
+        const row = result.rows[0];
+        res.json({ valid: true, code: row.code, discountPercent: Number(row.discount_percent) || 0, ownerName: row.owner_name || null });
+    } catch (e) {
+        res.status(500).json({ valid: false, error: 'Unable to validate promo code.' });
+    }
+});
+
+app.get('/api/admin/promos', requireAdmin, async (req, res) => {
+    try {
+        const result = await pool.query('SELECT id, code, discount_percent, owner_name, uses_count, active, created_at FROM promo_codes ORDER BY created_at DESC');
+        res.json({ promos: result.rows });
+    } catch (e) {
+        res.status(500).json({ error: 'Unable to load promo codes.' });
+    }
+});
+
+app.post('/api/admin/promos', requireAdmin, async (req, res) => {
+    const body = req.body || {};
+    const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+    const discount = Math.min(50, Math.max(5, Number.parseInt(body.discountPercent, 10) || 10));
+    const ownerName = String(body.ownerName || '').trim().slice(0, 60);
+    if (!code || code.length < 3) {
+        return res.status(400).json({ error: 'Promo code must be at least 3 letters/numbers (e.g., DAR20).' });
+    }
+    try {
+        await pool.query(
+            'INSERT INTO promo_codes (code, discount_percent, owner_name, active) VALUES ($1, $2, $3, 1)',
+            [code, discount, ownerName || null]
+        );
+        res.json({ success: true, code, discountPercent: discount, ownerName });
+    } catch (e) {
+        res.status(409).json({ error: 'That promo code already exists.' });
+    }
+});
+
+app.delete('/api/admin/promos/:id', requireAdmin, async (req, res) => {
+    const id = Number.parseInt(req.params.id, 10);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid promo ID.' });
+    try {
+        await pool.query('DELETE FROM promo_codes WHERE id = $1', [id]);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Unable to delete promo code.' });
     }
 });
 
@@ -1225,9 +1322,10 @@ app.get('/api/payments/config', (req, res) => {
     res.json({
         automatedStkPush: gw.enabled,
         provider: gw.enabled ? gw.provider : null,
+        globalCheckoutUrl: (process.env.GLOBAL_PAYMENT_URL || '').trim() || null,
         tiers: {
-            standard: { amountTzs: 1000, label: 'Standard' },
-            signature: { amountTzs: 3000, label: 'Signature' }
+            standard: { amountTzs: 1000, amountUsd: 4.99, label: 'Standard' },
+            signature: { amountTzs: 3000, amountUsd: 9.99, label: 'Signature' }
         }
     });
 });
@@ -1329,7 +1427,6 @@ app.post('/api/payments/webhook', async (req, res) => {
     }
 });
 
-const publicPaymentStatusLimiter = rateLimit(60, 15 * 60 * 1000);
 app.get('/api/public/payment-status/:planKey', publicPaymentStatusLimiter, async (req, res) => {
     const planKey = req.params.planKey;
     if (!/^[a-f0-9]{16}$/.test(planKey)) {
@@ -1545,6 +1642,9 @@ app.get('/api/admin/plans', requireAdmin, async (req, res) => {
                 recipient: row.recipient_name,
                 sender_name: row.sender_name || null,
                 tier: row.tier || 'standard',
+                occasion: row.occasion || 'date',
+                promo_code: row.promo_code || null,
+                currency: row.currency || 'TZS',
                 payment_method: row.public_payment_method || null,
                 transaction_reference: row.public_transaction_ref || null,
                 payment_status: row.public_payment_status || null,
@@ -2253,7 +2353,7 @@ app.get('/', async (req, res) => {
         }
         try {
             const result = await pool.query(
-                'SELECT plan_key, recipient_name, visual_theme, (custom_photo_data IS NOT NULL) AS has_custom_photo, invite_disabled FROM date_plans WHERE invite_key = $1',
+                'SELECT plan_key, recipient_name, visual_theme, occasion, (custom_photo_data IS NOT NULL) AS has_custom_photo, invite_disabled FROM date_plans WHERE invite_key = $1',
                 [inviteKey]
             );
             if (result.rows.length === 0) {
@@ -2300,7 +2400,15 @@ app.get('/', async (req, res) => {
                 : (themeOgImages[visualTheme] || 'https://noirdate.live/pic/city-lights.jpg');
             let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
             const safeName = recipientName ? escapeHtml(recipientName) : 'You';
-            const ogTitle = `A Private Invitation for ${safeName} · NOIR Date Studio`;
+            const occasion = result.rows[0].occasion || 'date';
+            const occasionOgTitles = {
+                date: `A Private Invitation for ${safeName} · NOIR Date Studio`,
+                anniversary: `Happy Anniversary, ${safeName} · NOIR Date Studio`,
+                birthday: `A Birthday Surprise for ${safeName} · NOIR Date Studio`,
+                proposal: `A Special Question for ${safeName} · NOIR Date Studio`,
+                apology: `A Private Note for ${safeName} · NOIR Date Studio`
+            };
+            const ogTitle = occasionOgTitles[occasion] || occasionOgTitles.date;
             const ogDesc = 'Someone special planned a private evening for you. Tap to open your invitation.';
             html = html
                 .replace('<meta property="og:title" content="A little invitation made just for you ✨">', `<meta property="og:title" content="${ogTitle}">`)

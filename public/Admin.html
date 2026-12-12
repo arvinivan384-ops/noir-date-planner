@@ -3142,6 +3142,40 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- INFLUENCER & REFERRAL PROMO CODES -->
+                <div class="card table-section" style="margin-top:20px;">
+                    <h2>
+                        <span><i class="fas fa-tags" style="color:#eecf8f;"></i> Influencer &amp; Referral Promo Codes</span>
+                        <button class="action-btn primary" onclick="loadAdminPromos()" style="font-size:11px; padding:4px 12px;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </h2>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                        <input id="newPromoCode" type="text" placeholder="Code (e.g. DAR20)" style="flex:1; min-width:130px; padding:8px 12px; border-radius:8px; background:rgba(10,6,15,0.8); border:1px solid rgba(238,207,143,0.28); color:#f6f1ea; font-size:13px; text-transform:uppercase;" />
+                        <input id="newPromoOwner" type="text" placeholder="Creator / Referrer Name" style="flex:1; min-width:150px; padding:8px 12px; border-radius:8px; background:rgba(10,6,15,0.8); border:1px solid rgba(238,207,143,0.28); color:#f6f1ea; font-size:13px;" />
+                        <input id="newPromoDiscount" type="number" min="5" max="50" value="10" placeholder="% Off" style="width:90px; padding:8px 10px; border-radius:8px; background:rgba(10,6,15,0.8); border:1px solid rgba(238,207,143,0.28); color:#eecf8f; font-size:13px;" />
+                        <button type="button" class="action-btn success" onclick="createAdminPromo()" style="padding:8px 14px; font-weight:700;">
+                            <i class="fas fa-plus"></i> Add Code
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Creator / Referrer</th>
+                                    <th>Discount</th>
+                                    <th>Orders Driven</th>
+                                    <th style="text-align:center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminPromosBody">
+                                <tr><td colspan="5" class="loading-text">Loading promo codes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <!-- SECTION: RESPONSES -->
@@ -3989,6 +4023,7 @@
                 renderData(data);
                 refreshTracker();
                 loadAnalyticsPlansList();
+                loadAdminPromos();
             } catch (error) {
                 console.error('Error loading data:', error);
                 if (!hasExisting) {
@@ -4340,6 +4375,70 @@
                 loadResponses();
             } catch (error) {
                 showToast(error.message, 'error');
+            }
+        }
+
+        // --- PROMO / INFLUENCER CODES ---
+        async function loadAdminPromos() {
+            const tbody = document.getElementById('adminPromosBody');
+            if (!tbody) return;
+            try {
+                const res = await fetch('/api/admin/promos');
+                if (!res.ok) return;
+                const data = await res.json();
+                const promos = data.promos || [];
+                if (promos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:rgba(160,156,176,0.6);">No creator promo codes yet. Add one above (e.g. DAR20) to track TikTok/IG referrals!</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = promos.map(p => `
+                    <tr>
+                        <td><code style="background:rgba(212,175,55,0.16);border:1px solid rgba(212,175,55,0.45);padding:3px 8px;border-radius:6px;color:#eecf8f;font-weight:700;">${escapeHtml(p.code)}</code></td>
+                        <td>${escapeHtml(p.owner_name || 'Studio Promo')}</td>
+                        <td style="color:#6ee7a0;font-weight:700;">${Number(p.discount_percent)}% OFF</td>
+                        <td style="font-weight:700;color:#eecf8f;">${Number(p.uses_count) || 0} orders</td>
+                        <td style="text-align:center;">
+                            <button class="action-btn danger" onclick="deleteAdminPromo(${Number(p.id)})" style="padding:4px 9px;font-size:11px;">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {}
+        }
+
+        async function createAdminPromo() {
+            const code = (document.getElementById('newPromoCode')?.value || '').trim().toUpperCase();
+            const ownerName = (document.getElementById('newPromoOwner')?.value || '').trim();
+            const discountPercent = Number(document.getElementById('newPromoDiscount')?.value || 10);
+            if (!code || code.length < 3) {
+                showToast('Enter a promo code of at least 3 characters (e.g. DAR20)', 'error');
+                return;
+            }
+            try {
+                const res = await fetch('/api/admin/promos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, ownerName, discountPercent })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Unable to create promo code');
+                document.getElementById('newPromoCode').value = '';
+                document.getElementById('newPromoOwner').value = '';
+                showToast(`Promo code ${data.code} (${data.discountPercent}% off) created!`, 'success');
+                loadAdminPromos();
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        }
+
+        async function deleteAdminPromo(id) {
+            if (!confirm('Delete this promo code?')) return;
+            try {
+                const res = await fetch(`/api/admin/promos/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Unable to delete promo code');
+                showToast('Promo code deleted', 'success');
+                loadAdminPromos();
+            } catch (e) {
+                showToast(e.message, 'error');
             }
         }
 

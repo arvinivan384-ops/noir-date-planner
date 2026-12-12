@@ -4287,8 +4287,13 @@
               if (capEl) capEl.textContent = chosen.caption;
             }
           }
+          if (meta.occasion) {
+            currentInviteOccasion = meta.occasion;
+          }
           if (meta.lang === 'sw') {
             applyInviteLanguage('sw');
+          } else if (meta.occasion && meta.occasion !== 'date') {
+            applyInviteLanguage('en');
           }
           if (meta.region && typeof applyRegion === 'function') {
             applyRegion(meta.region);
@@ -4298,6 +4303,29 @@
     }
 
     let currentInviteLang = 'en';
+    let currentInviteOccasion = 'date';
+    const INVITE_OCCASION_COPY = {
+      date: {
+        enCover: 'A private invitation<br />for',
+        swCover: 'Mwaliko wa siri<br />kwa'
+      },
+      anniversary: {
+        enCover: 'Happy Anniversary,<br />',
+        swCover: 'Heri ya Kumbukumbu,<br />'
+      },
+      birthday: {
+        enCover: 'A birthday surprise<br />for',
+        swCover: 'Zawadi ya Birthday<br />kwa'
+      },
+      proposal: {
+        enCover: 'A special question<br />for',
+        swCover: 'Swali maalum<br />kwa'
+      },
+      apology: {
+        enCover: 'A private note<br />for',
+        swCover: 'Ujumbe wa moyoni<br />kwa'
+      }
+    };
     function applyInviteLanguage(lang) {
       currentInviteLang = lang === 'sw' ? 'sw' : 'en';
       const isSw = currentInviteLang === 'sw';
@@ -4310,11 +4338,12 @@
         swBtn.style.color = isSw ? '#eecf8f' : '#b5acc2';
       }
       const coverName = document.getElementById('coverRecipientName')?.textContent || 'you';
+      const occCopy = INVITE_OCCASION_COPY[currentInviteOccasion] || INVITE_OCCASION_COPY.date;
       const headline = document.getElementById('coverHeadline');
       if (headline) {
         headline.innerHTML = isSw
-          ? `Mwaliko wa siri<br />kwa <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">${coverName}</span></em>`
-          : `A private invitation<br />for <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">${coverName}</span></em>`;
+          ? `${occCopy.swCover} <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">${coverName}</span></em>`
+          : `${occCopy.enCover} <em style="font-style:italic;color:#eecf8f;"><span id="coverRecipientName">${coverName}</span></em>`;
       }
       const sub = document.getElementById('coverSubHeadline');
       if (sub) {
